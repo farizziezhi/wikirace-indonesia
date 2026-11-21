@@ -2,6 +2,7 @@
 
 import type Ably from "ably";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { ChatCircleDots, X } from "@phosphor-icons/react";
 
 import { avatarColor, initials } from "@/lib/avatar";
 import type { ChatMessage, Room } from "@/lib/types";
@@ -38,9 +39,10 @@ export default function ChatPanel({
   const [sendCooldown, setSendCooldown] = useState(false);
   const [prevIsExpanded, setPrevIsExpanded] = useState(isExpanded);
 
-  const quickMessages = language === "en" 
-    ? ["Need Help! 🛠️", "Ready! 👍", "Stuck! ⚠️", "Almost there! ⚡", "Lost! 🔄", "Change strategy! 📋"]
-    : ["Butuh bantuan! 🛠️", "Siap! 👍", "Macet! ⚠️", "Hampir sampai! ⚡", "Tersesat! 🔄", "Ganti strategi! 📋"];
+  const quickMessages =
+    language === "en"
+      ? ["Need help!", "Ready!", "Stuck!", "Almost there!", "Lost!", "Change strategy!"]
+      : ["Butuh bantuan!", "Siap!", "Macet!", "Hampir sampai!", "Tersesat!", "Ganti strategi!"];
 
   // Clear unread count when panel becomes expanded (in render phase).
   if (isExpanded !== prevIsExpanded) {
@@ -163,28 +165,14 @@ export default function ChatPanel({
       <button
         type="button"
         onClick={toggleExpand}
-        className="chunky-press fixed bottom-4 left-4 z-35 flex items-center gap-1.5 bg-charcoal-text text-warm-cream py-2 px-3.5 sm:py-2.5 sm:px-4.5 text-xs sm:text-sm font-bold"
-        style={{
-          borderRadius: "var(--radius-pill)",
-          boxShadow: "var(--shadow-floating)",
-        }}
+        className="fixed bottom-4 left-4 z-35 flex items-center gap-2 rounded-full border-2 border-charcoal-text border-b-3 bg-charcoal-text py-2 px-4 text-xs sm:text-sm font-extrabold text-warm-cream shadow-lg transition hover:bg-charcoal-deep cursor-pointer"
         aria-label={language === "en" ? `Open chat${unreadCount > 0 ? `, ${unreadCount} new messages` : ""}` : `Buka obrolan${unreadCount > 0 ? `, ${unreadCount} pesan baru` : ""}`}
       >
-        <span aria-hidden style={{ fontSize: 16 }}>
-          💬
-        </span>
+        <ChatCircleDots size={16} weight="bold" className="text-lime-accent" />
         <span>{t.chat}</span>
         {unreadCount > 0 && (
           <span
-            className="bg-lime-accent text-charcoal-text inline-flex items-center justify-center font-extrabold"
-            style={{
-              borderRadius: "9999px",
-              minWidth: 18,
-              height: 18,
-              padding: "0 5px",
-              fontSize: "10px",
-              marginLeft: 2,
-            }}
+            className="bg-lime-accent text-charcoal-text inline-flex items-center justify-center font-extrabold rounded-full min-w-[18px] h-[18px] px-1.5 text-[11px]"
           >
             {unreadCount > 99 ? "99+" : unreadCount}
           </span>
@@ -196,36 +184,27 @@ export default function ChatPanel({
   // ------- Expanded mode -------
   return (
     <div
-      className="fixed bottom-4 left-4 right-4 mx-auto z-35 flex flex-col bg-pure-white sm:left-4 sm:right-auto sm:mx-0"
+      className="fixed bottom-4 left-4 right-4 mx-auto z-35 flex flex-col rounded-2xl border-2 border-charcoal-text border-b-4 bg-pure-white shadow-xl sm:left-4 sm:right-auto sm:mx-0 overflow-hidden"
       style={{
         width: "auto",
         maxWidth: 320,
         maxHeight: "min(360px, calc(100vh - 100px))",
-        borderRadius: "var(--radius-rounded)",
-        boxShadow: "var(--shadow-floating)",
-        border: "1px solid var(--color-warm-gray)",
         zIndex: 35,
       }}
     >
       {/* Header */}
-      <div
-        className="flex shrink-0 items-center justify-between border-b border-warm-gray px-4 py-3"
-        style={{ background: "var(--color-warm-cream)" }}
-      >
-        <span
-          className="font-extrabold text-charcoal-text"
-          style={{ fontSize: "14px" }}
-        >
-          💬 {t.chat}
+      <div className="flex shrink-0 items-center justify-between border-b border-warm-gray bg-warm-cream px-4 py-2.5">
+        <span className="inline-flex items-center gap-1.5 font-extrabold text-charcoal-text text-sm">
+          <ChatCircleDots size={16} weight="bold" />
+          <span>{t.chat}</span>
         </span>
         <button
           type="button"
           onClick={toggleExpand}
-          className="text-charcoal-text/60 hover:text-charcoal-text transition"
-          style={{ fontSize: 18, lineHeight: 1 }}
+          className="flex h-8 w-8 items-center justify-center rounded-full text-charcoal-text/70 hover:bg-light-beige hover:text-charcoal-text transition cursor-pointer"
           aria-label={language === "en" ? "Close chat" : "Tutup obrolan"}
         >
-          ✕
+          <X size={15} weight="bold" />
         </button>
       </div>
 
@@ -305,7 +284,7 @@ export default function ChatPanel({
               setTimeout(() => setSendCooldown(false), SEND_COOLDOWN_MS);
             }}
             disabled={sendCooldown}
-            className="shrink-0 bg-pure-white hover:bg-parchment text-charcoal-text border border-warm-gray font-mono font-bold text-[10px] uppercase px-2.5 py-1 rounded shadow-[1px_1px_0px_#000] disabled:opacity-40 transition-all cursor-pointer"
+            className="shrink-0 rounded-full border border-warm-gray bg-pure-white px-3 py-1 text-xs font-bold text-charcoal-text transition hover:bg-light-beige disabled:opacity-40 cursor-pointer"
           >
             {msg}
           </button>

@@ -1,67 +1,10 @@
-"use client";
-
-/**
- * Global loading skeleton — ditampilkan Next.js saat Suspense boundary
- * menunggu halaman atau data selesai dimuat. Bertema cyber-neobrutalism.
- */
 export default function Loading() {
   return (
-    <div className="min-h-screen bg-warm-cream flex items-center justify-center p-4">
-      <div
-        className="relative bg-pure-white border-2 border-charcoal-text p-8 text-center max-w-md w-full"
-        style={{
-          borderRadius: "var(--radius-rounded)",
-          boxShadow: "6px 6px 0px #282C20",
-        }}
-      >
-        {/* Animated pulsing logo */}
-        <div className="mt-4 mb-6">
-          <div className="inline-block text-4xl animate-pulse">⏳</div>
-        </div>
-
-        {/* Skeleton loading bar */}
-        <div className="space-y-3 mb-6">
-          <div className="h-4 bg-light-beige rounded-sm overflow-hidden">
-            <div
-              className="h-full bg-lime-accent"
-              style={{
-                width: "75%",
-                animation: "shimmer 1.5s ease-in-out infinite",
-              }}
-            />
-          </div>
-          <div className="h-3 bg-light-beige rounded-sm overflow-hidden">
-            <div
-              className="h-full bg-warm-gray"
-              style={{
-                width: "50%",
-                animation: "shimmer 1.5s ease-in-out 0.2s infinite",
-              }}
-            />
-          </div>
-          <div className="h-3 bg-light-beige rounded-sm overflow-hidden">
-            <div
-              className="h-full bg-warm-gray"
-              style={{
-                width: "60%",
-                animation: "shimmer 1.5s ease-in-out 0.4s infinite",
-              }}
-            />
-          </div>
-        </div>
-
-        <p className="font-mono text-xs text-medium-gray tracking-wider uppercase">
-          Loading...
-        </p>
+    <main className="dot-bg flex min-h-screen items-center justify-center bg-warm-cream p-4">
+      <div className="flex w-full max-w-sm flex-col items-center gap-4 rounded-2xl border-2 border-charcoal-text border-b-4 bg-pure-white p-8 text-center text-charcoal-text">
+        <div className="h-8 w-8 animate-spin rounded-full border-3 border-charcoal-text border-t-transparent" />
+        <p className="text-xs font-extrabold text-medium-gray">Memuat...</p>
       </div>
-
-      <style dangerouslySetInnerHTML={{ __html: `
-        @keyframes shimmer {
-          0% { opacity: 0.4; }
-          50% { opacity: 1; }
-          100% { opacity: 0.4; }
-        }
-      `}} />
-    </div>
+    </main>
   );
 }

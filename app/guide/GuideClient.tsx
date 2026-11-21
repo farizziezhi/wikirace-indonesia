@@ -9,7 +9,6 @@ import {
   User, 
   Sliders, 
   Brain, 
-  House, 
   CaretLeft, 
   Compass, 
   ListBullets, 
@@ -58,20 +57,20 @@ export default function GuideClient() {
   };
 
   return (
-    <main className="dot-bg flex min-h-screen flex-col items-center px-4 py-8 sm:px-6 sm:py-12 bg-warm-cream">
+    <main className="dot-bg flex min-h-screen flex-col items-center px-4 pb-16 bg-warm-cream sm:px-6">
       <div className="w-full max-w-[800px]">
         {/* Navigation & Header */}
-        <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 w-full">
+        <header className="flex items-center justify-between gap-4 py-4 sm:py-5 w-full">
           <Link
             href="/"
-            className="flex items-center gap-2 text-charcoal-text/80 hover:text-charcoal-text font-bold transition text-xs bg-light-beige border-2 border-charcoal-text px-4 py-2 rounded-xl shadow-[2.5px_2.5px_0px_#000] hover:translate-y-[-1px] hover:shadow-[3.5px_3.5px_0px_#000] active:translate-y-0 active:shadow-[1px_1px_0px_#000]"
+            className="inline-flex items-center gap-2 rounded-full border-2 border-charcoal-text border-b-3 bg-pure-white px-4 py-1.5 text-xs font-extrabold text-charcoal-text transition hover:bg-light-beige active:translate-y-0.5"
           >
             <CaretLeft size={14} weight="bold" />
-            <span>{lang === "en" ? "Back to Home" : "Kembali ke Beranda"}</span>
+            <span>{lang === "en" ? "Home" : "Beranda"}</span>
           </Link>
 
           {/* Language Selector */}
-          <div className="flex bg-light-beige p-1 border-2 border-charcoal-text rounded-xl w-fit shadow-[2px_2px_0px_#000] bg-pure-white shrink-0 self-end sm:self-auto">
+          <div className="flex bg-light-beige p-1 border-2 border-charcoal-text rounded-full w-fit shrink-0">
             <button
               onClick={() => handleLangToggle("id")}
               className={`px-3 py-1 text-xs font-black rounded-lg transition-all cursor-pointer flex items-center gap-1 ${
@@ -99,21 +98,18 @@ export default function GuideClient() {
 
         {/* Main Guide Card */}
         <div
-          className="bg-pure-white text-charcoal-text border-3 border-charcoal-text shadow-[6px_6px_0px_#000] rounded-2xl flex flex-col min-h-[460px] overflow-hidden"
+          className="bg-pure-white text-charcoal-text border-2 border-charcoal-text border-b-4 rounded-2xl flex flex-col min-h-[460px] overflow-hidden"
         >
           {/* Guide Title */}
-          <div className="border-b border-charcoal-text/10 px-6 sm:px-8 pt-6 pb-4 flex items-center gap-4">
-            <div className="p-3 bg-lime-accent text-charcoal-text rounded-2xl border-2 border-charcoal-text shadow-[3px_3px_0px_#000] shrink-0">
-              <BookOpen size={30} weight="fill" />
+          <div className="border-b border-warm-gray px-6 sm:px-8 pt-6 pb-4 flex items-center gap-4">
+            <div className="p-3 bg-lime-accent text-charcoal-text rounded-2xl border-2 border-charcoal-text shrink-0">
+              <BookOpen size={28} weight="bold" />
             </div>
             <div>
-              <h1
-                className="font-black text-charcoal-text uppercase"
-                style={{ fontSize: "clamp(22px, 5vw, 30px)", lineHeight: 1.1 }}
-              >
+              <h1 className="font-black text-charcoal-text text-2xl sm:text-3xl tracking-tight">
                 {lang === "en" ? "Game Guide" : "Panduan Bermain"}
               </h1>
-              <p className="text-xs text-charcoal-text/50 mt-1">
+              <p className="text-xs text-medium-gray mt-0.5 font-medium">
                 {lang === "en"
                   ? "Everything you need to know to start playing."
                   : "Semua yang perlu kamu ketahui untuk mulai bermain."}
@@ -122,7 +118,7 @@ export default function GuideClient() {
           </div>
 
           {/* Tab Controls */}
-          <div className="flex border-b border-charcoal-text/10 bg-light-beige/50 p-2 gap-1.5 overflow-x-auto scrollbar-none w-full shrink-0">
+          <div className="flex border-b border-warm-gray bg-light-beige/70 p-2 gap-1.5 overflow-x-auto scrollbar-none w-full shrink-0">
             {Object.keys(tabLabels).map((key) => {
               const tab = key as TabId;
               const active = activeTab === tab;
@@ -131,10 +127,10 @@ export default function GuideClient() {
                   key={tab}
                   type="button"
                   onClick={() => setActiveTab(tab)}
-                  className={`shrink-0 font-black text-[11px] uppercase px-4 py-2 border-2 rounded-xl transition-all cursor-pointer flex items-center gap-1.5 ${
+                  className={`shrink-0 font-extrabold text-xs px-4 py-2 border rounded-xl transition-all cursor-pointer flex items-center gap-1.5 ${
                     active
-                      ? "bg-charcoal-text text-warm-cream border-charcoal-text shadow-[2px_2px_0px_#000]"
-                      : "bg-transparent text-charcoal-text/50 border-transparent hover:text-charcoal-text"
+                      ? "bg-pure-white text-charcoal-text border-charcoal-text shadow-xs"
+                      : "bg-transparent text-medium-gray border-transparent hover:text-charcoal-text"
                   }`}
                 >
                   {tabIcons[tab]}

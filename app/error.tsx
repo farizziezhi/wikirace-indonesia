@@ -1,11 +1,9 @@
 "use client";
 
 import { useEffect } from "react";
+import Link from "next/link";
+import { WarningCircle, ArrowCounterClockwise } from "@phosphor-icons/react";
 
-/**
- * Global error boundary — ditampilkan Next.js saat terjadi
- * error tak tertangkap di halaman. Bertema cyber-neobrutalism.
- */
 export default function GlobalError({
   error,
   reset,
@@ -18,61 +16,42 @@ export default function GlobalError({
   }, [error]);
 
   return (
-    <div className="min-h-screen bg-warm-cream flex items-center justify-center p-4">
-      <div
-        className="relative bg-pure-white border-2 border-charcoal-text p-8 text-center max-w-lg w-full"
-        style={{
-          borderRadius: "var(--radius-rounded)",
-          boxShadow: "6px 6px 0px #FF6B00",
-        }}
-      >
-        {/* Red warning stripe */}
-        <div
-          className="absolute top-0 left-0 right-0 h-3"
-          style={{
-            background: "repeating-linear-gradient(90deg, #FF6B00 0px, #FF6B00 8px, transparent 8px, transparent 16px)",
-            borderRadius: "var(--radius-rounded) var(--radius-rounded) 0 0",
-          }}
-        />
+    <main className="dot-bg flex min-h-screen items-center justify-center bg-warm-cream p-4">
+      <div className="flex w-full max-w-md flex-col items-center gap-4 rounded-2xl border-2 border-charcoal-text border-b-4 bg-pure-white p-8 text-center text-charcoal-text">
+        <div className="flex h-12 w-12 items-center justify-center rounded-2xl border-2 border-charcoal-text bg-burnt-orange/15 text-burnt-orange">
+          <WarningCircle size={26} weight="bold" />
+        </div>
 
-        <div className="mt-4 mb-4 text-5xl">⚠️</div>
-
-        <h1 className="text-xl font-bold text-charcoal-text mb-2">
-          Terjadi Kesalahan
-        </h1>
-        <p className="text-medium-gray text-sm mb-6">
-          Something went wrong. Coba refresh halaman atau klik tombol di bawah.
-        </p>
+        <div>
+          <h1 className="text-xl font-black text-charcoal-text">Terjadi Kesalahan</h1>
+          <p className="mt-1.5 text-sm leading-relaxed text-medium-gray">
+            Terjadi kendala saat memuat halaman. Silakan coba lagi atau kembali ke beranda.
+          </p>
+        </div>
 
         {error.digest && (
-          <p className="font-mono text-xs text-stone-gray mb-4">
-            Error ID: {error.digest}
+          <p className="rounded-lg bg-light-beige px-3 py-1 font-mono text-xs text-medium-gray">
+            ID: {error.digest}
           </p>
         )}
 
-        <div className="flex gap-3 justify-center">
+        <div className="mt-2 flex flex-wrap justify-center gap-2.5">
           <button
+            type="button"
             onClick={reset}
-            className="px-6 py-2.5 bg-lime-accent text-charcoal-text font-bold text-sm border-2 border-charcoal-text cursor-pointer transition-all hover:translate-y-[-2px]"
-            style={{
-              borderRadius: "var(--radius-button)",
-              boxShadow: "3px 3px 0px #282C20",
-            }}
+            className="inline-flex items-center gap-1.5 rounded-full border-2 border-charcoal-text border-b-4 bg-lime-accent px-5 py-2.5 text-xs font-black text-charcoal-text transition hover:bg-lime-deep active:translate-y-0.5 cursor-pointer"
           >
-            Coba Lagi
+            <ArrowCounterClockwise size={14} weight="bold" />
+            <span>Coba Lagi</span>
           </button>
-          <a
+          <Link
             href="/"
-            className="px-6 py-2.5 bg-light-beige text-charcoal-text font-bold text-sm border-2 border-charcoal-text cursor-pointer transition-all hover:translate-y-[-2px] no-underline"
-            style={{
-              borderRadius: "var(--radius-button)",
-              boxShadow: "3px 3px 0px #282C20",
-            }}
+            className="inline-flex items-center rounded-full border-2 border-charcoal-text border-b-4 bg-pure-white px-5 py-2.5 text-xs font-extrabold text-charcoal-text transition hover:bg-light-beige active:translate-y-0.5"
           >
             Ke Beranda
-          </a>
+          </Link>
         </div>
       </div>
-    </div>
+    </main>
   );
 }

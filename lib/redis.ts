@@ -164,6 +164,21 @@ export interface PlayerStats {
   equipped_title?: string;
   daily_streak?: number;
   last_daily_challenge_completed_at?: string;
+  points?: number;
+  unlocked_cosmetics?: string[];
+  equipped_avatar?: string;
+  equipped_frame?: string;
+  equipped_name_color?: string;
+}
+
+function parseUnlockedCosmetics(raw: unknown): string[] {
+  if (typeof raw !== "string" || !raw) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === "string") : [];
+  } catch {
+    return [];
+  }
 }
 
 export interface MatchDetails {
@@ -188,7 +203,10 @@ export interface PlayerMatch {
 export async function getPlayerStats(username: string): Promise<PlayerStats> {
   await ensureDbInitialized();
   const res = await turso.execute({
-    sql: "SELECT username, elo, games_played, wins, losses, equipped_title, daily_streak, last_daily_challenge_completed_at FROM player_stats WHERE username = :username",
+    sql: `SELECT username, elo, games_played, wins, losses, equipped_title,
+                 daily_streak, last_daily_challenge_completed_at,
+                 points, unlocked_cosmetics, equipped_avatar, equipped_frame, equipped_name_color
+          FROM player_stats WHERE username = :username`,
     args: { username },
   });
 
@@ -202,12 +220,26 @@ export async function getPlayerStats(username: string): Promise<PlayerStats> {
     if (userCheck.rows.length > 0) {
       // Buat data baru jika pengguna terdaftar tetapi belum memiliki catatan statistik
       await turso.execute({
-        sql: `INSERT INTO player_stats (username, elo, games_played, wins, losses, equipped_title, daily_streak, last_daily_challenge_completed_at)
-              VALUES (:username, 1200, 0, 0, 0, '', 0, '')`,
+        sql: `INSERT INTO player_stats (username, elo, games_played, wins, losses, equipped_title, daily_streak, last_daily_challenge_completed_at, points, unlocked_cosmetics, equipped_avatar, equipped_frame, equipped_name_color)
+              VALUES (:username, 1200, 0, 0, 0, '', 0, '', 0, '[]', 'avatar_wikibot', '', '')`,
         args: { username },
       });
     }
-    return { username, elo: 1200, games_played: 0, wins: 0, losses: 0, equipped_title: "", daily_streak: 0, last_daily_challenge_completed_at: "" };
+    return {
+      username,
+      elo: 1200,
+      games_played: 0,
+      wins: 0,
+      losses: 0,
+      equipped_title: "",
+      daily_streak: 0,
+      last_daily_challenge_completed_at: "",
+      points: 0,
+      unlocked_cosmetics: [],
+      equipped_avatar: "avatar_wikibot",
+      equipped_frame: "",
+      equipped_name_color: "",
+    };
   }
 
   const row = res.rows[0];
@@ -220,6 +252,11 @@ export async function getPlayerStats(username: string): Promise<PlayerStats> {
     equipped_title: row.equipped_title ? String(row.equipped_title) : "",
     daily_streak: row.daily_streak !== undefined && row.daily_streak !== null ? Number(row.daily_streak) : 0,
     last_daily_challenge_completed_at: row.last_daily_challenge_completed_at ? String(row.last_daily_challenge_completed_at) : "",
+    points: row.points !== undefined && row.points !== null ? Number(row.points) : 0,
+    unlocked_cosmetics: parseUnlockedCosmetics(row.unlocked_cosmetics),
+    equipped_avatar: row.equipped_avatar ? String(row.equipped_avatar) : "avatar_wikibot",
+    equipped_frame: row.equipped_frame ? String(row.equipped_frame) : "",
+    equipped_name_color: row.equipped_name_color ? String(row.equipped_name_color) : "",
   };
 }
 
@@ -233,18 +270,22 @@ export async function updatePlayerStats(
   // Memastikan baris data stats sudah ada
   await getPlayerStats(username);
 
+  const pointsAdd = isWin ? 50 : 20;
+
   await turso.execute({
     sql: `UPDATE player_stats
           SET elo = elo + :eloChange,
               games_played = games_played + 1,
               wins = wins + :winAdd,
-              losses = losses + :lossAdd
+              losses = losses + :lossAdd,
+              points = COALESCE(points, 0) + :pointsAdd
           WHERE username = :username`,
     args: {
       username,
       eloChange,
       winAdd: isWin ? 1 : 0,
       lossAdd: isWin ? 0 : 1,
+      pointsAdd,
     },
   });
 
@@ -304,14 +345,45 @@ export async function updatePlayerTitle(username: string, title: string): Promis
 
 export async function completeDailyChallenge(
   username: string,
-  dateStr: string
-): Promise<{ newStreak: number; success: boolean }> {
+  dateStr: string,
+  run?: { lang: string; clicks: number; duration: number },
+): Promise<{
+  newStreak: number;
+  success: boolean;
+  pointsEarned: number;
+  runRecorded: boolean;
+}> {
   await ensureDbInitialized();
   const stats = await getPlayerStats(username);
 
+  let runRecorded = false;
+  if (run) {
+    try {
+      const insertRes = await turso.execute({
+        sql: `INSERT OR IGNORE INTO daily_runs (date_str, lang, username, clicks, duration, completed_at)
+              VALUES (:dateStr, :lang, :username, :clicks, :duration, :completedAt)`,
+        args: {
+          dateStr,
+          lang: run.lang,
+          username,
+          clicks: run.clicks,
+          duration: run.duration,
+          completedAt: Date.now(),
+        },
+      });
+      runRecorded = (insertRes.rowsAffected ?? 0) > 0;
+    } catch (err) {
+      console.error("Gagal menyimpan catatan daily_runs:", err);
+    }
+  }
+
   if (stats.last_daily_challenge_completed_at === dateStr) {
-    // Sudah menyelesaikan hari ini, tidak dihitung kembali tapi sukses
-    return { newStreak: stats.daily_streak ?? 0, success: false };
+    return {
+      newStreak: stats.daily_streak ?? 0,
+      success: false,
+      pointsEarned: 0,
+      runRecorded,
+    };
   }
 
   // Hitung kemarin (yesterday)
@@ -325,14 +397,18 @@ export async function completeDailyChallenge(
     newStreak = (stats.daily_streak ?? 0) + 1;
   }
 
+  const pointsEarned = 100 + Math.min(newStreak * 20, 100);
+
   await turso.execute({
     sql: `UPDATE player_stats 
-          SET daily_streak = :newStreak, last_daily_challenge_completed_at = :dateStr 
+          SET daily_streak = :newStreak,
+              last_daily_challenge_completed_at = :dateStr,
+              points = COALESCE(points, 0) + :pointsEarned
           WHERE username = :username`,
-    args: { username, newStreak, dateStr },
+    args: { username, newStreak, dateStr, pointsEarned },
   });
 
-  return { newStreak, success: true };
+  return { newStreak, success: true, pointsEarned, runRecorded };
 }
 
 export interface LeaderboardEntry {
@@ -340,6 +416,9 @@ export interface LeaderboardEntry {
   elo: number;
   games_played: number;
   wins: number;
+  equipped_avatar?: string;
+  equipped_frame?: string;
+  equipped_name_color?: string;
 }
 
 export async function getGlobalLeaderboard(
@@ -347,7 +426,8 @@ export async function getGlobalLeaderboard(
 ): Promise<LeaderboardEntry[]> {
   await ensureDbInitialized();
   const res = await turso.execute({
-    sql: `SELECT p.username, p.elo, p.games_played, p.wins 
+    sql: `SELECT p.username, p.elo, p.games_played, p.wins,
+                 p.equipped_avatar, p.equipped_frame, p.equipped_name_color
           FROM player_stats p
           INNER JOIN users u ON p.username = u.username
           WHERE p.games_played > 0
@@ -361,7 +441,122 @@ export async function getGlobalLeaderboard(
     elo: Number(row.elo),
     games_played: Number(row.games_played),
     wins: Number(row.wins),
+    equipped_avatar: row.equipped_avatar ? String(row.equipped_avatar) : "avatar_wikibot",
+    equipped_frame: row.equipped_frame ? String(row.equipped_frame) : "",
+    equipped_name_color: row.equipped_name_color ? String(row.equipped_name_color) : "",
   }));
+}
+
+export interface DailyLeaderboardEntry {
+  username: string;
+  clicks: number;
+  duration: number;
+  completed_at: number;
+  equipped_avatar?: string;
+  equipped_frame?: string;
+  equipped_name_color?: string;
+}
+
+export async function getDailyLeaderboard(
+  dateStr: string,
+  lang: string,
+  limit = 20,
+): Promise<{ entries: DailyLeaderboardEntry[]; totalPlayers: number }> {
+  await ensureDbInitialized();
+  const [listRes, countRes] = await Promise.all([
+    turso.execute({
+      sql: `SELECT r.username, r.clicks, r.duration, r.completed_at,
+                   p.equipped_avatar, p.equipped_frame, p.equipped_name_color
+            FROM daily_runs r
+            LEFT JOIN player_stats p ON r.username = p.username
+            WHERE r.date_str = :dateStr AND r.lang = :lang
+            ORDER BY r.clicks ASC, r.duration ASC, r.completed_at ASC
+            LIMIT :limit`,
+      args: { dateStr, lang, limit },
+    }),
+    turso.execute({
+      sql: `SELECT COUNT(*) AS cnt FROM daily_runs WHERE date_str = :dateStr AND lang = :lang`,
+      args: { dateStr, lang },
+    }),
+  ]);
+
+  const entries: DailyLeaderboardEntry[] = listRes.rows.map((row) => ({
+    username: String(row.username),
+    clicks: Number(row.clicks),
+    duration: Number(row.duration),
+    completed_at: Number(row.completed_at),
+    equipped_avatar: row.equipped_avatar ? String(row.equipped_avatar) : "avatar_wikibot",
+    equipped_frame: row.equipped_frame ? String(row.equipped_frame) : "",
+    equipped_name_color: row.equipped_name_color ? String(row.equipped_name_color) : "",
+  }));
+
+  const totalPlayers = Number(countRes.rows[0]?.cnt ?? entries.length);
+  return { entries, totalPlayers };
+}
+
+export async function updatePlayerCosmetic(
+  username: string,
+  cosmeticId: string,
+  action: "buy" | "equip" | "unequip",
+  kind: "avatar" | "frame" | "color",
+  cost: number,
+): Promise<{ ok: boolean; error?: string; stats?: PlayerStats }> {
+  await ensureDbInitialized();
+  const stats = await getPlayerStats(username);
+  const unlocked = new Set(stats.unlocked_cosmetics ?? []);
+  const column =
+    kind === "avatar"
+      ? "equipped_avatar"
+      : kind === "frame"
+        ? "equipped_frame"
+        : "equipped_name_color";
+
+  if (action === "unequip") {
+    const emptyVal = kind === "avatar" ? "initials" : "";
+    await turso.execute({
+      sql: `UPDATE player_stats SET ${column} = :emptyVal WHERE username = :username`,
+      args: { emptyVal, username },
+    });
+    return { ok: true, stats: await getPlayerStats(username) };
+  }
+
+  if (action === "equip") {
+    if (!unlocked.has(cosmeticId) && cost > 0) {
+      return { ok: false, error: "Item kosmetik belum dimiliki." };
+    }
+    await turso.execute({
+      sql: `UPDATE player_stats SET ${column} = :cosmeticId WHERE username = :username`,
+      args: { username, cosmeticId },
+    });
+    return { ok: true, stats: await getPlayerStats(username) };
+  }
+
+  // action === "buy"
+  if (unlocked.has(cosmeticId)) {
+    return { ok: false, error: "Item kosmetik sudah dimiliki." };
+  }
+  const currentPoints = stats.points ?? 0;
+  if (currentPoints < cost) {
+    return { ok: false, error: `WikiPoints tidak cukup (butuh ${cost} pts).` };
+  }
+
+  unlocked.add(cosmeticId);
+  const nextUnlockedJson = JSON.stringify(Array.from(unlocked));
+
+  const res = await turso.execute({
+    sql: `UPDATE player_stats
+          SET points = COALESCE(points, 0) - :cost,
+              unlocked_cosmetics = :nextUnlockedJson,
+              ${column} = :cosmeticId
+          WHERE username = :username AND COALESCE(points, 0) >= :cost`,
+    args: { username, cost, nextUnlockedJson, cosmeticId },
+  });
+
+  if ((res.rowsAffected ?? 0) === 0) {
+    return { ok: false, error: "WikiPoints tidak cukup." };
+  }
+
+  return { ok: true, stats: await getPlayerStats(username) };
 }
 
 /**

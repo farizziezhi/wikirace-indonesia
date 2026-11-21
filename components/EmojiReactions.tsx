@@ -2,6 +2,7 @@
 
 import type Ably from "ably";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Smiley, X } from "@phosphor-icons/react";
 
 import type { EmojiReaction } from "@/lib/types";
 import { ALLOWED_EMOJIS } from "@/lib/room";
@@ -16,8 +17,6 @@ interface EmojiReactionsProps {
   isChatExpanded: boolean;
 }
 
-/** Cooldown antar kirim emoji (ms). */
-const REACT_COOLDOWN_MS = 500;
 /** Maks floating emoji sekaligus. */
 const MAX_FLOATING = 15;
 /** Durasi animasi floating (ms) — harus match CSS keyframes. */
@@ -177,13 +176,7 @@ export default function EmojiReactions({
       >
         {/* Dropdown Menu (Muncul di atas tombol pemicu) */}
         {isOpen && (
-          <div
-            className="absolute bottom-10 right-0 z-35 flex items-center gap-1 bg-charcoal-text p-1 sm:p-1.5 mb-1.5 border border-warm-gray"
-            style={{
-              borderRadius: "var(--radius-pill)",
-              boxShadow: "var(--shadow-floating)",
-            }}
-          >
+          <div className="absolute right-0 bottom-11 z-35 mb-1.5 flex items-center gap-1 rounded-full border-2 border-charcoal-text border-b-4 bg-pure-white p-1.5 shadow-lg">
             {ALLOWED_EMOJIS.map((emoji) => (
               <button
                 key={emoji}
@@ -191,10 +184,7 @@ export default function EmojiReactions({
                 onClick={() => {
                   void handleReact(emoji);
                 }}
-                className="chunky-press flex shrink-0 items-center justify-center transition hover:scale-115 w-8 h-8 sm:w-10 sm:h-10 text-sm sm:text-base"
-                style={{
-                  borderRadius: "9999px",
-                }}
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-base transition hover:scale-110 hover:bg-light-beige cursor-pointer"
                 aria-label={language === "en" ? `Send reaction ${emoji}` : `Kirim reaksi ${emoji}`}
               >
                 {emoji}
@@ -203,18 +193,14 @@ export default function EmojiReactions({
           </div>
         )}
 
-        {/* Trigger Button (Tombol smile untuk membuka/menutup) */}
+        {/* Trigger Button */}
         <button
           type="button"
           onClick={() => setIsOpen((prev) => !prev)}
-          className="chunky-press flex shrink-0 items-center justify-center bg-charcoal-text text-warm-cream transition hover:bg-charcoal-deep w-8 h-8 sm:w-10 sm:h-10 text-sm sm:text-base"
-          style={{
-            borderRadius: "9999px",
-            boxShadow: "var(--shadow-floating)",
-          }}
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-charcoal-text border-b-3 bg-pure-white text-charcoal-text shadow-md transition hover:bg-light-beige active:translate-y-0.5 cursor-pointer"
           aria-label={language === "en" ? "Open Reactions Menu" : "Buka Pilihan Reaksi"}
         >
-          {isOpen ? "✕" : "😀"}
+          {isOpen ? <X size={18} weight="bold" /> : <Smiley size={20} weight="bold" />}
         </button>
       </div>
     </>

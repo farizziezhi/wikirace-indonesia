@@ -1,9 +1,7 @@
 "use client";
 
 import { useState, Suspense } from "react";
-import Link from "next/link";
 import {
-  House,
   EnvelopeSimple,
   Bug,
   Lightbulb,
@@ -13,7 +11,7 @@ import {
   CheckCircle,
   Spinner,
 } from "@phosphor-icons/react";
-import LanguageToggle from "@/components/LanguageToggle";
+import StaticPageShell from "@/components/StaticPageShell";
 import { useUiLanguage } from "@/hooks/useUiLanguage";
 
 function ContactContent() {
@@ -76,30 +74,8 @@ function ContactContent() {
   }
 
   return (
-    <main className="dot-bg flex min-h-screen flex-col items-center justify-center bg-warm-cream px-6 py-12">
-      <div className="w-full max-w-[750px]">
-        {/* Back Button */}
-        {/* Back Button and Language Toggle */}
-        <header className="mb-6 flex justify-between items-center">
-          <Link
-            href="/"
-            className="flex items-center gap-2 text-charcoal-text/75 hover:text-charcoal-text font-bold transition text-xs bg-light-beige border border-warm-gray/60 px-4 py-2 rounded-full self-start shadow-[2px_2px_0px_#000] z-10 w-fit hover:translate-y-[-1px] hover:shadow-[3px_3px_0px_#000] active:translate-y-0 active:shadow-[1px_1px_0px_#000]"
-          >
-            <House size={14} />
-            <span>{mounted && isEn ? "Back to Home" : "Kembali ke Beranda"}</span>
-          </Link>
-
-          <LanguageToggle />
-        </header>
-
-        {/* Content Card */}
-        <section
-          className="relative overflow-hidden bg-charcoal-deep text-warm-cream p-6 sm:p-10 flex flex-col gap-6 border-3 border-charcoal-text shadow-[6px_6px_0px_#000]"
-          style={{
-            borderRadius: "var(--radius-input)",
-            paddingTop: "40px",
-          }}
-        >
+    <StaticPageShell backLabel={mounted && isEn ? "Home" : "Beranda"}>
+      <section className="static-card relative overflow-hidden flex flex-col gap-6">
           {/* JSON-LD */}
           <script
             type="application/ld+json"
@@ -348,8 +324,7 @@ function ContactContent() {
               : "Kami adalah tim kecil yang mengembangkan platform ini secara mandiri, jadi mohon bersabar jika respons tidak instan. Namun setiap pesan pasti kami baca."}
           </div>
         </section>
-      </div>
-    </main>
+    </StaticPageShell>
   );
 }
 

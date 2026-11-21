@@ -76,26 +76,38 @@ async function initDb() {
       amount INTEGER NOT NULL DEFAULT 0,
       message TEXT,
       created_at INTEGER NOT NULL
+    );`,
+    // Tabel daily_runs (percobaan pertama per hari per bahasa dihitung untuk leaderboard harian)
+    `CREATE TABLE IF NOT EXISTS daily_runs (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      date_str TEXT NOT NULL,
+      lang TEXT NOT NULL,
+      username TEXT NOT NULL,
+      clicks INTEGER NOT NULL,
+      duration INTEGER NOT NULL,
+      completed_at INTEGER NOT NULL,
+      UNIQUE(date_str, lang, username)
     );`
   ], "write");
 
-  // Migrasi kolom equipped_title untuk DB yang sudah ada
-  try {
-    await turso.execute("ALTER TABLE player_stats ADD COLUMN equipped_title TEXT DEFAULT '';");
-  } catch {
-    // Abaikan error jika kolom sudah ada
-  }
-  // Migrasi kolom daily_streak untuk DB yang sudah ada
-  try {
-    await turso.execute("ALTER TABLE player_stats ADD COLUMN daily_streak INTEGER DEFAULT 0;");
-  } catch {
-    // Abaikan error jika kolom sudah ada
-  }
-  // Migrasi kolom last_daily_challenge_completed_at untuk DB yang sudah ada
-  try {
-    await turso.execute("ALTER TABLE player_stats ADD COLUMN last_daily_challenge_completed_at TEXT DEFAULT '';");
-  } catch {
-    // Abaikan error jika kolom sudah ada
+  // Migrasi kolom baru untuk DB yang sudah ada
+  const migrations = [
+    "ALTER TABLE player_stats ADD COLUMN equipped_title TEXT DEFAULT '';",
+    "ALTER TABLE player_stats ADD COLUMN daily_streak INTEGER DEFAULT 0;",
+    "ALTER TABLE player_stats ADD COLUMN last_daily_challenge_completed_at TEXT DEFAULT '';",
+    "ALTER TABLE player_stats ADD COLUMN points INTEGER DEFAULT 0;",
+    "ALTER TABLE player_stats ADD COLUMN unlocked_cosmetics TEXT DEFAULT '[]';",
+    "ALTER TABLE player_stats ADD COLUMN equipped_frame TEXT DEFAULT '';",
+    "ALTER TABLE player_stats ADD COLUMN equipped_name_color TEXT DEFAULT '';",
+    "ALTER TABLE player_stats ADD COLUMN equipped_avatar TEXT DEFAULT 'avatar_wikibot';",
+    "UPDATE player_stats SET equipped_avatar = 'avatar_wikibot' WHERE equipped_avatar IS NULL OR equipped_avatar = '';",
+  ];
+  for (const sql of migrations) {
+    try {
+      await turso.execute(sql);
+    } catch {
+      // Abaikan error jika kolom sudah ada
+    }
   }
 }
 

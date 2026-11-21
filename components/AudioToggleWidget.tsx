@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { SpeakerSimpleHigh, SpeakerSimpleSlash } from "@phosphor-icons/react";
 import { isAudioMuted, toggleMuteAudio } from "@/lib/race-audio";
 
 interface AudioToggleWidgetProps {
@@ -23,20 +24,19 @@ export default function AudioToggleWidget({ dark = false }: AudioToggleWidgetPro
     <button
       type="button"
       onClick={handleToggle}
-      className={`flex items-center justify-center chunky-press w-8.5 h-8.5 border-2 rounded-full cursor-pointer select-none transition-all ${
+      className={`flex h-9 w-9 items-center justify-center rounded-full border-2 cursor-pointer select-none transition ${
         dark
-          ? "bg-charcoal-text text-warm-cream border-very-dark hover:text-lime-accent"
-          : "bg-pure-white text-charcoal-text border-charcoal-text hover:bg-light-beige"
+          ? "border-very-dark bg-charcoal-text text-warm-cream hover:text-lime-accent"
+          : "border-charcoal-text border-b-3 bg-pure-white text-charcoal-text hover:bg-light-beige active:translate-y-0.5"
       }`}
-      style={{
-        boxShadow: "1.5px 1.5px 0px #000",
-      }}
       title={muted ? "Unmute audio / Aktifkan suara" : "Mute audio / Bisukan suara"}
       aria-label={muted ? "Unmute audio" : "Mute audio"}
     >
-      <span style={{ fontSize: "14px" }}>
-        {muted ? "🔇" : "🔊"}
-      </span>
+      {muted ? (
+        <SpeakerSimpleSlash size={16} weight="bold" />
+      ) : (
+        <SpeakerSimpleHigh size={16} weight="bold" />
+      )}
     </button>
   );
 }

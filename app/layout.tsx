@@ -131,7 +131,7 @@ export default function RootLayout({
             "acceptedAnswer": {
               "@type": "Answer",
               "text":
-                "Tentu saja! Anda cukup mengganti pilihan Bahasa Wikipedia ke bendera 🇺🇸 (English) di form bermain untuk bertanding menggunakan database Wikipedia versi global.",
+                "Tentu saja! Anda cukup mengganti pilihan Bahasa Wikipedia ke English di form bermain untuk bertanding menggunakan database Wikipedia versi global.",
             },
           },
           {
@@ -140,7 +140,7 @@ export default function RootLayout({
             "acceptedAnswer": {
               "@type": "Answer",
               "text":
-                "Yes! You can toggle the Wikipedia Language to the US flag 🇺🇸 (English) on the main lobby form to play with the global English Wikipedia database.",
+                "Yes! You can toggle the Wikipedia Language to English on the main lobby form to play with the global English Wikipedia database.",
             },
           },
           {

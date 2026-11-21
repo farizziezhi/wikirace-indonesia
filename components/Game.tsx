@@ -19,12 +19,18 @@ import {
 import { playCountdownBeep, playCheatAlarm, playPitStopSound, playPowerUpEquippedSound, playOilSplatSound } from "@/lib/race-audio";
 import type { Room } from "@/lib/types";
 import { getPlayerToken } from "@/lib/client-id";
-import { Lightning, Check, ArrowCounterClockwise } from "@phosphor-icons/react";
+import {
+  Lightning,
+  Check,
+  ArrowCounterClockwise,
+  Trophy,
+  Eye,
+  Broom,
+} from "@phosphor-icons/react";
 
 import WikiArticle from "./WikiArticle";
 import AdContainer from "./AdContainer";
 import AudioToggleWidget from "./AudioToggleWidget";
-import LanguageToggle from "./LanguageToggle";
 import { translations } from "@/lib/translations";
 import { useUiLang } from "@/lib/use-ui-lang";
 
@@ -102,7 +108,7 @@ const MiniLeaderboard = memo(
           }}
           aria-label={uiLang === "en" ? "Open Scoreboard" : "Buka Papan Skor"}
         >
-          <span style={{ fontSize: 16 }}>🏆</span>
+          <Trophy size={18} weight="bold" className="text-lime-accent" />
           <span
             className="absolute -bottom-1 -right-1 flex items-center justify-center bg-lime-accent text-charcoal-text font-black text-[10px] tabular-nums"
             style={{
@@ -168,7 +174,6 @@ const MiniLeaderboard = memo(
             <span
               className={`min-w-0 flex-1 truncate font-bold ${entry.isMe ? "text-lime-accent" : ""}`}
             >
-              {entry.isWinner ? "🏆 " : ""}
               {entry.username}
             </span>
             <span
@@ -1077,11 +1082,11 @@ export default function Game({
           >
             {suspensionNotice.reason === "ctrl_f"
               ? (uiLang === "en"
-                  ? `⚠️ ${suspensionNotice.username} suspended for ${suspensionNotice.duration === 120 ? "2 minutes" : "1 minute"} for pressing Ctrl+F (Cheating detected!)`
-                  : `⚠️ ${suspensionNotice.username} disuspen ${suspensionNotice.duration === 120 ? "2 menit" : "1 menit"} karena menekan Ctrl+F (Kecurangan terdeteksi!)`)
+                  ? `${suspensionNotice.username} suspended for ${suspensionNotice.duration === 120 ? "2 minutes" : "1 minute"} for pressing Ctrl+F (Cheating detected!)`
+                  : `${suspensionNotice.username} disuspen ${suspensionNotice.duration === 120 ? "2 menit" : "1 menit"} karena menekan Ctrl+F (Kecurangan terdeteksi!)`)
               : (uiLang === "en"
-                  ? `🔄 ${suspensionNotice.username} returned to start and suspended for ${suspensionNotice.duration} seconds.`
-                  : `🔄 ${suspensionNotice.username} kembali ke awal dan disuspen ${suspensionNotice.duration} detik.`)}
+                  ? `${suspensionNotice.username} returned to start and suspended for ${suspensionNotice.duration} seconds.`
+                  : `${suspensionNotice.username} kembali ke awal dan disuspen ${suspensionNotice.duration} detik.`)}
           </div>
         </div>
       )}
@@ -1183,8 +1188,8 @@ export default function Game({
           )}
 
           {isSpectating && activeTeammate && (
-            <div className="absolute top-4 left-1/2 -translate-x-1/2 z-50 bg-charcoal-text text-warm-cream px-6 py-3 font-bold shadow-[4px_4px_0px_#000] animate-pulse flex items-center gap-2 border-2 border-lime-accent whitespace-nowrap" style={{ borderRadius: "var(--radius-button)" }}>
-              <span className="text-lime-accent">👀</span>
+            <div className="absolute top-4 left-1/2 -translate-x-1/2 z-50 bg-pure-white text-charcoal-text px-5 py-2.5 font-extrabold text-xs flex items-center gap-2 rounded-full border-2 border-charcoal-text border-b-4 shadow-md whitespace-nowrap">
+              <Eye size={15} weight="bold" className="text-burnt-orange" />
               <span>{uiLang === "en" ? `Spectating ${activeTeammate.username}...` : `Menonton ${activeTeammate.username}...`}</span>
             </div>
           )}
@@ -1234,15 +1239,14 @@ export default function Game({
                 </svg>
               </div>
 
-              <div
-                className="z-50 bg-playdate-yellow p-6 sm:p-8 flex flex-col items-center gap-4 text-charcoal-text max-w-sm border-4 border-charcoal-text shadow-[6px_6px_0px_#000]"
-                style={{ borderRadius: "var(--radius-input)" }}
-              >
-                <div className="text-4xl animate-bounce" aria-hidden>🧹</div>
-                <h3 className="font-black text-xl uppercase tracking-wider text-burnt-orange">
+              <div className="z-50 bg-pure-white p-6 sm:p-8 flex flex-col items-center gap-4 text-charcoal-text max-w-sm rounded-2xl border-2 border-charcoal-text border-b-4 shadow-xl">
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl border-2 border-charcoal-text bg-lime-accent text-charcoal-text" aria-hidden="true">
+                  <Broom size={24} weight="bold" />
+                </div>
+                <h3 className="font-black text-xl text-burnt-orange">
                   {translations[uiLang].debrisAlertTitle}
                 </h3>
-                <p className="text-xs font-extrabold leading-relaxed text-charcoal-text/80">
+                <p className="text-xs font-semibold leading-relaxed text-medium-gray">
                   {translations[uiLang].debrisAlertDesc.replace("{username}", attackerName)}
                 </p>
                 
@@ -1258,7 +1262,7 @@ export default function Game({
                       return next;
                     });
                   }}
-                  className="chunky-press w-full bg-charcoal-text text-warm-cream font-mono font-black text-sm uppercase py-3 border-2 border-charcoal-text shadow-[4px_4px_0px_#000] rounded-xl hover:bg-charcoal-text/90"
+                  className="w-full rounded-full border-2 border-charcoal-text border-b-4 bg-lime-accent text-charcoal-text font-black text-sm py-3 hover:bg-lime-deep active:translate-y-0.5 cursor-pointer"
                 >
                   {translations[uiLang].wipeScreen.replace("{count}", splatClicksLeft.toString())}
                 </button>
@@ -1283,8 +1287,8 @@ export default function Game({
 
       {/* Main Pit Stop Strategy Screen Overlay */}
       {pitActive && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-charcoal-text/95 p-4 sm:p-6 text-warm-cream">
-          <div className="relative w-full max-w-[640px] bg-charcoal-deep border-4 border-lime-accent p-6 text-center flex flex-col gap-6" style={{ borderRadius: "var(--radius-input)", boxShadow: "var(--shadow-floating)" }}>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-charcoal-deep/80 p-4 sm:p-6 text-warm-cream backdrop-blur-xs">
+          <div className="relative w-full max-w-[640px] bg-charcoal-deep border-2 border-lime-accent border-b-4 rounded-2xl p-6 text-center flex flex-col gap-6 shadow-2xl">
 
 
             <div className="mt-2 flex flex-col items-center gap-1">

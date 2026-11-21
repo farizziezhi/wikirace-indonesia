@@ -2,8 +2,22 @@
 
 import { useEffect, useState, use } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import {
+  ArrowLeft,
+  ArrowRight,
+  CheckCircle,
+  Crown,
+  Fire,
+  Lightning,
+  LockSimple,
+  Sword,
+  Trophy,
+} from "@phosphor-icons/react";
 import { getSavedUiLanguage } from "@/lib/client-id";
+import { getNameColorClass } from "@/lib/cosmetics";
+import CosmeticsShop from "@/components/profile/CosmeticsShop";
+import LanguageToggle from "@/components/LanguageToggle";
+import PlayerAvatar from "@/components/PlayerAvatar";
 
 interface PlayerStats {
   username: string;
@@ -14,6 +28,11 @@ interface PlayerStats {
   equipped_title?: string;
   daily_streak?: number;
   last_daily_challenge_completed_at?: string;
+  points?: number;
+  unlocked_cosmetics?: string[];
+  equipped_avatar?: string;
+  equipped_frame?: string;
+  equipped_name_color?: string;
 }
 
 interface PlayerMatch {
@@ -55,8 +74,8 @@ const TITLES: TitleItem[] = [
   },
   {
     id: "racer",
-    nameId: "Penjelajah Kata",
-    nameEn: "Word Explorer",
+    nameId: "Pembalap Kata",
+    nameEn: "Word Racer",
     descId: "Capai rating ELO minimal 1300.",
     descEn: "Reach ELO rating of 1300 or above.",
     isEligible: (stats) => (stats?.elo ?? 1200) >= 1300,
@@ -114,7 +133,7 @@ interface AchievementItem {
   nameEn: string;
   descId: string;
   descEn: string;
-  icon: string;
+  Icon: typeof Trophy;
   isUnlocked: (stats: PlayerStats | null) => boolean;
 }
 
@@ -123,18 +142,18 @@ const ACHIEVEMENTS: AchievementItem[] = [
     id: "first_win",
     nameId: "Kemenangan Pertama",
     nameEn: "First Victory",
-    descId: "Berhasil memenangkan 1 pertandingan ranked.",
+    descId: "Menangkan 1 pertandingan ranked.",
     descEn: "Win 1 ranked match.",
-    icon: "🏆",
+    Icon: Trophy,
     isUnlocked: (stats) => (stats?.wins ?? 0) >= 1,
   },
   {
     id: "dedicated",
     nameId: "Pemain Setia",
     nameEn: "Dedicated Player",
-    descId: "Mainkan total 25 pertandingan ranked.",
-    descEn: "Play 25 total ranked matches.",
-    icon: "⚡",
+    descId: "Mainkan 25 pertandingan ranked.",
+    descEn: "Play 25 ranked matches.",
+    Icon: Lightning,
     isUnlocked: (stats) => (stats?.games_played ?? 0) >= 25,
   },
   {
@@ -142,80 +161,75 @@ const ACHIEVEMENTS: AchievementItem[] = [
     nameId: "Pemain Elit",
     nameEn: "Elite Player",
     descId: "Capai rating ELO minimal 1400.",
-    descEn: "Reach ELO rating of 1400 or above.",
-    icon: "👑",
+    descEn: "Reach ELO rating of 1400+.",
+    Icon: Crown,
     isUnlocked: (stats) => (stats?.elo ?? 1200) >= 1400,
   },
   {
     id: "conqueror",
     nameId: "Sang Penakluk",
     nameEn: "The Conqueror",
-    descId: "Menangkan total 100 pertandingan ranked.",
-    descEn: "Win 100 total ranked matches.",
-    icon: "⚔️",
+    descId: "Menangkan 100 pertandingan ranked.",
+    descEn: "Win 100 ranked matches.",
+    Icon: Sword,
     isUnlocked: (stats) => (stats?.wins ?? 0) >= 100,
   },
 ];
 
 export default function ProfilePage({ params }: { params: Promise<{ username: string }> }) {
   const { username } = use(params);
-  const router = useRouter();
 
   const [uiLanguage, setUiLanguage] = useState<"id" | "en">("id");
   const [profileLoading, setProfileLoading] = useState(true);
   const [profileError, setProfileError] = useState<string | null>(null);
-  
-  // Data target profil
+
   const [stats, setStats] = useState<PlayerStats | null>(null);
   const [matches, setMatches] = useState<PlayerMatch[]>([]);
 
-  // Sesi pengguna saat ini yang sedang aktif login
   const [currentUser, setCurrentUser] = useState<string | null>(null);
   const [titleLoading, setTitleLoading] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
-  async function checkSession() {
-    try {
-      const res = await fetch("/api/auth");
-      const data = await res.json();
-      if (data.loggedIn) {
-        setCurrentUser(data.username);
-      }
-    } catch {
-      // ignore
-    }
-  }
-
-  async function loadProfile() {
-    setProfileLoading(true);
-    setProfileError(null);
-    try {
-      const res = await fetch(`/api/profile/${encodeURIComponent(username)}`);
-      const data = await res.json();
-      if (!res.ok || data.error) {
-        setProfileError(data.error ?? "Gagal memuat profil.");
-      } else {
-        setStats(data.stats);
-        setMatches(data.matches || []);
-      }
-    } catch {
-      setProfileError("Koneksi gagal ke server.");
-    } finally {
-      setProfileLoading(false);
-    }
-  }
-
   useEffect(() => {
     setUiLanguage(getSavedUiLanguage());
-    void loadProfile();
+
+    async function load() {
+      setProfileLoading(true);
+      setProfileError(null);
+      try {
+        const res = await fetch(`/api/profile/${encodeURIComponent(username)}`);
+        const data = await res.json();
+        if (!res.ok || data.error) {
+          setProfileError(data.error ?? "Gagal memuat profil.");
+        } else {
+          setStats(data.stats);
+          setMatches(data.matches || []);
+        }
+      } catch {
+        setProfileError("Koneksi gagal ke server.");
+      } finally {
+        setProfileLoading(false);
+      }
+    }
+
+    async function checkSession() {
+      try {
+        const res = await fetch("/api/auth");
+        const data = await res.json();
+        if (data.loggedIn) setCurrentUser(data.username);
+      } catch {
+        // ignore
+      }
+    }
+
+    void load();
     void checkSession();
   }, [username]);
 
-  // Toast auto-dismiss
   useEffect(() => {
     if (!toast) return;
-    const tId = setTimeout(() => setToast(null), 3000);
-    return () => clearTimeout(tId);
+    const tId = window.setTimeout(() => setToast(null), 3500);
+    return () => window.clearTimeout(tId);
   }, [toast]);
 
   async function handleEquipTitle(titleName: string) {
@@ -230,11 +244,8 @@ export default function ProfilePage({ params }: { params: Promise<{ username: st
       if (!res.ok || data.error) {
         setToast(data.error ?? "Gagal memperbarui gelar.");
       } else {
-        setToast(uiLanguage === "en" ? "Title equipped successfully!" : "Gelar berhasil dipasang!");
-        // Update stats lokal
-        if (stats) {
-          setStats({ ...stats, equipped_title: titleName });
-        }
+        setToast(uiLanguage === "en" ? "Title equipped!" : "Gelar berhasil dipasang!");
+        if (stats) setStats({ ...stats, equipped_title: titleName });
       }
     } catch {
       setToast("Gagal terhubung ke server.");
@@ -243,328 +254,243 @@ export default function ProfilePage({ params }: { params: Promise<{ username: st
     }
   }
 
-  const isOwner = currentUser && currentUser.toLowerCase() === username.toLowerCase();
+  const isEn = uiLanguage === "en";
+  const isOwner = !!currentUser && currentUser.toLowerCase() === username.toLowerCase();
+  const winRate =
+    stats && stats.games_played > 0
+      ? Math.round((stats.wins / stats.games_played) * 100)
+      : 0;
 
-  // Hitung winrate
-  const winRate = stats && stats.games_played > 0 
-    ? Math.round((stats.wins / stats.games_played) * 100) 
-    : 0;
-
-  // Mendapatkan tier warna ELO
   const eloVal = stats?.elo ?? 1200;
-  let tierName = "";
-  let tierColor = "";
-  let tierBg = "";
-  if (eloVal < 1100) {
-    tierName = uiLanguage === "en" ? "Novice" : "Pemula";
-    tierColor = "#FF6B00";
-    tierBg = "rgba(255, 107, 0, 0.1)";
-  } else if (eloVal < 1300) {
-    tierName = uiLanguage === "en" ? "Explorer" : "Penjelajah";
-    tierColor = "#B2C73A";
-    tierBg = "rgba(178, 199, 58, 0.1)";
-  } else {
-    tierName = uiLanguage === "en" ? "Speedrunner" : "Legenda";
-    tierColor = "#D2FF00";
-    tierBg = "rgba(210, 255, 0, 0.1)";
-  }
+  const tierName =
+    eloVal < 1100
+      ? isEn
+        ? "Novice"
+        : "Pemula"
+      : eloVal < 1300
+        ? isEn
+          ? "Explorer"
+          : "Penjelajah"
+        : isEn
+          ? "Speedrunner"
+          : "Legenda";
 
-  // 10 matches terakhir (jika ada) untuk grafik ELO
+  // Build ELO chart points from last 10 matches
   const recentMatchesForChart = matches.slice(0, 10);
-  
   const eloHistoryPoints: number[] = [];
-  let trackingElo = stats?.elo ?? 1200;
+  let trackingElo = eloVal;
   eloHistoryPoints.push(trackingElo);
-  
   for (const m of recentMatchesForChart) {
-    trackingElo = trackingElo - m.elo_change;
+    trackingElo -= m.elo_change;
     eloHistoryPoints.push(trackingElo);
   }
-  
-  // Balik urutan agar kronologis dari yang terlama ke terbaru
   eloHistoryPoints.reverse();
-  
-  // Cari min & max elo untuk menskalakan grafik
+
   const minElo = eloHistoryPoints.length > 0 ? Math.min(...eloHistoryPoints) : 1200;
   const maxElo = eloHistoryPoints.length > 0 ? Math.max(...eloHistoryPoints) : 1200;
-  
-  // Padding atas bawah untuk estetika garis
   const eloRange = maxElo - minElo;
   const minVal = eloRange === 0 ? minElo - 50 : minElo - Math.max(10, eloRange * 0.15);
   const maxVal = eloRange === 0 ? maxElo + 50 : maxElo + Math.max(10, eloRange * 0.15);
   const valueDelta = maxVal - minVal;
-  
-  // Resolusi SVG Koordinat
   const chartWidth = 500;
-  const chartHeight = 85;
-  
-  // Hitung koordinat titik
-  const chartPoints = eloHistoryPoints.map((elo, idx) => {
-    const x = eloHistoryPoints.length > 1 
-      ? (idx / (eloHistoryPoints.length - 1)) * chartWidth 
-      : chartWidth / 2;
-    const y = chartHeight - ((elo - minVal) / valueDelta) * chartHeight;
-    return { x, y, elo };
-  });
-  
-  // Buat path string untuk garis SVG
+  const chartHeight = 90;
+
+  const chartPoints = eloHistoryPoints.map((elo, idx) => ({
+    x: eloHistoryPoints.length > 1 ? (idx / (eloHistoryPoints.length - 1)) * chartWidth : chartWidth / 2,
+    y: chartHeight - ((elo - minVal) / valueDelta) * chartHeight,
+    elo,
+  }));
+
   let linePathD = "";
   let areaPathD = "";
   if (chartPoints.length > 1) {
-    linePathD = chartPoints.reduce((acc, pt, idx) => {
-      return acc + (idx === 0 ? `M ${pt.x} ${pt.y}` : ` L ${pt.x} ${pt.y}`);
-    }, "");
-    
-    // Path area ber-gradien turun ke bawah grafik
+    linePathD = chartPoints
+      .map((pt, idx) => `${idx === 0 ? "M" : "L"} ${pt.x} ${pt.y}`)
+      .join(" ");
     areaPathD = `${linePathD} L ${chartPoints[chartPoints.length - 1].x} ${chartHeight} L ${chartPoints[0].x} ${chartHeight} Z`;
-  }
-  
-  // Buat grid lines horizontal (3 garis bantu ELO)
-  const gridLines: number[] = [];
-  if (eloHistoryPoints.length > 1) {
-    gridLines.push(Math.round(minVal + valueDelta * 0.25));
-    gridLines.push(Math.round(minVal + valueDelta * 0.5));
-    gridLines.push(Math.round(minVal + valueDelta * 0.75));
   }
 
   return (
-    <main className="dot-bg flex min-h-screen w-full flex-col items-center px-4 pt-8 pb-32 sm:px-6 sm:pt-12 sm:pb-36">
-      <div className="w-full max-w-[850px] flex flex-col gap-6">
-        
-        {/* Navigation Bar */}
-        <div className="flex items-center justify-between">
-          <Link
-            href="/"
-            className="chunky-press bg-charcoal-text text-warm-cream font-extrabold text-xs uppercase px-4 py-2.5 border-2 border-charcoal-text shadow-[3px_3px_0px_#000] rounded-lg transition-transform"
-          >
-            ← {uiLanguage === "en" ? "Back to Home" : "Kembali ke Beranda"}
-          </Link>
-          <span className="font-extrabold text-charcoal-text text-[11px] uppercase tracking-wider bg-pure-white border-2 border-charcoal-text px-3 py-1.5 shadow-[2px_2px_0px_#000] rounded-lg">
-            WIKIRACE INDONESIA PROFILE
-          </span>
-        </div>
+    <main className="dot-bg flex min-h-screen w-full flex-col bg-warm-cream px-4 pb-20 sm:px-6">
+      {/* Top Bar */}
+      <header className="mx-auto flex w-full max-w-[780px] items-center justify-between gap-3 py-4 sm:py-5">
+        <Link
+          href="/"
+          className="inline-flex items-center gap-2 rounded-full border-2 border-charcoal-text border-b-3 bg-pure-white px-4 py-1.5 text-xs font-extrabold text-charcoal-text transition hover:bg-light-beige active:translate-y-0.5"
+        >
+          <ArrowLeft size={14} weight="bold" />
+          <span>{isEn ? "Home" : "Beranda"}</span>
+        </Link>
 
+        <LanguageToggle onChange={setUiLanguage} />
+      </header>
+
+      <div className="mx-auto flex w-full max-w-[780px] flex-col gap-6 pt-2">
         {toast && (
-          <div className="bg-lime-accent text-charcoal-text border-3 border-charcoal-text p-3.5 text-center text-sm font-black shadow-[4px_4px_0px_#000] rounded-xl animate-bounce">
-            {toast}
+          <div
+            role="status"
+            aria-live="polite"
+            className="fixed inset-x-0 top-4 z-50 mx-auto max-w-[420px] px-4 pointer-events-none"
+          >
+            <div className="flex items-center justify-center gap-2 rounded-full border-2 border-charcoal-text border-b-4 bg-pure-white px-4 py-2.5 text-center text-xs font-extrabold text-charcoal-text shadow-lg">
+              <CheckCircle size={16} weight="fill" className="shrink-0 text-charcoal-text" />
+              <span>{toast}</span>
+            </div>
           </div>
         )}
 
         {profileLoading ? (
-          <div className="chunky-lg bg-pure-white p-16 text-center flex flex-col items-center justify-center gap-4 border-3 border-charcoal-text shadow-[6px_6px_0px_#000]">
-            <div className="border-charcoal-text border-t-transparent animate-spin rounded-full w-9 h-9 border-4" />
-            <span className="font-black text-charcoal-text uppercase text-sm tracking-wider">
-              {uiLanguage === "en" ? "Loading profile data..." : "Memuat data profil..."}
+          <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border-2 border-charcoal-text border-b-4 bg-pure-white p-14 text-center">
+            <div className="h-8 w-8 animate-spin rounded-full border-3 border-charcoal-text border-t-transparent" />
+            <span className="text-sm font-bold text-medium-gray">
+              {isEn ? "Loading profile..." : "Memuat data profil..."}
             </span>
           </div>
         ) : profileError ? (
-          <div className="chunky-lg bg-pure-white p-12 text-center flex flex-col items-center justify-center gap-4 border-3 border-burnt-orange shadow-[6px_6px_0px_#000] rounded-xl">
-            <span className="text-4xl animate-pulse">⚠️</span>
-            <span className="font-black text-charcoal-text text-lg uppercase tracking-wide">{profileError}</span>
-            <Link href="/" className="btn-primary mt-2">
-              {uiLanguage === "en" ? "Back to Home" : "Kembali ke Beranda"}
+          <div className="flex flex-col items-center justify-center gap-4 rounded-2xl border-2 border-charcoal-text border-b-4 bg-pure-white p-12 text-center">
+            <p className="text-base font-black text-burnt-orange">{profileError}</p>
+            <Link
+              href="/"
+              className="rounded-full border-2 border-charcoal-text border-b-4 bg-lime-accent px-6 py-2.5 text-sm font-extrabold text-charcoal-text transition hover:bg-lime-deep"
+            >
+              {isEn ? "Back to Home" : "Kembali ke Beranda"}
             </Link>
           </div>
         ) : (
           <>
-            {/* ====== Profile Header Card ====== */}
-            <section
-              className="relative overflow-hidden flex flex-col sm:flex-row items-center gap-5 p-6 bg-charcoal-deep text-warm-cream border-3 border-charcoal-text shadow-[6px_6px_0px_#000]"
-              style={{ borderRadius: "var(--radius-rounded)" }}
-            >
-              {/* Avatar */}
-              <div
-                className="flex shrink-0 items-center justify-center font-black uppercase text-charcoal-text text-3xl border-3 border-charcoal-text shadow-[4px_4px_0px_#000] hover:scale-105 transition-transform duration-200 cursor-default"
-                style={{
-                  width: 80,
-                  height: 80,
-                  borderRadius: "var(--radius-button)",
-                  background: `hsl(${(username.length * 37) % 360}, 65%, 65%)`,
-                }}
-              >
-                {username.slice(0, 2).toUpperCase()}
-              </div>
+            {/* ===== 1. Profile Hero Card ===== */}
+            <section className="flex flex-col items-center gap-5 rounded-2xl border-2 border-charcoal-text border-b-4 bg-pure-white p-6 sm:flex-row sm:items-center">
+              <PlayerAvatar
+                username={username}
+                avatarId={stats?.equipped_avatar}
+                frameId={stats?.equipped_frame}
+                size="lg"
+              />
 
-              {/* Username & Title Info */}
-              <div className="flex-1 text-center sm:text-left min-w-0 z-10">
-                <div className="flex flex-col sm:flex-row sm:items-center gap-3 justify-center sm:justify-start">
-                  <h1 className="font-black text-3xl tracking-tight truncate text-lime-accent">
+              <div className="min-w-0 flex-1 text-center sm:text-left">
+                <div className="flex flex-wrap items-center justify-center gap-2.5 sm:justify-start">
+                  <h1
+                    className={`truncate text-2xl font-black tracking-tight sm:text-3xl ${
+                      getNameColorClass(stats?.equipped_name_color) || "text-charcoal-text"
+                    }`}
+                  >
                     {username}
                   </h1>
-                  <div className="flex items-center gap-2 justify-center sm:justify-start flex-wrap">
-                    <span
-                      className="inline-block self-center font-black px-2.5 py-1 rounded text-[10px] uppercase border-2 shadow-[2px_2px_0px_rgba(0,0,0,0.2)]"
-                      style={{ color: tierColor, backgroundColor: tierBg, borderColor: tierColor }}
-                    >
-                      {tierName}
-                    </span>
-                    {stats ? (
-                      stats.daily_streak && stats.daily_streak > 0 ? (
-                        <span
-                          className={`inline-block self-center font-black px-2.5 py-1 rounded text-[10px] uppercase border-2 shadow-[2px_2px_0px_rgba(0,0,0,0.2)] ${
-                            stats.daily_streak >= 7
-                              ? "animate-bounce bg-gradient-to-r from-lime-accent to-lime-deep text-charcoal-text border-charcoal-text"
-                              : stats.daily_streak >= 3
-                              ? "animate-pulse bg-[#FF5500] text-warm-cream border-charcoal-text"
-                              : "bg-[#FF8A00] text-charcoal-text border-charcoal-text"
-                          }`}
-                        >
-                          Streak: {stats.daily_streak} {uiLanguage === "en" ? "Days" : "Hari"}
-                        </span>
-                      ) : (
-                        <span
-                          className="inline-block self-center font-black px-2.5 py-1 rounded text-[10px] uppercase border-2 border-dashed border-warm-gray/20 text-warm-cream/30 bg-warm-cream/5 cursor-default"
-                          title={uiLanguage === "en" ? "No active daily streak" : "Tidak ada streak harian aktif"}
-                        >
-                          Streak: 0
-                        </span>
-                      )
-                    ) : null}
-                  </div>
+                  <span className="rounded-full border border-charcoal-text bg-lime-accent px-3 py-0.5 text-xs font-extrabold text-charcoal-text">
+                    {tierName}
+                  </span>
                 </div>
-                
-                <div className="mt-2.5 flex flex-wrap items-center justify-center sm:justify-start gap-2">
-                  {stats?.equipped_title ? (
-                    <span className="inline-flex items-center gap-1.5 bg-lime-accent text-charcoal-text font-black text-xs px-3 py-1 rounded border-2 border-charcoal-text shadow-[2px_2px_0px_rgba(0,0,0,0.15)] uppercase tracking-wide">
+
+                <div className="mt-2.5 flex flex-wrap items-center justify-center gap-2 sm:justify-start">
+                  {stats?.equipped_title && (
+                    <span className="rounded-full bg-charcoal-text px-3 py-1 text-xs font-bold text-lime-accent">
                       {stats.equipped_title}
                     </span>
-                  ) : (
-                    <span className="inline-flex items-center gap-1 bg-warm-cream/10 text-warm-cream/50 text-[10px] font-bold px-2.5 py-1 rounded border border-dashed border-warm-cream/20 uppercase tracking-wider">
-                      {uiLanguage === "en" ? "No equipped title" : "Belum ada gelar aktif"}
-                    </span>
                   )}
-                  <span className="text-[10px] text-warm-cream/40 font-mono uppercase tracking-wider ml-1">
-                    • STATUS: ACTIVE
+                  <span className="inline-flex items-center gap-1 rounded-full bg-light-beige px-3 py-1 text-xs font-bold text-charcoal-text">
+                    <Fire size={13} weight="fill" className="text-burnt-orange" />
+                    <span>
+                      {stats?.daily_streak ?? 0} {isEn ? "day streak" : "hari streak"}
+                    </span>
+                  </span>
+                  <span className="rounded-full bg-light-beige px-3 py-1 font-mono text-xs font-bold tabular-nums text-charcoal-text">
+                    {(stats?.points ?? 0).toLocaleString()} WikiPoints
                   </span>
                 </div>
               </div>
             </section>
 
-            {/* ====== Statistics Section ====== */}
-            <section className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              <div className="bg-charcoal-deep text-warm-cream border-3 border-charcoal-text p-4 rounded-xl shadow-[4px_4px_0px_#000] hover:-translate-y-1 hover:shadow-[5px_5px_0px_#000] transition-all duration-200 cursor-default">
-                <span className="text-[10px] font-mono font-black uppercase text-warm-cream/50 tracking-wider">ELO RATING</span>
-                <p className="text-3xl font-black text-lime-accent mt-1 tabular-nums">{stats?.elo ?? 1200}</p>
+            {/* ===== 2. Stats Grid ===== */}
+            <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <div className="rounded-2xl border-2 border-charcoal-text border-b-4 bg-pure-white p-4">
+                <span className="text-xs font-bold text-medium-gray">ELO Rating</span>
+                <p className="mt-1 font-mono text-2xl font-black tabular-nums text-charcoal-text">
+                  {eloVal}
+                </p>
               </div>
-
-              <div className="bg-charcoal-deep text-warm-cream border-3 border-charcoal-text p-4 rounded-xl shadow-[4px_4px_0px_#000] hover:-translate-y-1 hover:shadow-[5px_5px_0px_#000] transition-all duration-200 cursor-default">
-                <span className="text-[10px] font-mono font-black uppercase text-warm-cream/50 tracking-wider">WIN RATE</span>
-                <p className="text-3xl font-black text-lime-accent mt-1">{winRate}%</p>
-                {/* Clean Progress Bar */}
-                <div className="w-full bg-charcoal-text h-2 px-[1px] py-[1px] border border-charcoal-text/30 rounded-sm mt-3 overflow-hidden">
-                  <div className="bg-lime-accent h-full rounded-sm" style={{ width: `${winRate}%` }} />
-                </div>
+              <div className="rounded-2xl border-2 border-charcoal-text border-b-4 bg-pure-white p-4">
+                <span className="text-xs font-bold text-medium-gray">Win Rate</span>
+                <p className="mt-1 font-mono text-2xl font-black tabular-nums text-charcoal-text">
+                  {winRate}%
+                </p>
               </div>
-
-              <div className="bg-charcoal-deep text-warm-cream border-3 border-charcoal-text p-4 rounded-xl shadow-[4px_4px_0px_#000] hover:-translate-y-1 hover:shadow-[5px_5px_0px_#000] transition-all duration-200 cursor-default">
-                <span className="text-[10px] font-mono font-black uppercase text-warm-cream/50 tracking-wider">TOTAL MAIN</span>
-                <p className="text-3xl font-black text-lime-accent mt-1 tabular-nums">{stats?.games_played ?? 0}</p>
+              <div className="rounded-2xl border-2 border-charcoal-text border-b-4 bg-pure-white p-4">
+                <span className="text-xs font-bold text-medium-gray">
+                  {isEn ? "Matches" : "Total Main"}
+                </span>
+                <p className="mt-1 font-mono text-2xl font-black tabular-nums text-charcoal-text">
+                  {stats?.games_played ?? 0}
+                </p>
               </div>
-
-              <div className="bg-charcoal-deep text-warm-cream border-3 border-charcoal-text p-4 rounded-xl shadow-[4px_4px_0px_#000] hover:-translate-y-1 hover:shadow-[5px_5px_0px_#000] transition-all duration-200 cursor-default">
-                <span className="text-[10px] font-mono font-black uppercase text-warm-cream/50 tracking-wider">HASIL (W / L)</span>
-                <p className="text-2xl font-black text-lime-accent mt-1">
+              <div className="rounded-2xl border-2 border-charcoal-text border-b-4 bg-pure-white p-4">
+                <span className="text-xs font-bold text-medium-gray">W / L</span>
+                <p className="mt-1 font-mono text-2xl font-black tabular-nums text-charcoal-text">
                   {stats?.wins ?? 0}
-                  <span className="text-xs text-warm-cream/40 font-bold mx-1">vs</span>
+                  <span className="mx-1 text-base text-medium-gray">/</span>
                   {stats?.losses ?? 0}
                 </p>
-                <div className="flex gap-1.5 mt-2.5">
-                  <span className="bg-lime-accent/15 text-lime-accent border border-lime-accent/30 px-2 py-0.5 rounded text-[10px] font-extrabold uppercase font-mono">{stats?.wins ?? 0} W</span>
-                  <span className="bg-burnt-orange/15 text-burnt-orange border border-burnt-orange/30 px-2 py-0.5 rounded text-[10px] font-extrabold uppercase font-mono">{stats?.losses ?? 0} L</span>
-                </div>
               </div>
             </section>
 
-            {/* ====== ELO History Chart ====== */}
-            <section className="bg-charcoal-deep text-warm-cream border-3 border-charcoal-text p-4 rounded-xl shadow-[4px_4px_0px_#000]">
-              <div className="flex items-center justify-between mb-3">
-                <span className="text-xs font-mono font-black uppercase text-warm-cream/50 tracking-wider">
-                  {uiLanguage === "en" ? "ELO HISTORY" : "RIWAYAT ELO"}
-                </span>
+            {/* ===== 3. ELO History Chart ===== */}
+            <section className="rounded-2xl border-2 border-charcoal-text border-b-4 bg-pure-white p-5">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-base font-black text-charcoal-text">
+                  {isEn ? "ELO History" : "Riwayat ELO"}
+                </h2>
                 {matches.length > 0 && (
-                  <span className="text-[10px] font-mono text-lime-accent uppercase">
-                    [ MIN: {minElo} | MAX: {maxElo} | CURRENT: {eloVal} ]
+                  <span className="font-mono text-xs font-bold text-medium-gray tabular-nums">
+                    Min {minElo} • Max {maxElo}
                   </span>
                 )}
               </div>
 
-              {/* Chart SVG wrapper */}
-              <div className="relative w-full h-[120px] bg-charcoal-text/30 rounded-lg border border-warm-gray/10 p-3 flex items-center justify-center overflow-hidden">
+              <div className="flex h-[120px] w-full items-center justify-center overflow-hidden rounded-xl border border-warm-gray bg-warm-cream/60 p-3">
                 {eloHistoryPoints.length <= 1 ? (
-                  <span className="text-xs text-warm-cream/40 font-mono italic text-center">
-                    {uiLanguage === "en" ? "NO MATCH HISTORY YET (NEED > 1 GAMES)" : "BELUM ADA DATA RIWAYAT (BUTUH > 1 PERTANDINGAN)"}
+                  <span className="text-xs font-semibold text-medium-gray">
+                    {isEn
+                      ? "Play at least 2 ranked matches to see your ELO trend."
+                      : "Mainkan minimal 2 pertandingan ranked untuk melihat grafik ELO."}
                   </span>
                 ) : (
-                  <svg width="100%" height="100%" viewBox={`0 0 ${chartWidth} ${chartHeight}`} preserveAspectRatio="none" className="overflow-visible w-full h-full">
+                  <svg
+                    width="100%"
+                    height="100%"
+                    viewBox={`0 0 ${chartWidth} ${chartHeight}`}
+                    preserveAspectRatio="none"
+                    className="h-full w-full overflow-visible"
+                  >
                     <defs>
-                      <linearGradient id="eloTrendGrad" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="var(--color-lime-accent)" stopOpacity="0.25" />
-                        <stop offset="100%" stopColor="var(--color-lime-accent)" stopOpacity="0.0" />
+                      <linearGradient id="eloTrendLight" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="#D2FF00" stopOpacity="0.45" />
+                        <stop offset="100%" stopColor="#D2FF00" stopOpacity="0.0" />
                       </linearGradient>
                     </defs>
-                    
-                    {/* Horizontal Grid lines */}
-                    {gridLines.map((gridVal, idx) => {
-                      const yVal = chartHeight - ((gridVal - minVal) / (maxVal - minVal)) * chartHeight;
-                      return (
-                        <g key={idx}>
-                          <line
-                            x1="0"
-                            y1={yVal}
-                            x2={chartWidth}
-                            y2={yVal}
-                            stroke="rgba(255,255,255,0.06)"
-                            strokeWidth="1"
-                            strokeDasharray="4 4"
-                          />
-                          <text
-                            x={4}
-                            y={yVal - 3}
-                            fill="rgba(255,255,255,0.25)"
-                            fontSize="8"
-                            fontFamily="monospace"
-                          >
-                            {gridVal}
-                          </text>
-                        </g>
-                      );
-                    })}
-                    
-                    {/* Area path */}
-                    <path
-                      d={areaPathD}
-                      fill="url(#eloTrendGrad)"
-                      stroke="none"
-                    />
-                    
-                    {/* Line path */}
+                    <path d={areaPathD} fill="url(#eloTrendLight)" />
                     <path
                       d={linePathD}
                       fill="none"
-                      stroke="var(--color-lime-accent)"
+                      stroke="#282C20"
                       strokeWidth="2.5"
                       strokeLinecap="round"
                       strokeLinejoin="round"
                     />
-                    
-                    {/* Circle markers */}
                     {chartPoints.map((pt, idx) => (
-                      <g key={idx} className="group/dot">
+                      <g key={idx}>
                         <circle
                           cx={pt.x}
                           cy={pt.y}
-                          r="3.5"
-                          fill="var(--color-charcoal-deep)"
-                          stroke="var(--color-lime-accent)"
+                          r="4"
+                          fill="#D2FF00"
+                          stroke="#282C20"
                           strokeWidth="2"
                         />
-                        {/* Always show current ELO values on nodes in small font or hover */}
                         <text
                           x={pt.x}
                           y={pt.y - 8}
                           textAnchor="middle"
-                          fill="#fff"
-                          fontSize="8"
+                          fill="#282C20"
+                          fontSize="9"
                           fontFamily="monospace"
                           fontWeight="bold"
                         >
@@ -577,194 +503,188 @@ export default function ProfilePage({ params }: { params: Promise<{ username: st
               </div>
             </section>
 
-            {/* ====== Titles & Achievements Block ====== */}
-            <section
-              className="flex flex-col gap-4 p-6 bg-pure-white border-3 border-charcoal-text shadow-[6px_6px_0px_#000]"
-              style={{ borderRadius: "var(--radius-rounded)" }}
-            >
-              <h2 className="font-black text-xl text-charcoal-text uppercase tracking-wider border-b-3 border-charcoal-text pb-2 flex items-center justify-between">
-                <span>{uiLanguage === "en" ? "Achievements" : "Prestasi & Pencapaian"}</span>
-                <span className="text-xs bg-lime-accent/20 border border-lime-accent/40 px-2 py-1 rounded text-charcoal-text/70 font-bold">
-                  {ACHIEVEMENTS.filter(a => a.isUnlocked(stats)).length} / {ACHIEVEMENTS.length} {uiLanguage === "en" ? "Unlocked" : "Terbuka"}
-                </span>
-              </h2>
+            {/* ===== 4. Cosmetics Shop ===== */}
+            {stats && (
+              <CosmeticsShop
+                uiLanguage={uiLanguage}
+                username={username}
+                stats={stats}
+                isOwner={isOwner}
+                onStatsUpdated={(next) =>
+                  setStats((prev) => (prev ? { ...prev, ...next } : prev))
+                }
+                onToast={(msg) => setToast(msg)}
+              />
+            )}
 
-              {/* Achievements row */}
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-1">
-                {ACHIEVEMENTS.map((ach) => {
-                  const unlocked = ach.isUnlocked(stats);
+            {/* ===== 5. Achievements & Titles ===== */}
+            <section className="rounded-2xl border-2 border-charcoal-text border-b-4 bg-pure-white p-5">
+              <div className="mb-4 flex items-center justify-between border-b border-warm-gray pb-3">
+                <h2 className="text-base font-black text-charcoal-text">
+                  {isEn ? "Achievements & Titles" : "Pencapaian & Gelar"}
+                </h2>
+                <span className="rounded-full bg-light-beige px-2.5 py-0.5 text-xs font-extrabold text-charcoal-text">
+                  {ACHIEVEMENTS.filter((a) => a.isUnlocked(stats)).length}/{ACHIEVEMENTS.length}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                {ACHIEVEMENTS.map(({ id, nameEn, nameId, descEn, descId, Icon, isUnlocked }) => {
+                  const unlocked = isUnlocked(stats);
                   return (
                     <div
-                      key={ach.id}
-                      className={`border-3 p-3.5 rounded-xl flex flex-col items-center text-center gap-1.5 transition-all duration-300 ${
-                        unlocked 
-                          ? "bg-lime-accent/5 border-lime-accent text-charcoal-text shadow-[3px_3px_0px_#282c20] hover:scale-[1.03]" 
-                          : "bg-charcoal-deep/5 border-warm-gray/40 text-charcoal-text/30 opacity-55 border-dashed"
+                      key={id}
+                      className={`flex flex-col items-center gap-1.5 rounded-xl border p-3.5 text-center ${
+                        unlocked
+                          ? "border-charcoal-text bg-lime-accent/20 text-charcoal-text"
+                          : "border-warm-gray bg-warm-cream/40 text-medium-gray opacity-60"
                       }`}
                     >
-                      <span className={`text-3xl transition-transform duration-300 ${unlocked ? "animate-pulse scale-105" : "grayscale opacity-30"}`}>{ach.icon}</span>
-                      <span className="font-black text-xs leading-tight uppercase tracking-tight">{uiLanguage === "en" ? ach.nameEn : ach.nameId}</span>
-                      <span className="text-[9px] font-bold leading-normal text-charcoal-text/60">{uiLanguage === "en" ? ach.descEn : ach.descId}</span>
+                      <Icon size={24} weight={unlocked ? "fill" : "regular"} />
+                      <span className="text-xs font-extrabold">{isEn ? nameEn : nameId}</span>
+                      <span className="text-[11px] leading-snug text-medium-gray">
+                        {isEn ? descEn : descId}
+                      </span>
                     </div>
                   );
                 })}
               </div>
 
-              {/* Titles listing */}
-              <div className="flex flex-col gap-2.5 mt-5">
-                <span className="text-xs font-black uppercase text-charcoal-text/60 border-b border-warm-gray/40 pb-1.5 mb-1 flex items-center gap-1.5">
-                  {uiLanguage === "en" ? "Equippable Player Titles" : "Gelar Pemain yang Dapat Dipasang"}
-                </span>
+              <h3 className="mt-6 mb-3 text-xs font-black uppercase tracking-wider text-medium-gray">
+                {isEn ? "Player Titles" : "Gelar Pemain"}
+              </h3>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  {TITLES.map((title) => {
-                    const eligible = title.isEligible(stats);
-                    const isEquipped = stats?.equipped_title === (uiLanguage === "en" ? title.nameEn : title.nameId);
-                    
-                    return (
-                      <div
-                        key={title.id}
-                        className={`flex items-center justify-between p-3.5 border-3 rounded-xl gap-2 transition-all duration-300 ${
-                          isEquipped
-                            ? "bg-charcoal-deep text-warm-cream border-lime-accent shadow-[4px_4px_0px_#000] relative overflow-hidden"
-                            : eligible
-                              ? "bg-pure-white border-charcoal-text hover:border-lime-accent shadow-[3px_3px_0px_#000] hover:-translate-y-0.5 hover:bg-lime-accent/[0.02]"
-                              : "bg-charcoal-text/5 border-warm-gray/30 opacity-60"
-                        }`}
-                      >
-                        {isEquipped && (
-                          <div className="absolute top-0 right-0 w-8 h-8 bg-lime-accent text-charcoal-text flex items-center justify-center translate-x-3.5 -translate-y-3.5 rotate-45 border-b-2 border-charcoal-text" />
-                        )}
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                {TITLES.map((title) => {
+                  const eligible = title.isEligible(stats);
+                  const displayTitle = isEn ? title.nameEn : title.nameId;
+                  const isEquipped =
+                    stats?.equipped_title === title.nameEn ||
+                    stats?.equipped_title === title.nameId;
 
-                        <div className="min-w-0 z-10">
-                          <p className={`font-black text-sm uppercase tracking-wide ${isEquipped ? "text-lime-accent" : "text-charcoal-text"}`}>
-                            {uiLanguage === "en" ? title.nameEn : title.nameId}
-                          </p>
-                          <p className={`text-[9px] font-bold mt-1 leading-normal ${isEquipped ? "text-warm-cream/60" : "text-charcoal-text/50"}`}>
-                            {uiLanguage === "en" ? title.descEn : title.descId}
-                          </p>
-                        </div>
-
-                        {/* Action buttons */}
-                        {isOwner ? (
-                          isEquipped ? (
-                            <span className="text-[10px] font-black uppercase text-lime-accent tracking-wider bg-lime-accent/15 border-2 border-lime-accent px-3 py-1 rounded-lg shrink-0 z-10 font-mono">
-                              {uiLanguage === "en" ? "ACTIVE" : "AKTIF"}
-                            </span>
-                          ) : eligible ? (
-                            <button
-                              onClick={() => handleEquipTitle(uiLanguage === "en" ? title.nameEn : title.nameId)}
-                              disabled={titleLoading !== null}
-                              className="chunky-press bg-lime-accent text-charcoal-text text-[10px] font-black px-3 py-1.5 rounded-lg border-2 border-charcoal-text shadow-[2px_2px_0px_#000] shrink-0 hover:bg-lime-deep active:translate-y-0.5 active:shadow-[1px_1px_0px_#000]"
-                            >
-                              {titleLoading === (uiLanguage === "en" ? title.nameEn : title.nameId)
-                                ? "..."
-                                : (uiLanguage === "en" ? "EQUIP" : "PASANG")}
-                            </button>
-                          ) : (
-                            <span className="text-[9px] font-black text-charcoal-text/40 shrink-0 uppercase bg-charcoal-text/5 px-2.5 py-1 rounded-lg flex items-center gap-1 border border-dashed border-charcoal-text/20">
-                              🔒 {uiLanguage === "en" ? "Locked" : "Kunci"}
-                            </span>
-                          )
-                        ) : (
-                          isEquipped && (
-                            <span className="text-[10px] font-black uppercase text-lime-accent tracking-wider bg-lime-accent/10 border-2 border-lime-accent/20 px-3 py-1 rounded-lg shrink-0">
-                              Equipped
-                            </span>
-                          )
-                        )}
+                  return (
+                    <div
+                      key={title.id}
+                      className={`flex items-center justify-between gap-3 rounded-xl border-2 p-3.5 ${
+                        isEquipped
+                          ? "border-charcoal-text bg-lime-accent/20"
+                          : eligible
+                            ? "border-warm-gray bg-pure-white"
+                            : "border-warm-gray/60 bg-warm-cream/40 opacity-60"
+                      }`}
+                    >
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-extrabold text-charcoal-text">
+                          {displayTitle}
+                        </p>
+                        <p className="mt-0.5 text-xs text-medium-gray">
+                          {isEn ? title.descEn : title.descId}
+                        </p>
                       </div>
-                    );
-                  })}
-                </div>
+
+                      {isOwner ? (
+                        isEquipped ? (
+                          <span className="shrink-0 rounded-full bg-charcoal-text px-3 py-1 text-xs font-bold text-lime-accent">
+                            {isEn ? "Active" : "Aktif"}
+                          </span>
+                        ) : eligible ? (
+                          <button
+                            type="button"
+                            onClick={() => handleEquipTitle(displayTitle)}
+                            disabled={titleLoading !== null}
+                            className="shrink-0 rounded-full border-2 border-charcoal-text bg-lime-accent px-3.5 py-1 text-xs font-extrabold text-charcoal-text transition hover:bg-lime-deep cursor-pointer"
+                          >
+                            {titleLoading === displayTitle ? "..." : isEn ? "Equip" : "Pasang"}
+                          </button>
+                        ) : (
+                          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-light-beige px-2.5 py-1 text-xs font-bold text-medium-gray">
+                            <LockSimple size={12} weight="bold" />
+                            {isEn ? "Locked" : "Kunci"}
+                          </span>
+                        )
+                      ) : (
+                        isEquipped && (
+                          <span className="shrink-0 rounded-full bg-charcoal-text px-3 py-1 text-xs font-bold text-lime-accent">
+                            {isEn ? "Active" : "Aktif"}
+                          </span>
+                        )
+                      )}
+                    </div>
+                  );
+                })}
               </div>
             </section>
 
-            {/* ====== Match History Block ====== */}
-            <section
-              className="flex flex-col gap-4 p-6 bg-charcoal-deep text-warm-cream border-3 border-charcoal-text shadow-[6px_6px_0px_#000]"
-              style={{ borderRadius: "var(--radius-rounded)" }}
-            >
-              <h2 className="font-black text-xl text-warm-cream uppercase tracking-wider border-b-3 border-charcoal-text pb-2 flex items-center justify-between">
-                <span className="text-lime-accent">{uiLanguage === "en" ? "Match History" : "Riwayat Pertandingan"}</span>
-                <span className="text-xs bg-charcoal-text px-2.5 py-1 rounded text-lime-accent/70 font-mono border border-charcoal-text">
-                  {matches.length} {uiLanguage === "en" ? "MATCHES PLAYED" : "PERTANDINGAN DIMAINKAN"}
+            {/* ===== 6. Match History ===== */}
+            <section className="overflow-hidden rounded-2xl border-2 border-charcoal-text border-b-4 bg-pure-white">
+              <div className="flex items-center justify-between border-b border-warm-gray px-5 py-4">
+                <h2 className="text-base font-black text-charcoal-text">
+                  {isEn ? "Match History" : "Riwayat Pertandingan"}
+                </h2>
+                <span className="rounded-full bg-light-beige px-2.5 py-0.5 text-xs font-extrabold text-charcoal-text">
+                  {matches.length}
                 </span>
-              </h2>
+              </div>
 
               {matches.length === 0 ? (
-                <div className="p-12 text-center bg-charcoal-text/30 border-3 border-dashed border-charcoal-text rounded-2xl text-warm-cream/40 font-mono text-xs uppercase tracking-widest leading-relaxed">
-                  {uiLanguage === "en" ? "NO RECORDED MATCH HISTORY." : "BELUM ADA RIWAYAT PERTANDINGAN."}
+                <div className="p-10 text-center text-xs font-semibold text-medium-gray">
+                  {isEn ? "No recorded ranked matches yet." : "Belum ada riwayat pertandingan ranked."}
                 </div>
               ) : (
-                <div className="flex flex-col gap-4">
+                <ul className="divide-y divide-warm-gray/70 px-5">
                   {matches.map((match) => {
                     const isWin = match.won === 1;
                     const dateStr = new Date(match.played_at).toLocaleDateString(
-                      uiLanguage === "en" ? "en-US" : "id-ID",
-                      { day: "numeric", month: "short", year: "numeric" }
+                      isEn ? "en-US" : "id-ID",
+                      { day: "numeric", month: "short", year: "numeric" },
                     );
-
                     return (
-                      <div
+                      <li
                         key={match.id}
-                        className={`flex flex-col sm:flex-row justify-between items-start sm:items-center p-4 border-2 border-charcoal-text rounded-xl gap-3 shadow-[3px_3px_0px_rgba(0,0,0,0.4)] transition-all duration-200 hover:-translate-y-0.5 ${
-                          isWin ? "bg-charcoal-text/50 hover:border-lime-accent/50" : "bg-charcoal-text/30 hover:border-burnt-orange/50"
-                        }`}
+                        className="flex flex-col justify-between gap-2 py-3.5 sm:flex-row sm:items-center"
                       >
-                        {/* Match Track Details */}
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-2 flex-wrap">
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-2 text-xs">
                             <span
-                              className={`text-[9px] font-mono font-black px-2 py-0.5 rounded border border-charcoal-text uppercase tracking-wider shadow-[1px_1px_0px_#000] ${
-                                isWin 
-                                  ? "bg-lime-accent text-charcoal-text" 
-                                  : "bg-burnt-orange text-warm-cream"
+                              className={`rounded-full px-2.5 py-0.5 font-extrabold ${
+                                isWin
+                                  ? "bg-lime-accent text-charcoal-text"
+                                  : "bg-burnt-orange/15 text-burnt-orange"
                               }`}
                             >
-                              {isWin ? (uiLanguage === "en" ? "WON" : "MENANG") : (uiLanguage === "en" ? "LOST" : "KALAH")}
+                              {isWin ? (isEn ? "Win" : "Menang") : isEn ? "Loss" : "Kalah"}
                             </span>
-                            <span className="text-[10px] font-mono text-warm-cream/40">{dateStr}</span>
+                            <span className="text-medium-gray">{dateStr}</span>
                           </div>
-                          
-                          <div className="flex items-center gap-2 mt-3.5 text-xs md:text-sm font-black text-warm-cream flex-wrap">
-                            <span className="bg-charcoal-text text-warm-cream/50 px-2 py-0.5 rounded text-[8px] tracking-wider uppercase font-mono border border-charcoal-text">STRT</span>
-                            <span className="truncate max-w-[140px] sm:max-w-[180px] bg-charcoal-text px-2 py-0.5 rounded border border-charcoal-text/20 shadow-[1px_1px_0px_rgba(0,0,0,0.05)] font-mono text-xs">
-                              {match.start_article.replace(/_/g, ' ')}
+                          <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-sm font-bold text-charcoal-text">
+                            <span className="max-w-[160px] truncate">
+                              {match.start_article.replace(/_/g, " ")}
                             </span>
-                            <span className="text-lime-accent font-bold px-0.5">➔</span>
-                            <span className="bg-charcoal-text text-warm-cream/50 px-2 py-0.5 rounded text-[8px] tracking-wider uppercase font-mono border border-charcoal-text">GOAL</span>
-                            <span className="truncate max-w-[140px] sm:max-w-[180px] bg-charcoal-text px-2 py-0.5 rounded border border-charcoal-text/20 shadow-[1px_1px_0px_rgba(0,0,0,0.05)] font-mono text-xs font-bold text-lime-accent">
-                              {match.end_article.replace(/_/g, ' ')}
+                            <ArrowRight size={13} weight="bold" className="shrink-0 text-medium-gray" />
+                            <span className="max-w-[160px] truncate underline decoration-lime-accent decoration-2 underline-offset-2">
+                              {match.end_article.replace(/_/g, " ")}
                             </span>
                           </div>
                         </div>
 
-                        {/* Match stats & elo change */}
-                        <div className="flex items-center gap-4 shrink-0 w-full sm:w-auto justify-between sm:justify-end border-t border-charcoal-text/20 pt-3 sm:pt-0 sm:border-0 mt-2 sm:mt-0 font-mono">
-                          <div className="text-left sm:text-right font-black">
-                            <p className="text-xs text-warm-cream">
-                              CLKS: {match.clicks}
-                            </p>
-                            <p className="text-[10px] text-warm-cream/50 mt-1">
-                              TIME: {match.duration}s
-                            </p>
-                          </div>
-
-                          <div
-                            className={`flex items-center justify-center font-black text-xs px-3 py-2 rounded-lg border-2 border-charcoal-text shadow-[2px_2px_0px_#000] shrink-0 min-w-[75px] text-center ${
-                              isWin 
-                                ? "bg-lime-accent text-charcoal-text" 
-                                : "bg-burnt-orange text-warm-cream"
+                        <div className="flex shrink-0 items-center gap-3 font-mono text-xs tabular-nums">
+                          <span className="text-medium-gray">
+                            {match.clicks} {isEn ? "clks" : "klik"} • {match.duration}s
+                          </span>
+                          <span
+                            className={`rounded-full px-2.5 py-1 font-extrabold ${
+                              match.elo_change >= 0
+                                ? "bg-lime-accent/35 text-charcoal-text"
+                                : "bg-burnt-orange/15 text-burnt-orange"
                             }`}
                           >
-                            {match.elo_change >= 0 ? `+${match.elo_change}` : match.elo_change} ELO
-                          </div>
+                            {match.elo_change >= 0 ? `+${match.elo_change}` : match.elo_change}
+                          </span>
                         </div>
-                      </div>
+                      </li>
                     );
                   })}
-                </div>
+                </ul>
               )}
             </section>
           </>

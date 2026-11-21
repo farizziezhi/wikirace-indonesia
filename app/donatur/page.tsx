@@ -1,9 +1,9 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import Link from "next/link";
+import { Heart, Trophy, ChatCircleText } from "@phosphor-icons/react";
 import { useUiLanguage } from "@/hooks/useUiLanguage";
-import LanguageToggle from "@/components/LanguageToggle";
+import StaticPageShell from "@/components/StaticPageShell";
 
 interface Donator {
   id: number;
@@ -29,7 +29,7 @@ export default function DonatorsPage() {
           setRecentDonators(data.recent || []);
         }
       } catch (err) {
-        console.error("Gagal memuat donatur:", err);
+        console.warn("Gagal mengambil data donatur:", err);
       } finally {
         setLoading(false);
       }
@@ -37,22 +37,19 @@ export default function DonatorsPage() {
     void fetchDonators();
   }, []);
 
-  const formatRupiah = (val: number) => {
-    return new Intl.NumberFormat("id-ID", {
+  const formatRupiah = (amount: number) =>
+    new Intl.NumberFormat("id-ID", {
       style: "currency",
       currency: "IDR",
       minimumFractionDigits: 0,
-      maximumFractionDigits: 0,
-    }).format(val);
-  };
+    }).format(amount);
 
-  const formatDate = (epochSecs: number) => {
-    return new Date(epochSecs * 1000).toLocaleDateString(mounted && isEn ? "en-US" : "id-ID", {
+  const formatDate = (ts: number) =>
+    new Date(ts).toLocaleDateString(mounted && isEn ? "en-US" : "id-ID", {
       day: "numeric",
-      month: "long",
+      month: "short",
       year: "numeric",
     });
-  };
 
   const gold = topDonators[0] || null;
   const silver = topDonators[1] || null;
@@ -60,259 +57,141 @@ export default function DonatorsPage() {
   const others = topDonators.slice(3);
 
   return (
-    <main className="dot-bg flex min-h-screen flex-col items-center justify-start bg-warm-cream px-4 py-10 sm:px-6">
-      <div className="w-full max-w-[850px] flex flex-col gap-6">
-        
-        {/* Header */}
-        <header className="flex justify-between items-center mb-2">
-          <Link
-            href="/"
-            className="flex items-center gap-2 text-charcoal-text/75 hover:text-charcoal-text font-bold transition text-xs bg-light-beige border-2 border-charcoal-text px-3.5 py-1.5 rounded-xl shadow-[1.5px_1.5px_0px_#000] hover:translate-y-[-1px] hover:shadow-[2.5px_2.5px_0px_#000] active:translate-y-0 active:shadow-[1px_1px_0px_#000]"
-          >
-            {mounted && isEn ? "← Back to Home" : "← Kembali ke Beranda"}
-          </Link>
-          <LanguageToggle />
-        </header>
-
-        {/* Hero Banner */}
-        <section
-          className="relative overflow-hidden bg-charcoal-deep text-warm-cream p-6 sm:p-8 flex flex-col sm:flex-row items-center gap-6 border-3 border-charcoal-text shadow-[6px_6px_0px_#000]"
-          style={{ borderRadius: "var(--radius-input)" }}
-        >
-          <div className="flex-1 flex flex-col gap-2.5">
-            <h1
-              className="font-black text-lime-accent tracking-tight uppercase"
-              style={{ fontSize: "clamp(26px, 4vw, 36px)", lineHeight: 1.1 }}
-            >
+    <StaticPageShell backLabel={mounted && isEn ? "Home" : "Beranda"} maxWidthClass="max-w-[780px]">
+      {/* Hero Banner */}
+      <section className="flex flex-col items-start justify-between gap-5 rounded-2xl border-2 border-charcoal-text border-b-4 bg-pure-white p-6 text-charcoal-text sm:flex-row sm:items-center sm:p-8">
+        <div className="flex flex-1 flex-col gap-2">
+          <div className="flex items-center gap-2.5">
+            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl border-2 border-charcoal-text bg-lime-accent text-charcoal-text">
+              <Heart size={18} weight="fill" />
+            </span>
+            <h1 className="text-2xl font-black tracking-tight sm:text-3xl">
               {mounted && isEn ? "Sponsors & Supporters" : "Donatur & Pendukung"}
             </h1>
-            <p className="text-sm sm:text-base text-warm-cream/80 leading-relaxed font-medium">
+          </div>
+          <p className="mt-1 text-sm leading-relaxed text-medium-gray">
+            {mounted && isEn
+              ? "WikiRace Indonesia runs 100% free with community support. Every contribution helps cover our server and database costs."
+              : "WikiRace Indonesia berjalan 100% gratis berkat dukungan komunitas. Setiap donasi membantu biaya server dan database kami."}
+          </p>
+        </div>
+
+        <a
+          href="https://saweria.co/WikiRace"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex w-full shrink-0 flex-col items-center justify-center rounded-full border-2 border-charcoal-text border-b-4 bg-lime-accent px-6 py-3 text-center text-charcoal-text transition hover:bg-lime-deep active:translate-y-0.5 sm:w-auto"
+        >
+          <span className="text-sm font-black">
+            {mounted && isEn ? "Support via Saweria" : "Dukung via Saweria"}
+          </span>
+          <span className="text-xs font-semibold text-charcoal-text/75">
+            {mounted && isEn ? "Starts at Rp 10,000" : "Mulai Rp 10.000"}
+          </span>
+        </a>
+      </section>
+
+      {/* Top Donators Podium */}
+      <section className="flex flex-col gap-4">
+        <h2 className="flex items-center gap-2 text-base font-black text-charcoal-text">
+          <Trophy size={18} weight="bold" />
+          <span>{mounted && isEn ? "Top Supporters" : "Donatur Teratas"}</span>
+        </h2>
+
+        {loading ? (
+          <div className="flex items-center justify-center rounded-2xl border-2 border-charcoal-text border-b-4 bg-pure-white py-16 text-xs font-semibold text-medium-gray animate-pulse">
+            {mounted && isEn ? "Loading supporters..." : "Memuat data donatur..."}
+          </div>
+        ) : !gold && !silver && !bronze ? (
+          <div className="flex flex-col items-center justify-center gap-2 rounded-2xl border-2 border-charcoal-text border-b-4 bg-pure-white p-10 text-center">
+            <h3 className="text-base font-black text-charcoal-text">
+              {mounted && isEn ? "No Supporters Yet" : "Belum Ada Donatur"}
+            </h3>
+            <p className="max-w-[340px] text-xs leading-relaxed text-medium-gray">
               {mounted && isEn
-                ? "WikiRace Indonesia is completely free to play, ad-free, and does not sell user data. Your support helps cover server and operational costs."
-                : "WikiRace Indonesia sepenuhnya gratis dimainkan, bebas iklan, serta tidak menjual data pengguna. Dukungan Anda membantu kami membiayai server dan biaya operasional."}
+                ? "Be the first supporter! Click the Saweria button above to appear on the Hall of Fame."
+                : "Jadilah pendukung pertama! Klik tombol Saweria di atas untuk tampil di Hall of Fame."}
             </p>
           </div>
-          <div className="w-full sm:w-auto shrink-0 z-10">
-            <a
-              href="https://saweria.co/WikiRace"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="chunky-press text-center flex flex-col items-center justify-center bg-lime-accent text-charcoal-text font-black hover:-translate-y-1 hover:shadow-[6px_6px_0px_#000] px-6 py-4 w-full sm:w-[200px] border-3 border-charcoal-text transition duration-200"
-              style={{
-                borderRadius: "var(--radius-input)",
-                boxShadow: "4px 4px 0px #000"
-              }}
-            >
-              <span className="text-sm uppercase tracking-wider">{mounted && isEn ? "Support via Saweria" : "Dukung via Saweria"}</span>
-              <span className="text-[10px] font-bold opacity-80 mt-1">
-                {mounted && isEn ? "Starts at Rp 10,000" : "Mulai Rp 10.000"}
-              </span>
-            </a>
-          </div>
-        </section>
-
-        {/* Top Donators */}
-        <section className="flex flex-col gap-4">
-          <h2 className="font-black text-xl text-charcoal-text flex items-center gap-2 uppercase">
-            {mounted && isEn ? "Top Donators" : "Donatur Teratas"}
-          </h2>
-
-          {loading ? (
-            <div className="flex justify-center items-center py-20 bg-light-beige border-3 border-charcoal-text rounded-xl shadow-[6px_6px_0px_#000] text-charcoal-text">
-              <span className="font-bold text-sm animate-pulse uppercase tracking-wider">
-                {mounted && isEn ? "Loading..." : "Memuat data..."}
-              </span>
-            </div>
-          ) : !gold && !silver && !bronze ? (
-            <div
-              className="bg-light-beige p-8 text-center flex flex-col items-center justify-center gap-3 border-3 border-charcoal-text text-charcoal-text"
-              style={{
-                borderRadius: "var(--radius-input)",
-                boxShadow: "6px 6px 0px #000"
-              }}
-            >
-              <h3 className="font-black text-charcoal-text text-base uppercase">
-                {mounted && isEn ? "No Donators Yet" : "Belum Ada Donatur"}
-              </h3>
-              <p className="text-xs text-charcoal-text/70 max-w-[340px] leading-relaxed font-semibold">
-                {mounted && isEn
-                  ? "Be the first supporter! Click the Saweria button above to get your name on the board."
-                  : "Jadilah pendukung pertama! Klik tombol Saweria di atas untuk mendaftarkan nama Anda."}
-              </p>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-end">
-              {/* #2: Silver */}
-              <div className="order-2 md:order-1 flex flex-col gap-2">
-                {silver ? (
-                  <div
-                    className="bg-pure-white p-5 flex flex-col gap-3 relative border-3 border-warm-gray text-charcoal-text"
-                    style={{
-                      borderRadius: "var(--radius-input)",
-                      boxShadow: "4px 4px 0px var(--color-charcoal-text)",
-                      minHeight: "190px",
-                    }}
-                  >
-                    <div className="absolute -top-3 left-4 bg-charcoal-text text-warm-cream font-black text-[9px] px-2.5 py-1 rounded border border-charcoal-text uppercase tracking-widest shadow-[2px_2px_0px_#000]">
-                      #2
-                    </div>
-                    <div className="mt-2">
-                      <h3 className="font-black text-charcoal-text text-lg truncate">{silver.name}</h3>
-                      <span className="inline-block bg-charcoal-text text-warm-cream text-[11px] font-extrabold px-2 py-0.5 rounded mt-1 shadow-[2px_2px_0px_#000]">
-                        {formatRupiah(silver.amount)}
-                      </span>
-                    </div>
-                    {silver.message && (
-                      <p className="text-xs text-charcoal-text/80 italic leading-relaxed border-l-2 border-warm-gray/60 pl-2">
-                        &quot;{silver.message}&quot;
-                      </p>
-                    )}
-                    <span className="text-[9px] text-charcoal-text/50 font-bold mt-auto">
-                      {formatDate(silver.createdAt)}
-                    </span>
-                  </div>
-                ) : (
-                  <div
-                    className="border-3 border-dashed border-warm-gray rounded-xl p-5 flex flex-col items-center justify-center text-center opacity-60"
-                    style={{ minHeight: "190px" }}
-                  >
-                    <span className="text-xs font-bold text-charcoal-text/60 mt-1 uppercase">
-                      {mounted && isEn ? "Vacant" : "Kosong"}
-                    </span>
-                  </div>
-                )}
-              </div>
-
-              {/* #1: Gold */}
-              <div className="order-1 md:order-2 flex flex-col gap-2">
-                {gold ? (
-                  <div
-                    className="bg-lime-accent/10 p-6 flex flex-col gap-3.5 relative border-3 border-lime-accent text-charcoal-text"
-                    style={{
-                      borderRadius: "var(--radius-input)",
-                      boxShadow: "6px 6px 0px var(--color-charcoal-text)",
-                      minHeight: "230px",
-                    }}
-                  >
-                    <div className="absolute -top-3 right-4 bg-charcoal-text text-lime-accent font-black text-[9px] px-3 py-1 rounded border-2 border-charcoal-text flex items-center gap-1 uppercase tracking-widest shadow-[2px_2px_0px_#000]">
-                      #1
-                    </div>
-                    
-                    <div className="mt-2">
-                      <span className="text-[9px] font-black uppercase tracking-wider block bg-charcoal-text text-lime-accent px-1.5 py-0.5 rounded text-center self-start inline-block">
-                        {mounted && isEn ? "Top Donator" : "Donatur Utama"}
-                      </span>
-                      <h3 className="font-black text-charcoal-text text-2xl truncate mt-1">{gold.name}</h3>
-                      <span className="inline-block bg-charcoal-text text-lime-accent text-xs font-black px-2.5 py-1 rounded-md mt-1.5 shadow-[2px_2px_0px_#000]">
-                        {formatRupiah(gold.amount)}
-                      </span>
-                    </div>
-                    {gold.message && (
-                      <p className="text-xs text-charcoal-text/90 font-semibold italic leading-relaxed border-l-3 border-lime-accent pl-2.5">
-                        &quot;{gold.message}&quot;
-                      </p>
-                    )}
-                    <span className="text-[9px] text-charcoal-text/60 font-bold mt-auto">
-                      {formatDate(gold.createdAt)}
-                    </span>
-                  </div>
-                ) : (
-                  <div
-                    className="border-3 border-dashed border-lime-accent rounded-xl p-5 flex flex-col items-center justify-center text-center opacity-60"
-                    style={{ minHeight: "230px" }}
-                  >
-                    <span className="text-xs font-bold text-charcoal-text/60 mt-1 uppercase">
-                      {mounted && isEn ? "Vacant" : "Kosong"}
-                    </span>
-                  </div>
-                )}
-              </div>
-
-              {/* #3: Bronze */}
-              <div className="order-3 md:order-3 flex flex-col gap-2">
-                {bronze ? (
-                  <div
-                    className="bg-pure-white p-5 flex flex-col gap-3 relative border-3 border-burnt-orange text-charcoal-text"
-                    style={{
-                      borderRadius: "var(--radius-input)",
-                      boxShadow: "4px 4px 0px var(--color-charcoal-text)",
-                      minHeight: "190px",
-                    }}
-                  >
-                    <div className="absolute -top-3 left-4 bg-charcoal-text text-warm-cream font-black text-[9px] px-2.5 py-0.5 rounded border border-charcoal-text uppercase tracking-widest shadow-[2px_2px_0px_#000]">
-                      #3
-                    </div>
-                    <div className="mt-2">
-                      <h3 className="font-black text-charcoal-text text-lg truncate">{bronze.name}</h3>
-                      <span className="inline-block bg-charcoal-text text-burnt-orange text-[11px] font-extrabold px-2 py-0.5 rounded mt-1 shadow-[2px_2px_0px_#000]">
-                        {formatRupiah(bronze.amount)}
-                      </span>
-                    </div>
-                    {bronze.message && (
-                      <p className="text-xs text-charcoal-text/80 italic leading-relaxed border-l-2 border-burnt-orange/60 pl-2">
-                        &quot;{bronze.message}&quot;
-                      </p>
-                    )}
-                    <span className="text-[9px] text-charcoal-text/50 font-bold mt-auto">
-                      {formatDate(bronze.createdAt)}
-                    </span>
-                  </div>
-                ) : (
-                  <div
-                    className="border-3 border-dashed border-burnt-orange rounded-xl p-5 flex flex-col items-center justify-center text-center opacity-60"
-                    style={{ minHeight: "190px" }}
-                  >
-                    <span className="text-xs font-bold text-charcoal-text/60 mt-1 uppercase">
-                      {mounted && isEn ? "Vacant" : "Kosong"}
-                    </span>
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
-        </section>
-
-        {/* Donor Messages */}
-        {!loading && (others.length > 0 || recentDonators.length > 0) && (
-          <section
-            className="flex flex-col gap-5 bg-charcoal-deep text-warm-cream p-6 border-3 border-charcoal-text shadow-[6px_6px_0px_#000]"
-            style={{ borderRadius: "var(--radius-input)" }}
-          >
-            <div>
-              <h2 className="font-black text-lg text-lime-accent uppercase flex items-center gap-2">
-                {mounted && isEn ? "Donor Messages" : "Pesan Donatur"}
-              </h2>
-              <p className="text-xs text-warm-cream/70 font-semibold mt-0.5 uppercase tracking-wide">
-                {mounted && isEn
-                  ? "Messages and support from our donors."
-                  : "Pesan dan dukungan dari para donatur."}
-              </p>
-            </div>
-
-            <div className="flex flex-col gap-3 max-h-[400px] overflow-y-auto pr-1 bg-charcoal-text p-4 border border-lime-accent/25 rounded-lg text-xs">
-              {recentDonators.map((donator) => (
+        ) : (
+          <div className="grid grid-cols-1 items-stretch gap-4 md:grid-cols-3">
+            {[
+              { rank: 1, item: gold, accent: "bg-lime-accent/25 border-charcoal-text" },
+              { rank: 2, item: silver, accent: "bg-pure-white border-charcoal-text" },
+              { rank: 3, item: bronze, accent: "bg-pure-white border-charcoal-text" },
+            ].map(({ rank, item, accent }) =>
+              item ? (
                 <div
-                  key={donator.id}
-                  className="flex flex-col gap-1.5 border-b border-warm-cream/10 pb-3.5 last:border-0 last:pb-0"
+                  key={rank}
+                  className={`flex flex-col justify-between gap-3 rounded-2xl border-2 border-b-4 p-5 text-charcoal-text ${accent}`}
                 >
-                  <div className="flex items-center flex-wrap gap-2 text-warm-cream">
-                    <span className="text-lime-accent font-bold">[{formatDate(donator.createdAt)}]</span>
-                    <span className="bg-lime-accent/10 text-lime-accent border border-lime-accent/30 px-2.5 py-0.5 rounded text-[10px] font-black">
-                      {formatRupiah(donator.amount)}
-                    </span>
-                    <span className="font-bold text-lime-accent">{donator.name}</span>
-                  </div>
-                  {donator.message && (
-                    <div className="text-warm-cream/90 pl-4 border-l border-lime-accent/30 mt-1 leading-relaxed text-xs">
-                      {donator.message}
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="rounded-full bg-charcoal-text px-2.5 py-0.5 font-mono text-xs font-black text-lime-accent">
+                        #{rank}
+                      </span>
+                      <span className="text-xs font-semibold text-medium-gray">
+                        {formatDate(item.createdAt)}
+                      </span>
                     </div>
+                    <h3 className="mt-3 truncate text-lg font-black">{item.name}</h3>
+                    <span className="mt-1 inline-block rounded-full border border-charcoal-text bg-pure-white px-3 py-0.5 font-mono text-xs font-extrabold">
+                      {formatRupiah(item.amount)}
+                    </span>
+                  </div>
+                  {item.message && (
+                    <p className="border-t border-warm-gray pt-2.5 text-xs italic leading-relaxed text-medium-gray">
+                      &ldquo;{item.message}&rdquo;
+                    </p>
                   )}
                 </div>
-              ))}
-            </div>
-          </section>
+              ) : (
+                <div
+                  key={rank}
+                  className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-warm-gray bg-warm-cream/40 p-6 text-center text-xs font-semibold text-medium-gray"
+                >
+                  #{rank} • {mounted && isEn ? "Vacant" : "Kosong"}
+                </div>
+              ),
+            )}
+          </div>
         )}
-      </div>
-    </main>
+      </section>
+
+      {/* Recent Donor Messages */}
+      {!loading && (others.length > 0 || recentDonators.length > 0) && (
+        <section className="overflow-hidden rounded-2xl border-2 border-charcoal-text border-b-4 bg-pure-white">
+          <div className="border-b border-warm-gray px-5 py-4">
+            <h2 className="flex items-center gap-2 text-base font-black text-charcoal-text">
+              <ChatCircleText size={18} weight="bold" />
+              <span>{mounted && isEn ? "Supporter Messages" : "Pesan Pendukung"}</span>
+            </h2>
+          </div>
+
+          <ul className="max-h-[420px] divide-y divide-warm-gray/70 overflow-y-auto px-5">
+            {recentDonators.map((donator) => (
+              <li key={donator.id} className="flex flex-col gap-1 py-3.5 text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-extrabold text-charcoal-text">
+                      {donator.name}
+                    </span>
+                    <span className="rounded-full bg-lime-accent/35 px-2.5 py-0.5 font-mono text-xs font-bold text-charcoal-text">
+                      {formatRupiah(donator.amount)}
+                    </span>
+                  </div>
+                  <span className="text-medium-gray">{formatDate(donator.createdAt)}</span>
+                </div>
+                {donator.message && (
+                  <p className="mt-0.5 text-xs leading-relaxed text-medium-gray">
+                    &ldquo;{donator.message}&rdquo;
+                  </p>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </StaticPageShell>
   );
 }

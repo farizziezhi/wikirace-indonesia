@@ -9,11 +9,10 @@ import EmojiReactions from "@/components/EmojiReactions";
 import Game from "@/components/Game";
 import Lobby from "@/components/Lobby";
 import Results from "@/components/Results";
-import { getOrCreateClientId, getSavedUsername, getSavedLanguage, savePlayerToken, getPlayerToken, getSavedUiLanguage } from "@/lib/client-id";
+import { getOrCreateClientId, getSavedUsername, savePlayerToken, getPlayerToken, getSavedUiLanguage } from "@/lib/client-id";
 import { unlockRaceAudio, playVictoryChime } from "@/lib/race-audio";
 import { useUiLang } from "@/lib/use-ui-lang";
 import type { Player, Room, RouteStep } from "@/lib/types";
-import AdContainer from "@/components/AdContainer";
 
 type GameState = "lobby" | "playing" | "finished";
 
@@ -547,36 +546,28 @@ export default function RoomPage({ params }: RoomPageProps) {
   }, [room, identity]);
 
   if (fatalError) {
-    const translatedError = fatalError === "Tidak bisa terhubung ke server. Periksa koneksi."
-      ? (uiLanguage === "en" ? "Cannot connect to the server. Check your connection." : "Tidak bisa terhubung ke server. Periksa koneksi.")
-      : fatalError;
+    const translatedError =
+      fatalError === "Tidak bisa terhubung ke server. Periksa koneksi."
+        ? uiLanguage === "en"
+          ? "Cannot connect to the server. Check your connection."
+          : "Tidak bisa terhubung ke server. Periksa koneksi."
+        : fatalError;
     return (
       <main className="dot-bg flex min-h-screen w-full flex-col items-center justify-center bg-warm-cream px-6 py-12">
-        <div
-          className="relative overflow-hidden p-6 bg-charcoal-deep text-warm-cream border-3 border-burnt-orange shadow-[6px_6px_0px_#000]"
-          style={{
-            borderRadius: "var(--radius-rounded)",
-            maxWidth: 440,
-            width: "100%",
-            paddingTop: "24px"
-          }}
-        >
-          <div className="flex flex-col items-center text-center gap-4">
-            <span className="text-4xl animate-pulse">⚠️</span>
-            <span className="font-mono font-black text-xs text-burnt-orange uppercase tracking-widest">
-              {uiLanguage === "en" ? "CONNECTION ERROR" : "KONEKSI GAGAL"}
-            </span>
-            <p className="font-bold text-sm leading-relaxed text-warm-cream/80">
-              {translatedError}
-            </p>
-            <button
-              type="button"
-              onClick={() => router.replace("/")}
-              className="chunky-press w-full bg-burnt-orange text-warm-cream font-mono font-black text-xs uppercase py-3 border-2 border-charcoal-text shadow-[3px_3px_0px_#000] rounded-xl hover:bg-[#d65a00]"
-            >
-              ← {uiLanguage === "en" ? "Abort & Exit" : "Batalkan & Kembali"}
-            </button>
-          </div>
+        <div className="flex w-full max-w-[420px] flex-col items-center gap-4 rounded-2xl border-2 border-charcoal-text border-b-4 bg-pure-white p-7 text-center text-charcoal-text">
+          <span className="rounded-full bg-burnt-orange/15 px-3 py-1 text-xs font-extrabold text-burnt-orange">
+            {uiLanguage === "en" ? "Connection Error" : "Koneksi Gagal"}
+          </span>
+          <p className="text-sm font-semibold leading-relaxed text-medium-gray">
+            {translatedError}
+          </p>
+          <button
+            type="button"
+            onClick={() => router.replace("/")}
+            className="w-full rounded-full border-2 border-charcoal-text border-b-4 bg-lime-accent py-3 text-xs font-black text-charcoal-text transition hover:bg-lime-deep active:translate-y-0.5 cursor-pointer"
+          >
+            {uiLanguage === "en" ? "Back to Home" : "Kembali ke Beranda"}
+          </button>
         </div>
       </main>
     );
@@ -585,33 +576,16 @@ export default function RoomPage({ params }: RoomPageProps) {
   if (isLoading) {
     return (
       <main className="dot-bg flex min-h-screen w-full flex-col items-center justify-center bg-warm-cream px-6 py-12">
-        <div
-          className="relative overflow-hidden p-6 bg-charcoal-deep text-warm-cream border-3 border-lime-accent shadow-[6px_6px_0px_#000] flex flex-col items-center justify-center gap-4"
-          style={{
-            borderRadius: "var(--radius-rounded)",
-            maxWidth: 440,
-            width: "100%",
-            paddingTop: "24px"
-          }}
-        >
-          <div className="flex flex-col items-center justify-center gap-4">
-            <div
-              className="border-lime-accent border-t-transparent animate-spin rounded-full"
-              style={{
-                width: 32,
-                height: 32,
-                borderWidth: 4,
-              }}
-            />
-            <span className="font-mono font-black text-xs text-lime-accent uppercase tracking-widest animate-pulse">
-              {uiLanguage === "en" ? "CONNECTING..." : "MENGHUBUNGKAN..."}
-            </span>
-            <p className="text-xs text-warm-cream/50 uppercase font-mono font-semibold">
-              {uiLanguage === "en"
-                ? "Connecting to server..."
-                : "Menghubungkan ke server..."}
-            </p>
-          </div>
+        <div className="flex w-full max-w-[380px] flex-col items-center justify-center gap-3.5 rounded-2xl border-2 border-charcoal-text border-b-4 bg-pure-white p-8 text-center text-charcoal-text">
+          <div className="h-8 w-8 animate-spin rounded-full border-3 border-charcoal-text border-t-transparent" />
+          <span className="text-sm font-black text-charcoal-text">
+            {uiLanguage === "en" ? "Connecting..." : "Menghubungkan..."}
+          </span>
+          <p className="text-xs font-medium text-medium-gray">
+            {uiLanguage === "en"
+              ? "Preparing room connection..."
+              : "Menyiapkan koneksi ke room..."}
+          </p>
         </div>
       </main>
     );
@@ -661,11 +635,6 @@ export default function RoomPage({ params }: RoomPageProps) {
             isChatExpanded={isChatExpanded}
           />
         </>
-      )}
-
-      {/* Sticky Footer Ad Slot (Tersembunyi otomatis saat gameplay aktif) */}
-      {gameState !== "playing" && (
-        <AdContainer type="sticky-footer" />
       )}
     </>
   );

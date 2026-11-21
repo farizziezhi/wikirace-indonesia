@@ -12,7 +12,6 @@ import { useUiLang } from "@/lib/use-ui-lang";
 import { Trophy } from "@phosphor-icons/react";
 
 import RouteReplay from "./RouteReplay";
-import AdContainer from "./AdContainer";
 
 interface ResultsProps {
   room: Room;
@@ -168,76 +167,44 @@ export default function Results({
     <main className="dot-bg flex flex-1 flex-col items-center bg-warm-cream px-4 py-8 sm:px-6 sm:py-10">
       <div className="flex w-full max-w-[820px] flex-col gap-6">
         {/* ====== Header ====== */}
-        <header
-          className="relative overflow-hidden flex flex-col gap-4 bg-charcoal-deep text-warm-cream border-3 border-charcoal-text shadow-[6px_6px_0px_#000]"
-          style={{ borderRadius: "var(--radius-input)" }}
-        >
-          <div className="flex flex-col gap-3 px-6 py-6">
-            <span
-              className="font-black uppercase text-playdate-yellow/80 tracking-wider text-[11px]"
-            >
-              {t.resultsRoom}{room.id}{room.isMatchmaking ? (language === "en" ? " • Ranked Matchmaking (ELO)" : " • Ranked Matchmaking (ELO)") : ""}
+        <header className="relative overflow-hidden flex flex-col gap-3 rounded-2xl border-2 border-charcoal-text border-b-4 bg-pure-white text-charcoal-text px-6 py-6">
+          <span className="font-bold text-medium-gray text-xs">
+            {t.resultsRoom}{room.id}{room.isMatchmaking ? " • Ranked Matchmaking (ELO)" : ""}
+          </span>
+
+          {winner ? (
+            <>
+              <h1 className="flex flex-wrap items-baseline gap-2 font-black text-2xl sm:text-4xl text-charcoal-text">
+                <span>{winner.player.username}</span>
+                <span className="rounded-full bg-lime-accent border border-charcoal-text px-3 py-0.5 text-sm font-black text-charcoal-text">
+                  {t.wins}
+                </span>
+              </h1>
+              <p className="text-medium-gray text-sm font-medium">
+                {t.finishedIn
+                  .replace("{time}", formatTime(winner.finishTimeSec ?? 0))
+                  .replace("{clicks}", String(winner.steps))}
+              </p>
+            </>
+          ) : (
+            <>
+              <h1 className="font-black text-2xl sm:text-4xl text-burnt-orange">
+                {t.allSurrendered}
+              </h1>
+              <p className="text-medium-gray text-sm font-medium">
+                {t.noWinner}
+              </p>
+            </>
+          )}
+
+          <div className="mt-1 flex flex-wrap items-center gap-2 text-xs">
+            <span className="rounded-full border border-warm-gray bg-light-beige px-3 py-1 font-bold text-charcoal-text">
+              {room.startArticle.replace(/_/g, " ")}
             </span>
-
-            {winner ? (
-              <>
-                <h1
-                  className="flex flex-wrap items-baseline gap-2 font-black text-lime-accent"
-                  style={{
-                    fontSize: "var(--text-heading-lg)",
-                    lineHeight: "var(--leading-heading-lg)",
-                  }}
-                >
-                  <span className="text-warm-cream">{winner.player.username}</span>
-                  <span className="font-extrabold text-lime-accent text-lg sm:text-xl uppercase tracking-wider">
-                    {t.wins}
-                  </span>
-                </h1>
-                <p
-                  className="text-warm-cream/80 text-sm font-medium"
-                >
-                  {t.finishedIn
-                    .replace("{time}", formatTime(winner.finishTimeSec ?? 0))
-                    .replace("{clicks}", String(winner.steps))}
-                </p>
-              </>
-            ) : (
-              <>
-                <h1
-                  className="font-black text-burnt-orange"
-                  style={{
-                    fontSize: "var(--text-heading-lg)",
-                    lineHeight: "var(--leading-heading-lg)",
-                  }}
-                >
-                  {t.allSurrendered}
-                </h1>
-                <p
-                  className="text-warm-cream/80 text-sm font-medium"
-                >
-                  {t.noWinner}
-                </p>
-              </>
-            )}
-
-            <div
-              className="mt-2 flex flex-wrap items-center gap-2"
-              style={{ fontSize: "12px" }}
-            >
-              <span
-                className="bg-charcoal-text border border-warm-gray/25 px-2.5 py-1 font-bold text-warm-cream"
-                style={{ borderRadius: "var(--radius-button)" }}
-              >
-                {room.startArticle.replace(/_/g, " ")}
-              </span>
-              <span aria-hidden="true" className="text-lime-accent font-black">➔</span>
-              <span
-                className="bg-charcoal-text border border-lime-accent/25 px-2.5 py-1 font-bold text-lime-accent"
-                style={{ borderRadius: "var(--radius-button)" }}
-              >
-                {room.endArticle.replace(/_/g, " ")}
-              </span>
-            </div>
+            <span aria-hidden="true" className="text-medium-gray font-black">➔</span>
+            <span className="rounded-full border border-charcoal-text bg-lime-accent px-3 py-1 font-extrabold text-charcoal-text">
+              {room.endArticle.replace(/_/g, " ")}
+            </span>
           </div>
         </header>
 
@@ -247,22 +214,13 @@ export default function Results({
         )}
 
         {/* ====== Leaderboard penuh ====== */}
-        <section
-          className="chunky flex flex-col gap-4 bg-pure-white p-6 border-3 border-charcoal-text shadow-[6px_6px_0px_#000]"
-          style={{ borderRadius: "var(--radius-input)" }}
-        >
-          <div className="flex items-center justify-between border-b-2 border-charcoal-text/10 pb-2.5">
-            <h2
-              className="font-black text-charcoal-text uppercase tracking-tight flex items-center gap-1.5"
-              style={{
-                fontSize: "var(--text-heading)",
-                lineHeight: "var(--leading-heading)",
-              }}
-            >
-              <Trophy size={20} weight="bold" />
+        <section className="flex flex-col gap-4 bg-pure-white p-6 rounded-2xl border-2 border-charcoal-text border-b-4">
+          <div className="flex items-center justify-between border-b border-warm-gray pb-3">
+            <h2 className="font-black text-charcoal-text text-lg flex items-center gap-2">
+              <Trophy size={18} weight="bold" />
               <span>{t.standings}</span>
             </h2>
-            <span className="text-xs uppercase font-mono font-black text-charcoal-text/50">
+            <span className="rounded-full bg-light-beige px-2.5 py-0.5 text-xs font-extrabold text-charcoal-text">
               {language === "en" ? "Standings" : "Klasemen"}
             </span>
           </div>
@@ -283,31 +241,15 @@ export default function Results({
         </section>
 
         {/* ====== Rute ====== */}
-        <section
-          className="chunky flex flex-col gap-4 bg-pure-white p-6 border-3 border-charcoal-text shadow-[6px_6px_0px_#000]"
-          style={{ borderRadius: "var(--radius-input)" }}
-        >
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-charcoal-text/10 pb-2.5">
-            <h2
-              className="font-black text-charcoal-text uppercase tracking-tight"
-              style={{
-                fontSize: "var(--text-heading)",
-                lineHeight: "var(--leading-heading)",
-              }}
-            >
-              📊 {t.playerRoutes}
+        <section className="flex flex-col gap-4 bg-pure-white p-6 rounded-2xl border-2 border-charcoal-text border-b-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-warm-gray pb-3">
+            <h2 className="font-black text-charcoal-text text-lg">
+              {t.playerRoutes}
             </h2>
             <button
               type="button"
               onClick={() => setShowReplay(true)}
-              className="chunky-press bg-charcoal-text text-warm-cream border-2 border-charcoal-text active:translate-y-0"
-              style={{
-                borderRadius: "var(--radius-button)",
-                padding: "8px 16px",
-                fontWeight: 800,
-                fontSize: "13px",
-                boxShadow: "3px 3px 0px #000"
-              }}
+              className="rounded-full border-2 border-charcoal-text border-b-3 bg-lime-accent px-4 py-1.5 text-xs font-extrabold text-charcoal-text transition hover:bg-lime-deep active:translate-y-0.5 cursor-pointer"
             >
               {t.compareRoutes}
             </button>
@@ -329,21 +271,12 @@ export default function Results({
 
         {/* ====== Actions ====== */}
         <section className="flex flex-col gap-3">
-          <div className="flex justify-center mb-2">
-            <AdContainer type="results-banner" />
-          </div>
-
           {(playAgainError || matchmakingError) && (
             <div
               role="alert"
-              className="bg-charcoal-text text-pure-white border-2 border-charcoal-text"
-              style={{
-                borderRadius: "var(--radius-input)",
-                padding: "12px 16px",
-                fontSize: "var(--text-body)",
-              }}
+              className="rounded-xl border border-burnt-orange/40 bg-burnt-orange/10 px-4 py-3 text-xs font-bold text-burnt-orange"
             >
-              ⚠ {playAgainError || matchmakingError}
+              {playAgainError || matchmakingError}
             </div>
           )}
 
@@ -353,10 +286,7 @@ export default function Results({
                 type="button"
                 onClick={handleMatchmakingAgain}
                 disabled={matchmakingLoading || leaveLoading}
-                className="chunky-press btn-primary text-base font-black border-2 border-charcoal-text py-4"
-                style={{
-                  boxShadow: "4px 4px 0px #000"
-                }}
+                className="w-full rounded-full border-2 border-charcoal-text border-b-4 bg-lime-accent py-3.5 text-sm font-black text-charcoal-text transition hover:bg-lime-deep active:translate-y-0.5 cursor-pointer disabled:opacity-60"
               >
                 {matchmakingLoading ? t.findingNewOpponent : t.findOpponentAgain}
               </button>
@@ -365,10 +295,7 @@ export default function Results({
                 type="button"
                 onClick={handleLeave}
                 disabled={leaveLoading || matchmakingLoading}
-                className="chunky-press btn-white text-base font-black border-2 border-charcoal-text py-4"
-                style={{
-                  boxShadow: "4px 4px 0px #000"
-                }}
+                className="w-full rounded-full border-2 border-charcoal-text border-b-4 bg-pure-white py-3.5 text-sm font-extrabold text-charcoal-text transition hover:bg-light-beige active:translate-y-0.5 cursor-pointer disabled:opacity-60"
               >
                 {leaveLoading ? t.leaving : t.leaveToHomepage}
               </button>
@@ -380,29 +307,17 @@ export default function Results({
                   type="button"
                   onClick={handlePlayAgain}
                   disabled={playAgainLoading || leaveLoading}
-                  className="chunky-press btn-primary text-base font-black border-2 border-charcoal-text py-4"
-                  style={{
-                    boxShadow: "4px 4px 0px #000"
-                  }}
+                  className="w-full rounded-full border-2 border-charcoal-text border-b-4 bg-lime-accent py-3.5 text-sm font-black text-charcoal-text transition hover:bg-lime-deep active:translate-y-0.5 cursor-pointer disabled:opacity-60"
                 >
                   {playAgainLoading ? t.resettingRoom : t.playAgain}
                 </button>
               ) : (
-                <div
-                  className="chunky flex items-center justify-center gap-3 bg-pure-white text-charcoal-text border-2 border-charcoal-text"
-                  style={{
-                    borderRadius: "var(--radius-input)",
-                    padding: "16px 20px",
-                    fontSize: "var(--text-body)",
-                    boxShadow: "3px 3px 0px #000"
-                  }}
-                >
+                <div className="flex items-center justify-center gap-3 rounded-2xl border-2 border-charcoal-text bg-pure-white px-5 py-3.5 text-sm font-bold text-charcoal-text">
                   <span
-                    className="bg-crank-violet pd-pulse inline-block shrink-0 rounded-full"
-                    style={{ width: 10, height: 10 }}
+                    className="bg-burnt-orange pd-pulse inline-block h-2.5 w-2.5 shrink-0 rounded-full"
                     aria-hidden="true"
                   />
-                  <span className="font-bold">{t.waitingHostNext}</span>
+                  <span>{t.waitingHostNext}</span>
                 </div>
               )}
 
@@ -410,10 +325,7 @@ export default function Results({
                 type="button"
                 onClick={handleLeave}
                 disabled={leaveLoading || playAgainLoading}
-                className="chunky-press btn-white text-base font-black border-2 border-charcoal-text py-4"
-                style={{
-                  boxShadow: "4px 4px 0px #000"
-                }}
+                className="w-full rounded-full border-2 border-charcoal-text border-b-4 bg-pure-white py-3.5 text-sm font-extrabold text-charcoal-text transition hover:bg-light-beige active:translate-y-0.5 cursor-pointer disabled:opacity-60"
               >
                 {leaveLoading ? t.leaving : t.leaveRoom}
               </button>
@@ -424,13 +336,9 @@ export default function Results({
             href="https://saweria.co/WikiRace"
             target="_blank"
             rel="noopener noreferrer"
-            className="chunky-press flex items-center justify-center gap-2 bg-lime-accent text-charcoal-text font-black transition hover:bg-lime-deep mt-2 border-2 border-charcoal-text py-3.5 text-base"
-            style={{
-              borderRadius: "var(--radius-button)",
-              boxShadow: "4px 4px 0px #000",
-            }}
+            className="mt-1 flex w-full items-center justify-center rounded-full border-2 border-charcoal-text border-b-4 bg-pure-white py-3 text-xs font-extrabold text-charcoal-text transition hover:bg-lime-accent active:translate-y-0.5"
           >
-            💖 {t.supportServer}
+            {t.supportServer}
           </a>
         </section>
       </div>
@@ -507,24 +415,21 @@ function Podium({
   const arranged = [podium[1] ?? null, podium[0] ?? null, podium[2] ?? null];
 
   return (
-    <section
-      className="flex items-end justify-center gap-3 bg-charcoal-deep text-warm-cream px-4 py-6 sm:gap-4 sm:px-6 border-3 border-charcoal-text shadow-[6px_6px_0px_#000]"
-      style={{ borderRadius: "var(--radius-input)" }}
-    >
+    <section className="flex items-end justify-center gap-3 bg-pure-white text-charcoal-text px-4 py-6 sm:gap-4 sm:px-6 rounded-2xl border-2 border-charcoal-text border-b-4">
       {arranged.map((row, idx) => {
         if (!row) return <div key={idx} className="flex-1" />;
 
         const place = idx === 1 ? 1 : idx === 0 ? 2 : 3;
         const heights = { 1: "130px", 2: "105px", 3: "85px" } as const;
-        const medals = { 1: "🥇", 2: "🥈", 3: "🥉" } as const;
+        const medals = { 1: "#1", 2: "#2", 3: "#3" } as const;
         const neonBorders = {
-          1: "border-3 border-lime-accent shadow-[0px_0px_10px_rgba(210,255,0,0.25)]",
-          2: "border-2 border-warm-gray/40",
-          3: "border-2 border-burnt-orange/40",
+          1: "border-2 border-charcoal-text bg-lime-accent/35",
+          2: "border-2 border-warm-gray bg-light-beige/70",
+          3: "border-2 border-burnt-orange/40 bg-burnt-orange/10",
         } as const;
         const placeColors = {
-          1: "text-lime-accent",
-          2: "text-warm-gray",
+          1: "text-charcoal-text",
+          2: "text-medium-gray",
           3: "text-burnt-orange",
         } as const;
 
@@ -549,35 +454,26 @@ function Podium({
               {room.gameMode === "relay" ? "TM" : initials(row.player.username)}
             </div>
             <div
-              className="text-center font-extrabold text-warm-cream"
+              className="text-center font-extrabold text-charcoal-text"
               style={{ fontSize: "12px", lineHeight: 1.1 }}
             >
               <span className="block truncate max-w-[80px] sm:max-w-[160px]">
                 {row.player.username}
               </span>
               {isMe && (
-                <span
-                  className="text-lime-accent block"
-                  style={{
-                    fontSize: "10px",
-                    fontWeight: 900,
-                  }}
-                >
+                <span className="text-medium-gray block text-[11px] font-bold">
                   {language === "en" ? "(you)" : "(kamu)"}
                 </span>
               )}
               {row.player.elo !== undefined && (
-                <div
-                  className="font-mono flex flex-col items-center justify-center mt-0.5"
-                  style={{ fontSize: "10px" }}
-                >
-                  <div className="flex items-center gap-1 font-bold text-warm-cream/80">
+                <div className="font-mono flex flex-col items-center justify-center mt-0.5 text-[11px]">
+                  <div className="flex items-center gap-1 font-bold text-medium-gray">
                     <span>{row.player.elo} ELO</span>
                     {row.player.eloChange !== undefined && row.player.eloChange !== 0 && (
                       <span
                         className="font-extrabold"
                         style={{
-                          color: row.player.eloChange > 0 ? "#10b981" : "#f43f5e",
+                          color: row.player.eloChange > 0 ? "#1F7A3E" : "#D95300",
                         }}
                       >
                         {row.player.eloChange > 0 ? `+${row.player.eloChange}` : row.player.eloChange}
@@ -589,12 +485,12 @@ function Podium({
               )}
             </div>
             <div
-              className={`flex w-full flex-col items-center justify-end gap-1 px-2 py-3 bg-charcoal-text rounded-xl relative ${neonBorders[place]}`}
+              className={`flex w-full flex-col items-center justify-end gap-1 px-2 py-3 rounded-xl relative ${neonBorders[place]}`}
               style={{
                 minHeight: heights[place],
               }}
             >
-              <span style={{ fontSize: 26 }} aria-hidden="true">
+              <span className="font-mono text-xs font-black text-medium-gray" aria-hidden="true">
                 {medals[place]}
               </span>
               <span
@@ -604,18 +500,12 @@ function Podium({
                 P{place}
               </span>
               {row.finishTimeSec !== undefined ? (
-                <span
-                  className="font-mono font-bold tabular-nums text-warm-cream/70"
-                  style={{ fontSize: 11 }}
-                >
-                  ⏱️ {formatTime(row.finishTimeSec)}
+                <span className="font-mono text-xs font-bold tabular-nums text-charcoal-text">
+                  {formatTime(row.finishTimeSec)}
                 </span>
               ) : (
-                <span
-                  className="font-mono font-bold text-warm-cream/70"
-                  style={{ fontSize: 11 }}
-                >
-                  ⚡ {row.steps} {language === "en" ? "CLK" : "KLK"}
+                <span className="font-mono text-xs font-bold text-medium-gray">
+                  {row.steps} {language === "en" ? "clks" : "klik"}
                 </span>
               )}
             </div>
@@ -672,82 +562,55 @@ function LeaderboardRow({
 
   return (
     <li
-      className="flex items-center gap-3 border-2 border-charcoal-text p-3 transition-transform duration-200 hover:-translate-y-0.5"
-      style={{
-        borderRadius: "var(--radius-input)",
-        background: isWinner
-          ? "var(--color-lime-accent)"
+      className={`flex items-center gap-3 rounded-xl border-2 p-3 ${
+        isWinner
+          ? "border-charcoal-text bg-lime-accent/35"
           : isMe
-            ? "var(--color-light-beige)"
-            : "var(--color-warm-cream)",
-        boxShadow: "3px 3px 0px #000"
-      }}
+            ? "border-charcoal-text bg-light-beige/70"
+            : "border-warm-gray bg-pure-white"
+      }`}
     >
       <span
-        className="chunky-sm flex shrink-0 items-center justify-center font-extrabold tabular-nums text-charcoal-text border border-charcoal-text/10"
-        style={{
-          width: 32,
-          height: 32,
-          borderRadius: "var(--radius-button)",
-          background: "var(--color-paper-white)",
-          fontSize: "var(--text-body)",
-        }}
+        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-warm-gray bg-warm-cream font-mono text-sm font-black tabular-nums text-charcoal-text"
         aria-label={`Peringkat ${position}`}
       >
         {position}
       </span>
 
       <span
-        className="chunky-sm flex shrink-0 items-center justify-center font-extrabold uppercase text-pure-white"
-        style={{
-          width: 36,
-          height: 36,
-          borderRadius: "9999px",
-          background: color,
-          fontSize: 13,
-          border: "1px solid var(--color-charcoal-text)/10"
-        }}
+        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-charcoal-text text-xs font-extrabold uppercase text-pure-white"
+        style={{ background: color }}
         aria-hidden="true"
       >
         {initials(player.username)}
       </span>
 
       <div className="min-w-0 flex-1">
-        <div
-          className="flex items-center gap-2 font-extrabold text-charcoal-text animate-fade-in"
-          style={{ fontSize: "var(--text-body)" }}
-        >
-          <span className="truncate">
-            {isWinner ? "🏆 " : ""}
-            {player.username}
-          </span>
+        <div className="flex items-center gap-2 font-extrabold text-charcoal-text text-sm">
+          <span className="truncate">{player.username}</span>
           {isMe && (
-            <span
-              className="bg-charcoal-text text-warm-cream font-black text-[9px] px-1.5 py-0.5 rounded"
-            >
+            <span className="bg-charcoal-text text-warm-cream font-black text-[10px] px-2 py-0.5 rounded-full">
               {language === "en" ? "YOU" : "KAMU"}
             </span>
           )}
           {player.isHost && (
-            <span
-              className="text-charcoal-text/75 font-bold uppercase tracking-wider text-[9px] bg-charcoal-text/10 px-1 rounded"
-            >
+            <span className="text-medium-gray font-bold text-[10px] bg-light-beige px-2 py-0.5 rounded-full">
               HOST
             </span>
           )}
         </div>
         {row.teamMembers && (
-          <div className="text-[10.5px] text-charcoal-text/70 mt-0.5 font-bold uppercase tracking-tight truncate">
+          <div className="text-xs text-medium-gray mt-0.5 font-semibold truncate">
             {language === "en" ? "Players: " : "Pemain: "}
             {row.teamMembers.map(m => m.username).join(", ")}
           </div>
         )}
-        <div className="text-charcoal-text/80 flex flex-wrap items-center gap-x-2 font-mono text-xs mt-0.5">
-          <span className="tabular-nums font-bold">{steps} {language === "en" ? "clicks" : "klik"}</span>
+        <div className="text-medium-gray flex flex-wrap items-center gap-x-2 font-mono text-xs mt-0.5">
+          <span className="tabular-nums font-bold text-charcoal-text">{steps} {language === "en" ? "clicks" : "klik"}</span>
           {finishTimeSec !== undefined && (
             <>
               <span className="opacity-50">·</span>
-              <span className="tabular-nums font-bold">{formatTime(finishTimeSec)}</span>
+              <span className="tabular-nums font-bold text-charcoal-text">{formatTime(finishTimeSec)}</span>
             </>
           )}
           {player.elo !== undefined && (
@@ -758,13 +621,13 @@ function LeaderboardRow({
               </span>
               {player.eloChange !== undefined && player.eloChange !== 0 && (
                 <span
-                  className={`font-black text-[10px] px-1 rounded ${
+                  className={`font-black text-xs px-1.5 py-0.5 rounded-full ${
                     player.eloChange > 0 
-                      ? "bg-[#10b981]/15 text-[#10b981]" 
-                      : "bg-[#f43f5e]/15 text-[#f43f5e]"
+                      ? "bg-lime-accent text-charcoal-text" 
+                      : "bg-burnt-orange/15 text-burnt-orange"
                   }`}
                 >
-                  {player.eloChange > 0 ? `▲ +${player.eloChange}` : `▼ ${player.eloChange}`}
+                  {player.eloChange > 0 ? `+${player.eloChange}` : `${player.eloChange}`}
                 </span>
               )}
             </>
@@ -780,14 +643,8 @@ function LeaderboardRow({
       </div>
 
       <span
-        className="chunky-sm font-bold text-charcoal-text border border-charcoal-text/10"
-        style={{
-          background: badgeBg,
-          padding: "2.5px 8px",
-          borderRadius: "var(--radius-button)",
-          fontSize: "11px",
-          letterSpacing: "0.4px",
-        }}
+        className="rounded-full border border-charcoal-text/20 px-3 py-1 text-xs font-extrabold text-charcoal-text"
+        style={{ background: badgeBg }}
       >
         {badgeLabel}
       </span>
@@ -828,23 +685,20 @@ function RouteAccordion({
 
   return (
     <details
-      className="border-2 border-charcoal-text bg-charcoal-deep text-warm-cream shadow-[3px_3px_0px_#000]"
-      style={{ borderRadius: "var(--radius-input)" }}
+      className="rounded-xl border-2 border-charcoal-text bg-pure-white text-charcoal-text overflow-hidden"
       open={openByDefault}
     >
       <summary
-        className="flex cursor-pointer items-center gap-3 px-4 py-3 select-none"
+        className="flex cursor-pointer items-center gap-3 px-4 py-3 select-none hover:bg-warm-cream/40"
         style={{ listStyle: "none" }}
       >
         <span
-          className="chunky-sm flex shrink-0 items-center justify-center font-extrabold uppercase text-pure-white"
+          className="flex shrink-0 items-center justify-center font-extrabold uppercase text-pure-white rounded-full border border-charcoal-text"
           style={{
             width: 32,
             height: 32,
-            borderRadius: "9999px",
             background: color,
             fontSize: 12,
-            border: "1px solid var(--color-charcoal-text)"
           }}
           aria-hidden="true"
         >
@@ -852,23 +706,20 @@ function RouteAccordion({
         </span>
 
         <div className="min-w-0 flex-1">
-          <div
-            className="flex items-center gap-2 font-black text-warm-cream"
-            style={{ fontSize: "var(--text-body)" }}
-          >
-            <span className="truncate">
-              {finished ? "🏆 " : ""}
-              {player.username}
-            </span>
+          <div className="flex items-center gap-2 font-black text-charcoal-text text-sm">
+            <span className="truncate">{player.username}</span>
+            {finished && (
+              <span className="rounded-full bg-lime-accent border border-charcoal-text px-2 py-0.5 text-[11px] font-black text-charcoal-text">
+                {language === "en" ? "Finisher" : "Selesai"}
+              </span>
+            )}
             {isMe && (
-              <span
-                className="bg-lime-accent text-charcoal-text font-black text-[9px] px-1.5 py-0.5 rounded uppercase"
-              >
+              <span className="bg-light-beige text-charcoal-text font-extrabold text-[11px] px-2 py-0.5 rounded-full">
                 {language === "en" ? "YOU" : "KAMU"}
               </span>
             )}
           </div>
-          <div className="text-warm-cream/70 flex flex-wrap items-center gap-x-2 font-mono text-[11px] mt-0.5">
+          <div className="text-medium-gray flex flex-wrap items-center gap-x-2 font-mono text-xs mt-0.5">
             <span className="tabular-nums">{steps} {language === "en" ? "clicks" : "klik"}</span>
             {finishTimeSec !== undefined && (
               <>
@@ -881,21 +732,20 @@ function RouteAccordion({
             {surrendered && (
               <>
                 <span className="opacity-50">·</span>
-                <span className="text-burnt-orange font-bold uppercase text-[10px]">{language === "en" ? "surrendered" : "menyerah"}</span>
+                <span className="text-burnt-orange font-bold text-xs">{language === "en" ? "surrendered" : "menyerah"}</span>
               </>
             )}
             {player.elo !== undefined && (
               <>
                 <span className="opacity-50">·</span>
-                <span className="font-bold text-playdate-yellow">
+                <span className="font-bold text-charcoal-text">
                   {player.elo} ELO
                 </span>
                 {player.eloChange !== undefined && player.eloChange !== 0 && (
                   <span
-                    className="font-extrabold"
-                    style={{
-                      color: player.eloChange > 0 ? "#D2FF00" : "#FF6B00",
-                    }}
+                    className={`font-extrabold ${
+                      player.eloChange > 0 ? "text-charcoal-text" : "text-burnt-orange"
+                    }`}
                   >
                     ({player.eloChange > 0 ? `+${player.eloChange}` : player.eloChange})
                   </span>
@@ -912,32 +762,30 @@ function RouteAccordion({
           )}
         </div>
         <span
-          className="text-warm-cream/60 transition-transform"
-          style={{
-            fontSize: "16px",
-          }}
+          className="text-medium-gray transition-transform"
+          style={{ fontSize: "16px" }}
           aria-hidden="true"
         >
           ▾
         </span>
       </summary>
 
-      <div className="border-t border-charcoal-text/50 bg-charcoal-text/30 px-4 py-3">
+      <div className="border-t border-warm-gray bg-warm-cream/40 px-4 py-3">
         {route.length === 0 ? (
-          <p className="text-warm-cream/60 font-mono text-xs">
+          <p className="text-medium-gray text-xs">
             {language === "en" ? "Player did not open any articles." : "Pemain tidak sempat membuka artikel apa pun."}
           </p>
         ) : (
-          <ol className="flex flex-wrap items-center gap-x-1 gap-y-2 font-mono text-xs">
+          <ol className="flex flex-wrap items-center gap-x-1.5 gap-y-2 text-xs">
             {route.map((step, i) => {
               const isLast = i === route.length - 1;
               const isStart = i === 0;
               const isFinishStep = finished && isLast;
               const showStopHere = isLast && !finished;
 
-              let bg = "bg-charcoal-text text-warm-cream border border-charcoal-gray/30";
-              if (isStart) bg = "bg-charcoal-text border-2 border-lime-accent/50 text-warm-cream";
-              if (isFinishStep) bg = "bg-lime-accent text-charcoal-text border-2 border-charcoal-text font-black";
+              let bg = "bg-pure-white text-charcoal-text border border-warm-gray";
+              if (isStart) bg = "bg-light-beige border border-charcoal-text text-charcoal-text font-bold";
+              if (isFinishStep) bg = "bg-lime-accent text-charcoal-text border border-charcoal-text font-black";
 
               return (
                 <li
@@ -989,20 +837,13 @@ function RouteAccordion({
 function AchievementBadgePill({ badge }: { badge: AchievementBadge }) {
   const className =
     badge.tone === "lime"
-      ? "bg-lime-accent text-charcoal-text"
-      : "border border-warm-gray bg-warm-cream text-charcoal-text";
+      ? "border-charcoal-text bg-lime-accent text-charcoal-text"
+      : "border-warm-gray bg-warm-cream text-charcoal-text";
 
   return (
     <span
-      className={`inline-flex shrink-0 items-center gap-1 font-bold ${className}`}
-      style={{
-        borderRadius: "var(--radius-button)",
-        padding: "3px 10px",
-        fontSize: "12px",
-        letterSpacing: "0.3px",
-      }}
+      className={`inline-flex shrink-0 items-center rounded-full border px-2.5 py-0.5 text-xs font-bold ${className}`}
     >
-      <span aria-hidden>{badge.icon}</span>
       <span>{badge.label}</span>
     </span>
   );

@@ -5,7 +5,6 @@ import { useRouter, useSearchParams } from "next/navigation";
 import WikiArticle from "@/components/WikiArticle";
 import AudioToggleWidget from "@/components/AudioToggleWidget";
 import type { WikiLanguage } from "@/lib/types";
-import { getSavedLanguage } from "@/lib/client-id";
 import { playVictoryChime } from "@/lib/race-audio";
 import { useUiLang } from "@/lib/use-ui-lang";
 
@@ -120,6 +119,12 @@ function SoloPlayContent() {
     try {
       const res = await fetch("/api/daily/complete", {
         method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          lang: language,
+          clicks,
+          duration: elapsedSeconds,
+        }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -132,10 +137,11 @@ function SoloPlayContent() {
         setDailyError(errText);
       } else {
         setDailyStreak(data.streak);
+        const ptsText = data.pointsEarned > 0 ? ` (+${data.pointsEarned} WikiPoints)` : "";
         setDailyMessage(
           uiLanguage === "en"
             ? (data.streakUpdated
-                ? "Daily challenge completed! Your streak has increased."
+                ? `Daily challenge completed! Your streak increased${ptsText}.`
                 : "Daily challenge already completed today.")
             : data.message
         );
@@ -373,163 +379,141 @@ ${playFreeTitle} https://wikiraceid.web.id`;
         </details>
       </header>
 
-      {/* VICTORY SCREEN PREMIUM OVERLAY */}
+      {/* VICTORY SCREEN OVERLAY (Clean Hopdown-aligned card) */}
       {finished && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-charcoal-text/90 px-4 overflow-y-auto animate-fade-in"
-          style={{ backdropFilter: "blur(10px)" }}
-        >
-          <div
-            className="relative overflow-hidden w-full max-w-[530px] bg-charcoal-deep p-6 sm:p-8 my-8 text-warm-cream border-3 border-charcoal-text shadow-[6px_6px_0px_#000]"
-            style={{
-              borderRadius: "var(--radius-input)",
-              paddingTop: "24px"
-            }}
-          >
-            <div className="text-center mb-6 mt-3">
-              <span className="text-5xl" aria-hidden>🏆</span>
-              <h2
-                className="mt-3 font-black text-lime-accent uppercase tracking-tight"
-                style={{ fontSize: "clamp(24px, 6vw, 36px)", lineHeight: 1.1 }}
-              >
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-charcoal-deep/75 px-4 backdrop-blur-xs">
+          <div className="my-8 w-full max-w-[480px] rounded-2xl border-2 border-charcoal-text border-b-4 bg-pure-white p-6 text-charcoal-text shadow-xl">
+            <div className="mb-5 text-center">
+              <span className="inline-block rounded-full border border-charcoal-text bg-lime-accent px-3.5 py-1 text-xs font-black text-charcoal-text">
+                {getPerformanceRating()}
+              </span>
+              <h2 className="mt-3 text-2xl font-black tracking-tight sm:text-3xl">
                 {uiLanguage === "en" ? "Practice Completed!" : "Latihan Selesai!"}
               </h2>
-              <p className="text-burnt-orange font-black text-sm uppercase tracking-wider mt-1.5 animate-pulse">
-                {getPerformanceRating()}
-              </p>
             </div>
 
             {isDaily && (
-              <div className="mb-6 p-4 bg-charcoal-text text-warm-cream border-2 border-lime-accent/30 shadow-[3px_3px_0px_#000] rounded-xl relative overflow-hidden text-left font-mono">
-                <div className="absolute top-0 right-0 h-full w-1.5 bg-gradient-to-b from-lime-accent to-lime-deep opacity-80" />
-                <div className="flex items-center justify-between">
-                  <span className="bg-lime-accent text-charcoal-text font-black text-[9px] px-2.5 py-0.5 rounded uppercase tracking-wider">
-                    🔥 {uiLanguage === "en" ? "Daily Challenge" : "Tantangan Harian"}
+              <div className="mb-5 rounded-xl border border-charcoal-text bg-light-beige/80 p-3.5 text-xs">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="rounded-full bg-burnt-orange px-2.5 py-0.5 text-[11px] font-black text-pure-white">
+                    {uiLanguage === "en" ? "Daily Challenge" : "Tantangan Harian"}
                   </span>
                   {dailyStreak !== null && (
-                    <span className="text-xs font-black uppercase text-lime-accent animate-pulse">
-                      🔥 {dailyStreak} {uiLanguage === "en" ? "Day Streak" : "Hari Streak"}
+                    <span className="font-black text-charcoal-text">
+                      {dailyStreak} {uiLanguage === "en" ? "Day Streak" : "Hari Streak"}
                     </span>
                   )}
                 </div>
 
-                <div className="mt-3">
+                <div className="mt-2">
                   {dailyLoading ? (
-                    <div className="flex items-center gap-2">
-                      <div className="border-warm-cream border-t-transparent animate-spin w-4 h-4 rounded-full border-2" />
-                      <span className="text-[11px] text-warm-cream/50 uppercase tracking-wide font-bold">
-                        {uiLanguage === "en" ? "Saving progress..." : "Menyimpan rekor..."}
-                      </span>
-                    </div>
+                    <span className="font-semibold text-medium-gray">
+                      {uiLanguage === "en" ? "Saving progress..." : "Menyimpan rekor..."}
+                    </span>
                   ) : dailyError ? (
-                    <div className="text-xs text-burnt-orange font-bold">
-                      ⚠️ {dailyError}
-                    </div>
+                    <span className="font-bold text-burnt-orange">{dailyError}</span>
                   ) : dailyMessage ? (
-                    <div className="text-xs text-lime-accent font-bold leading-normal">
-                      🎉 {dailyMessage}
-                    </div>
+                    <span className="font-bold text-charcoal-text">{dailyMessage}</span>
                   ) : null}
                 </div>
               </div>
             )}
 
-            {/* Statistics Grid */}
-            <div className="grid grid-cols-3 gap-3 mb-6 font-mono">
-              <div className="bg-charcoal-text p-3 text-center rounded-lg border border-lime-accent/15 flex flex-col justify-center shadow-[2px_2px_0px_#000]">
-                <span className="text-[9px] uppercase font-bold text-warm-cream/50">
+            {/* Stats */}
+            <div className="mb-5 grid grid-cols-3 gap-2.5 font-mono">
+              <div className="rounded-xl border border-warm-gray bg-warm-cream/60 p-3 text-center">
+                <span className="block font-sans text-xs font-bold text-medium-gray">
                   {uiLanguage === "en" ? "Clicks" : "Klik"}
                 </span>
-                <span className="text-2xl font-black text-lime-accent mt-0.5 tabular-nums">{clicks}</span>
-                <span className="text-[9px] text-warm-cream/40 mt-0.5">
+                <span className="mt-0.5 block text-2xl font-black tabular-nums text-charcoal-text">
+                  {clicks}
+                </span>
+                <span className="text-[11px] text-medium-gray">
                   Min: {estimatedDepth === -1 ? "?" : estimatedDepth}
                 </span>
               </div>
 
-              <div className="bg-charcoal-text p-3 text-center rounded-lg border border-lime-accent/15 flex flex-col justify-center shadow-[2px_2px_0px_#000]">
-                <span className="text-[9px] uppercase font-bold text-warm-cream/50">
+              <div className="rounded-xl border border-warm-gray bg-warm-cream/60 p-3 text-center">
+                <span className="block font-sans text-xs font-bold text-medium-gray">
                   {uiLanguage === "en" ? "Time" : "Waktu"}
                 </span>
-                <span className="text-2xl font-black text-lime-accent mt-0.5 tabular-nums">
+                <span className="mt-0.5 block text-2xl font-black tabular-nums text-charcoal-text">
                   {formatTime(elapsedSeconds)}
                 </span>
-                <span className="text-[9px] text-warm-cream/40 mt-0.5">
-                  {uiLanguage === "en" ? "elapsed" : "berjalan"}
+                <span className="text-[11px] text-medium-gray">
+                  {uiLanguage === "en" ? "elapsed" : "durasi"}
                 </span>
               </div>
 
-              <div className="bg-charcoal-text p-3 text-center rounded-lg border border-lime-accent/15 flex flex-col justify-center shadow-[2px_2px_0px_#000]">
-                <span className="text-[9px] uppercase font-bold text-warm-cream/50">
-                  {uiLanguage === "en" ? "Pace" : "Kecepatan"}
+              <div className="rounded-xl border border-warm-gray bg-warm-cream/60 p-3 text-center">
+                <span className="block font-sans text-xs font-bold text-medium-gray">
+                  {uiLanguage === "en" ? "Pace" : "Rata-rata"}
                 </span>
-                <span className="text-2xl font-black text-lime-accent mt-0.5 tabular-nums">
+                <span className="mt-0.5 block text-2xl font-black tabular-nums text-charcoal-text">
                   {(elapsedSeconds / Math.max(clicks, 1)).toFixed(1)}s
                 </span>
-                <span className="text-[9px] text-warm-cream/40 mt-0.5">
+                <span className="text-[11px] text-medium-gray">
                   {uiLanguage === "en" ? "per click" : "per klik"}
                 </span>
               </div>
             </div>
 
-            {/* Visual Flow Track Map */}
-            <div className="border border-warm-cream/15 rounded-lg p-4 bg-charcoal-text mb-6 font-mono text-xs">
-              <span className="block text-[10px] font-bold text-warm-cream/60 uppercase tracking-wide mb-2">
-                {uiLanguage === "en" ? "PATH HISTORY" : "RIWAYAT JALUR"} ({route.length} {uiLanguage === "en" ? "PAGES" : "HALAMAN"}):
+            {/* Path History */}
+            <div className="mb-5 rounded-xl border border-warm-gray bg-warm-cream/40 p-3.5 text-xs">
+              <span className="mb-2 block font-bold text-medium-gray">
+                {uiLanguage === "en" ? "Path History" : "Riwayat Jalur"} ({route.length})
               </span>
-              <div className="max-h-36 overflow-y-auto text-xs scrollbar-thin">
-                <div className="flex flex-col gap-2">
-                  {route.map((art, idx) => (
-                    <div key={idx} className="flex items-center">
-                      <span
-                        className={`inline-flex items-center justify-center font-bold text-[9px] rounded-full w-4.5 h-4.5 shrink-0 ${
-                          idx === 0
-                            ? "bg-warm-cream text-charcoal-text"
-                            : idx === route.length - 1
-                            ? "bg-lime-accent text-charcoal-text"
-                            : "bg-warm-cream/20 text-warm-cream"
-                        }`}
-                      >
-                        {idx + 1}
-                      </span>
-                      <span className={`ml-2 font-bold truncate ${idx === route.length - 1 ? "text-lime-accent underline decoration-2 decoration-lime-accent/50 font-black" : "text-warm-cream/80"}`}>
-                        {art.replace(/_/g, " ")}
-                      </span>
-                    </div>
-                  ))}
-                </div>
+              <div className="flex max-h-32 flex-col gap-1.5 overflow-y-auto">
+                {route.map((art, idx) => (
+                  <div key={idx} className="flex items-center gap-2">
+                    <span
+                      className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-black ${
+                        idx === route.length - 1
+                          ? "bg-lime-accent text-charcoal-text"
+                          : "bg-light-beige text-charcoal-text"
+                      }`}
+                    >
+                      {idx + 1}
+                    </span>
+                    <span
+                      className={`truncate ${
+                        idx === route.length - 1 ? "font-black text-charcoal-text" : "font-medium text-medium-gray"
+                      }`}
+                    >
+                      {art.replace(/_/g, " ")}
+                    </span>
+                  </div>
+                ))}
               </div>
             </div>
 
-            {/* Custom Toast Notification inside modal */}
             {copied && (
-              <div className="bg-lime-accent text-charcoal-text text-xs font-black text-center py-2.5 px-4 mb-4 rounded-md animate-fade-in flex items-center justify-center gap-1.5 shadow-[2px_2px_0px_#000]">
-                <span>✓</span>
-                <span>{uiLanguage === "en" ? "STATS COPIED TO CLIPBOARD!" : "STATISTIK DISALIN KE CLIPBOARD!"}</span>
+              <div className="mb-4 rounded-xl bg-lime-accent px-4 py-2 text-center text-xs font-extrabold text-charcoal-text">
+                {uiLanguage === "en" ? "Copied to clipboard!" : "Disalin ke clipboard!"}
               </div>
             )}
 
-            {/* Controls */}
-            <div className="flex flex-col sm:flex-row gap-3">
+            <div className="flex flex-col gap-2.5 sm:flex-row">
               <button
                 type="button"
                 onClick={handleShare}
-                className="chunky-press btn-primary flex-1 py-3 text-sm font-black flex items-center justify-center gap-2 border-2 border-charcoal-text shadow-[3px_3px_0px_#000]"
+                className="flex-1 rounded-full border-2 border-charcoal-text border-b-4 bg-lime-accent py-2.5 text-xs font-black text-charcoal-text transition hover:bg-lime-deep active:translate-y-0.5 cursor-pointer"
               >
-                <span>{uiLanguage === "en" ? "SHARE" : "BAGIKAN"}</span>
+                {uiLanguage === "en" ? "Share" : "Bagikan"}
               </button>
               <button
                 type="button"
                 onClick={handleRestart}
-                className="chunky-press btn-white py-3 text-sm font-black flex-1 border-2 border-charcoal-text shadow-[3px_3px_0px_#000]"
+                className="flex-1 rounded-full border-2 border-charcoal-text border-b-4 bg-pure-white py-2.5 text-xs font-extrabold text-charcoal-text transition hover:bg-light-beige active:translate-y-0.5 cursor-pointer"
               >
-                {uiLanguage === "en" ? "PLAY AGAIN" : "MAIN LAGI"}
+                {uiLanguage === "en" ? "Play Again" : "Main Lagi"}
               </button>
               <button
                 type="button"
                 onClick={() => router.push("/")}
-                className="chunky-press btn-white py-3 text-sm font-black flex-1 border-2 border-charcoal-text shadow-[3px_3px_0px_#000]"
+                className="flex-1 rounded-full border-2 border-charcoal-text border-b-4 bg-pure-white py-2.5 text-xs font-extrabold text-charcoal-text transition hover:bg-light-beige active:translate-y-0.5 cursor-pointer"
               >
-                {uiLanguage === "en" ? "HOME" : "BERANDA"}
+                {uiLanguage === "en" ? "Home" : "Beranda"}
               </button>
             </div>
           </div>

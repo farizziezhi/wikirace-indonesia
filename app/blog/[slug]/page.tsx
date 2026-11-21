@@ -2,7 +2,6 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import type { Metadata } from "next";
 import {
-  House,
   Calendar,
   Clock,
   User,
@@ -62,11 +61,9 @@ export default async function BlogArticlePage({ params }: PageProps) {
   if (!article) notFound();
 
   const isEn = article.language === "en";
-
   const siteUrl =
     process.env.NEXT_PUBLIC_SITE_URL ?? "https://wikiraceid.web.id";
 
-  // Get other articles for "Read Next" section
   const allArticles = getAllArticles();
   const otherArticles = allArticles
     .filter((a) => a.slug !== slug && (a.language || "id") === (article.language || "id"))
@@ -123,176 +120,133 @@ export default async function BlogArticlePage({ params }: PageProps) {
     ],
   };
 
-  const categoryColors: Record<string, string> = {
-    Panduan: "bg-lime-accent text-charcoal-text",
-    Strategi: "bg-playdate-yellow text-charcoal-text",
-    "Trivia & Edukasi": "bg-burnt-orange text-warm-cream",
-    Edukasi: "bg-sky-400 text-charcoal-text",
-  };
-
   return (
-    <main className="dot-bg flex min-h-screen flex-col items-center bg-warm-cream px-6 py-12">
-      <div className="w-full max-w-[750px]">
-        {/* JSON-LD */}
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }}
-        />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify(breadcrumbSchema),
-          }}
-        />
+    <main className="dot-bg flex min-h-screen flex-col items-center bg-warm-cream px-4 pb-20 sm:px-6">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+      />
 
-        {/* Breadcrumb Nav */}
-        <header className="mb-6 flex flex-wrap items-center gap-2">
-          <Link
-            href="/"
-            className="flex items-center gap-2 text-charcoal-text/75 hover:text-charcoal-text font-bold transition text-xs bg-light-beige border border-warm-gray/60 px-4 py-2 rounded-full shadow-[2px_2px_0px_#000] w-fit hover:translate-y-[-1px] hover:shadow-[3px_3px_0px_#000] active:translate-y-0 active:shadow-[1px_1px_0px_#000]"
-          >
-            <House size={14} />
-            <span>{isEn ? "Home" : "Beranda"}</span>
-          </Link>
-          <Link
-            href={`/blog${isEn ? "?lang=en" : ""}`}
-            className="flex items-center gap-2 text-charcoal-text/75 hover:text-charcoal-text font-bold transition text-xs bg-light-beige border border-warm-gray/60 px-4 py-2 rounded-full shadow-[2px_2px_0px_#000] w-fit hover:translate-y-[-1px] hover:shadow-[3px_3px_0px_#000] active:translate-y-0 active:shadow-[1px_1px_0px_#000]"
-          >
-            <ArrowLeft size={12} />
-            <span>Blog</span>
-          </Link>
-        </header>
-
-        {/* Article Card */}
-        <article
-          className="bg-charcoal-deep text-warm-cream p-6 sm:p-10 border-3 border-charcoal-text shadow-[6px_6px_0px_#000] flex flex-col gap-6"
-          style={{ borderRadius: "var(--radius-input)" }}
+      {/* Top Breadcrumb Bar */}
+      <header className="mx-auto flex w-full max-w-[760px] flex-wrap items-center gap-2 py-4 sm:py-5">
+        <Link
+          href="/"
+          className="inline-flex items-center gap-2 rounded-full border-2 border-charcoal-text border-b-3 bg-pure-white px-4 py-1.5 text-xs font-extrabold text-charcoal-text transition hover:bg-light-beige active:translate-y-0.5"
         >
-          {/* Article Header */}
-          <div className="border-b border-warm-cream/15 pb-5">
-            <div className="flex flex-wrap items-center gap-2 mb-3">
-              <span
-                className={`inline-flex items-center gap-1 px-2.5 py-0.5 text-[9px] font-black uppercase tracking-wider border border-charcoal-text ${
-                  categoryColors[article.category] ??
-                  "bg-warm-gray text-charcoal-text"
-                }`}
-                style={{ borderRadius: "var(--radius-subtle)" }}
-              >
-                <Tag size={9} weight="fill" />
-                {article.category}
+          <ArrowLeft size={14} weight="bold" />
+          <span>{isEn ? "Home" : "Beranda"}</span>
+        </Link>
+        <Link
+          href={`/blog${isEn ? "?lang=en" : ""}`}
+          className="inline-flex items-center gap-2 rounded-full border-2 border-charcoal-text border-b-3 bg-pure-white px-4 py-1.5 text-xs font-extrabold text-charcoal-text transition hover:bg-light-beige active:translate-y-0.5"
+        >
+          <span>Blog</span>
+        </Link>
+      </header>
+
+      <div className="mx-auto flex w-full max-w-[760px] flex-col gap-6 pt-2">
+        {/* Article Card */}
+        <article className="flex flex-col gap-6 rounded-2xl border-2 border-charcoal-text border-b-4 bg-pure-white p-6 text-charcoal-text sm:p-10">
+          <div className="border-b border-warm-gray pb-5">
+            <div className="mb-3 flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-charcoal-text bg-lime-accent px-3 py-0.5 text-xs font-extrabold text-charcoal-text">
+                <Tag size={12} weight="bold" />
+                <span>{article.category}</span>
               </span>
             </div>
 
-            <h1
-              className="font-black text-lime-accent leading-tight mb-4"
-              style={{ fontSize: "clamp(22px, 4vw, 30px)" }}
-            >
+            <h1 className="mb-3 text-2xl font-black leading-tight tracking-tight text-charcoal-text sm:text-3xl">
               {article.title}
             </h1>
 
-            <div className="flex flex-wrap items-center gap-4 text-[11px] text-warm-cream/50 font-mono">
-              <span className="flex items-center gap-1.5">
-                <User size={12} />
+            <div className="flex flex-wrap items-center gap-4 text-xs font-semibold text-medium-gray">
+              <span className="inline-flex items-center gap-1.5">
+                <User size={13} />
                 {article.author}
               </span>
-              <span className="flex items-center gap-1.5">
-                <Calendar size={12} />
-                {new Date(article.publishedAt).toLocaleDateString(isEn ? "en-US" : "id-ID", {
-                  day: "numeric",
-                  month: "long",
-                  year: "numeric",
-                })}
+              <span className="inline-flex items-center gap-1.5">
+                <Calendar size={13} />
+                {new Date(article.publishedAt).toLocaleDateString(
+                  isEn ? "en-US" : "id-ID",
+                  { day: "numeric", month: "long", year: "numeric" },
+                )}
               </span>
-              <span className="flex items-center gap-1.5">
-                <Clock size={12} />
+              <span className="inline-flex items-center gap-1.5">
+                <Clock size={13} />
                 {article.readingTime}
               </span>
             </div>
           </div>
 
-          {/* Article Content */}
           <div
-            className="blog-article text-sm sm:text-base leading-relaxed text-warm-cream/90"
+            className="blog-article text-sm leading-relaxed text-charcoal-text sm:text-base"
             dangerouslySetInnerHTML={{ __html: article.content }}
           />
 
-          {/* Author Card */}
-          <div
-            className="bg-charcoal-text/20 border border-warm-cream/10 p-4 flex items-center gap-3 mt-2"
-            style={{ borderRadius: "var(--radius-subtle)" }}
-          >
-            <div className="p-2 bg-lime-accent/20 rounded-lg shrink-0">
-              <User size={20} className="text-lime-accent" />
+          <div className="mt-2 flex items-center gap-3 rounded-xl border border-warm-gray bg-warm-cream/70 p-4">
+            <div className="shrink-0 rounded-xl border border-charcoal-text bg-lime-accent p-2.5 text-charcoal-text">
+              <User size={18} weight="bold" />
             </div>
             <div>
-              <p className="font-black text-xs text-lime-accent uppercase">
-                {article.author}
-              </p>
-              <p className="text-[11px] text-warm-cream/50 mt-0.5">
-                {isEn ? "The first Indonesian Wikipedia racing platform." : "Platform balapan Wikipedia online pertama berbahasa Indonesia."}
+              <p className="text-xs font-black text-charcoal-text">{article.author}</p>
+              <p className="mt-0.5 text-xs text-medium-gray">
+                {isEn
+                  ? "The Indonesian Wikipedia speedrun platform."
+                  : "Platform balapan Wikipedia online berbahasa Indonesia."}
               </p>
             </div>
           </div>
         </article>
 
-        {/* CTA */}
-        <div
-          className="mt-6 bg-charcoal-text text-warm-cream p-5 border-3 border-charcoal-text shadow-[5px_5px_0px_#000] flex flex-col sm:flex-row items-center justify-between gap-4"
-          style={{ borderRadius: "var(--radius-input)" }}
-        >
-          <div className="flex items-center gap-3">
-            <GameController
-              size={28}
-              weight="fill"
-              className="text-playdate-yellow shrink-0"
-            />
-            <p className="text-sm font-bold">
-              {isEn ? "Ready to practice? Play WikiRace now!" : "Siap praktek? Main WikiRace sekarang!"}
+        {/* CTA Banner */}
+        <section className="flex flex-col items-center justify-between gap-4 rounded-2xl border-2 border-charcoal-text border-b-4 bg-pure-white p-5 sm:flex-row">
+          <div className="flex items-center gap-3 text-charcoal-text">
+            <div className="shrink-0 rounded-xl border border-charcoal-text bg-lime-accent p-2.5">
+              <GameController size={22} weight="bold" />
+            </div>
+            <p className="text-sm font-extrabold">
+              {isEn
+                ? "Ready to test these strategies? Play WikiRace now."
+                : "Siap mencoba strategi ini? Main WikiRace sekarang."}
             </p>
           </div>
           <Link
             href="/"
-            className="chunky-press btn-primary py-2.5 px-5 text-xs font-extrabold border-2 border-charcoal-text whitespace-nowrap"
-            style={{ borderRadius: "var(--radius-button)" }}
+            className="shrink-0 rounded-full border-2 border-charcoal-text border-b-3 bg-lime-accent px-5 py-2 text-xs font-black text-charcoal-text transition hover:bg-lime-deep"
           >
-            {isEn ? "Play Now →" : "Main Sekarang →"}
+            {isEn ? "Play Now" : "Main Sekarang"}
           </Link>
-        </div>
+        </section>
 
         {/* Read Next */}
         {otherArticles.length > 0 && (
-          <div className="mt-8">
-            <h2 className="font-black text-lg text-charcoal-text uppercase mb-4 flex items-center gap-2">
-              <ArrowRight size={18} weight="bold" />
-              {isEn ? "Read Next" : "Baca Juga"}
+          <section className="flex flex-col gap-3 pt-2">
+            <h2 className="flex items-center gap-2 text-base font-black text-charcoal-text">
+              <ArrowRight size={16} weight="bold" />
+              <span>{isEn ? "Read Next" : "Baca Juga"}</span>
             </h2>
             <div className="flex flex-col gap-3">
               {otherArticles.map((other) => (
                 <Link
                   key={other.slug}
                   href={`/blog/${other.slug}`}
-                  className="group bg-charcoal-deep text-warm-cream p-4 border-3 border-charcoal-text shadow-[4px_4px_0px_#000] hover:shadow-[6px_6px_0px_#000] hover:translate-y-[-1px] transition-all duration-200 flex flex-col gap-1.5"
-                  style={{ borderRadius: "var(--radius-input)" }}
+                  className="group flex flex-col gap-1.5 rounded-2xl border-2 border-charcoal-text border-b-4 bg-pure-white p-4 text-charcoal-text transition hover:bg-warm-cream/40"
                 >
-                  <span
-                    className={`inline-flex items-center px-2 py-0.5 text-[8px] font-black uppercase tracking-wider border border-charcoal-text w-fit ${
-                      categoryColors[other.category] ??
-                      "bg-warm-gray text-charcoal-text"
-                    }`}
-                    style={{ borderRadius: "var(--radius-subtle)" }}
-                  >
+                  <span className="w-fit rounded-full bg-light-beige px-2.5 py-0.5 text-xs font-bold text-charcoal-text">
                     {other.category}
                   </span>
-                  <h3 className="font-black text-sm text-lime-accent group-hover:text-playdate-yellow transition">
+                  <h3 className="text-sm font-black text-charcoal-text group-hover:underline">
                     {other.title}
                   </h3>
-                  <p className="text-xs text-warm-cream/50 line-clamp-1">
-                    {other.summary}
-                  </p>
+                  <p className="line-clamp-1 text-xs text-medium-gray">{other.summary}</p>
                 </Link>
               ))}
             </div>
-          </div>
+          </section>
         )}
       </div>
     </main>

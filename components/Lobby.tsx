@@ -8,12 +8,25 @@ import { getPacksByLanguage } from "@/lib/challenges";
 import { avatarColor, initials } from "@/lib/avatar";
 import type { Room, WikiLanguage } from "@/lib/types";
 import { LANGUAGE_OPTIONS, searchArticles } from "@/lib/wikipedia";
-import AdContainer from "./AdContainer";
 import AudioToggleWidget from "./AudioToggleWidget";
 import { translations } from "@/lib/translations";
 import { getPlayerToken } from "@/lib/client-id";
 import { useUiLang } from "@/lib/use-ui-lang";
-import { Sword, Target, Book, Gear } from "@phosphor-icons/react";
+import {
+  ArrowRight,
+  Sword,
+  Target,
+  Book,
+  Gear,
+  Trophy,
+  Shuffle,
+  Coffee,
+  PersonSimpleRun,
+  Crown,
+  Prohibit,
+  Warning,
+  CaretDown,
+} from "@phosphor-icons/react";
 
 import { BOT_LOBBY_CHAT_ID, BOT_LOBBY_CHAT_EN, BOT_EMOJIS } from "@/lib/bot-names";
 
@@ -214,7 +227,6 @@ export default function Lobby({ room, currentClientId, clockOffset = 0, ablyChan
   // Efek hitung mundur 30 detik bersiap & kick unready
   useEffect(() => {
     if (!room.isMatchmaking || !room.matchFoundAt || room.players.length < 2 || room.status !== "lobby") {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       setReadyCountdown(null);
       return;
     }
@@ -715,45 +727,34 @@ export default function Lobby({ room, currentClientId, clockOffset = 0, ablyChan
           {/* Left Column: Matchmaking Info & Track */}
           <div className="col-span-12 md:col-span-5 flex flex-col gap-6 w-full">
             {/* ====== Ranked Matchmaking Header ====== */}
-            <section
-              className="relative overflow-hidden flex flex-col items-center gap-4 p-0 text-center w-full"
-              style={{
-                borderRadius: "var(--radius-rounded)",
-                border: "3px solid var(--color-charcoal-text)",
-                boxShadow: "6px 6px 0px #000",
-                background: "var(--color-charcoal-text)",
-                color: "var(--color-warm-cream)",
-              }}
-            >
-              <div className="flex flex-col items-center gap-2.5 px-6 py-5 w-full mt-1.5">
-                <h1 className="font-black tracking-tight text-lime-accent uppercase" style={{ fontSize: "22px", lineHeight: 1.1 }}>
+            <section className="relative overflow-hidden flex flex-col items-center gap-4 p-0 text-center w-full rounded-2xl border-2 border-charcoal-text border-b-4 bg-pure-white text-charcoal-text">
+              <div className="flex flex-col items-center gap-3 px-6 py-5 w-full">
+                <span className="rounded-full border border-charcoal-text bg-lime-accent px-3 py-0.5 text-xs font-black text-charcoal-text">
+                  Ranked
+                </span>
+                <h1 className="font-black tracking-tight text-charcoal-text text-xl">
                   {uiLanguage === "en" ? "Ranked Lobby" : "Lobi Ranked"}
                 </h1>
 
-                <div className="flex items-center gap-6 border-t border-b border-warm-gray/10 py-2.5 px-6 my-0.5 w-full justify-center font-mono">
+                <div className="flex items-center gap-6 border-y border-warm-gray py-2.5 px-6 w-full justify-center font-mono">
                   <div className="flex flex-col items-center">
-                    <span className="text-[9px] uppercase font-black text-warm-cream/50 tracking-wider">Rata-rata Elo</span>
-                    <span className="font-black text-xl text-lime-accent tabular-nums">{Math.round(room.averageElo ?? 1200)}</span>
+                    <span className="text-[11px] font-bold text-medium-gray">Rata-rata Elo</span>
+                    <span className="font-black text-xl text-charcoal-text tabular-nums">{Math.round(room.averageElo ?? 1200)}</span>
                   </div>
-                  <div className="w-[2px] h-8 bg-warm-gray/10" />
+                  <div className="w-px h-8 bg-warm-gray" />
                   <div className="flex flex-col items-center">
-                    <span className="text-[9px] uppercase font-black text-warm-cream/50 tracking-wider">Pemain</span>
-                    <span className="font-black text-xl text-warm-cream tabular-nums">{room.players.length}/{MAX_PLAYERS}</span>
+                    <span className="text-[11px] font-bold text-medium-gray">Pemain</span>
+                    <span className="font-black text-xl text-charcoal-text tabular-nums">{room.players.length}/{MAX_PLAYERS}</span>
                   </div>
                 </div>
 
                 <div className="flex items-center justify-center gap-2 mt-1">
-                  <AudioToggleWidget dark />
+                  <AudioToggleWidget />
                   <button
                     type="button"
                     onClick={handleLeave}
                     disabled={leaving}
-                    className="chunky-press bg-burnt-orange text-warm-cream font-mono font-black border-2 border-charcoal-text tracking-wider uppercase text-[11px]"
-                    style={{
-                      borderRadius: "var(--radius-button)",
-                      padding: "8px 18px",
-                      boxShadow: "3px 3px 0px #000",
-                    }}
+                    className="rounded-full border-2 border-charcoal-text border-b-3 bg-burnt-orange px-5 py-2 text-xs font-extrabold text-pure-white transition hover:brightness-105 active:translate-y-0.5 cursor-pointer disabled:opacity-60"
                   >
                     {leaving ? (uiLanguage === "en" ? "Cancelling..." : "Membatalkan...") : t.cancelMatchmaking}
                   </button>
@@ -762,82 +763,55 @@ export default function Lobby({ room, currentClientId, clockOffset = 0, ablyChan
             </section>
 
             {/* ====== Rute Pertempuran ====== */}
-            <section
-              className="flex flex-col gap-4 p-5 bg-pure-white w-full"
-              style={{
-                borderRadius: "var(--radius-input)",
-                border: "3px solid var(--color-charcoal-text)",
-                boxShadow: "6px 6px 0px #000",
-              }}
-            >
+            <section className="flex flex-col gap-4 p-5 bg-pure-white w-full rounded-2xl border-2 border-charcoal-text border-b-4">
               <div className="flex items-baseline justify-between gap-2">
-                <h2
-                  className="font-extrabold text-charcoal-text text-xl"
-                  style={{
-                    lineHeight: "1.2",
-                  }}
-                >
+                <h2 className="font-black text-charcoal-text text-lg">
                   {uiLanguage === "en" ? "Ranked Battle Route" : "Rute Pertempuran Ranked"}
                 </h2>
               </div>
 
               <div className="flex flex-col gap-4">
-                <div className="flex flex-wrap items-center gap-3">
-                  <div className="flex items-center gap-2">
-                    <span className="font-bold uppercase text-charcoal-text/60" style={{ fontSize: "11px", letterSpacing: "0.6px" }}>
-                      Lobby
-                    </span>
-                    <span className="chunky-sm bg-lime-accent px-2 py-0.5 font-extrabold text-charcoal-text" style={{ borderRadius: "var(--radius-button)", fontSize: "12px" }}>
-                      <span className="flex items-center gap-1">
-                        <Sword size={12} weight="bold" />
-                        <span>Ranked Matchmaking</span>
-                      </span>
-                    </span>
-                  </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1 rounded-full border border-charcoal-text bg-lime-accent px-2.5 py-0.5 text-xs font-extrabold text-charcoal-text">
+                    <Sword size={12} weight="bold" />
+                    <span>Ranked</span>
+                  </span>
                   <LanguagePill language={language} uiLanguage={uiLanguage} />
                   <GameModePill gameMode={gameMode} uiLanguage={uiLanguage} />
                 </div>
                 
-                <div className="flex flex-col gap-4 p-5 bg-charcoal-deep border-3 border-charcoal-text text-warm-cream shadow-[5px_5px_0px_#000] rounded-xl relative overflow-hidden">
-                  {/* Visual Header */}
-                  <div className="flex items-center justify-between border-b border-warm-cream/10 pb-3">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-lime-accent flex items-center gap-1">
-                      <Target size={12} weight="bold" />
+                <div className="flex flex-col gap-3 p-4 bg-warm-cream/70 border border-warm-gray text-charcoal-text rounded-xl">
+                  <div className="flex items-center justify-between border-b border-warm-gray pb-2">
+                    <span className="text-xs font-extrabold text-charcoal-text flex items-center gap-1">
+                      <Target size={13} weight="bold" />
                       <span>{uiLanguage === "en" ? "Selected Articles" : "Artikel Terpilih"}</span>
                     </span>
-                    <span className="text-[11px] font-semibold text-warm-cream/40">
-                      {uiLanguage === "en" ? "Reach the target in fewest clicks" : "Capai target dengan klik sesedikit mungkin"}
+                    <span className="text-[11px] font-semibold text-medium-gray">
+                      {uiLanguage === "en" ? "Fewest clicks wins" : "Klik paling sedikit menang"}
                     </span>
                   </div>
 
-                  <div className="relative flex flex-col md:flex-row md:items-stretch justify-between gap-4 mt-1">
+                  <div className="flex flex-col md:flex-row md:items-stretch justify-between gap-3">
                     {/* Start Box */}
-                    <div className="z-10 flex-1 bg-charcoal-text border-2 border-lime-accent/30 p-3 rounded-xl flex flex-col gap-1.5 shadow-[4px_4px_0px_rgba(210,255,0,0.1)] hover:border-lime-accent transition-colors duration-200">
-                      <div className="flex items-center gap-2">
-                        <span className="bg-lime-accent text-charcoal-text font-extrabold text-[9px] px-2 py-0.5 rounded uppercase tracking-wider">
-                          {uiLanguage === "en" ? "Start" : "Awal"}
-                        </span>
-                      </div>
-                      <span className="font-extrabold text-warm-cream text-sm md:text-base leading-snug break-words">
+                    <div className="flex-1 bg-pure-white border border-warm-gray p-3 rounded-xl flex flex-col gap-1">
+                      <span className="self-start bg-light-beige text-charcoal-text font-extrabold text-[11px] px-2 py-0.5 rounded-full">
+                        {uiLanguage === "en" ? "Start" : "Awal"}
+                      </span>
+                      <span className="font-extrabold text-charcoal-text text-sm leading-snug break-words">
                         {(room.startArticle || t.loadingArticle).replace(/_/g, ' ')}
                       </span>
                     </div>
 
-                    {/* Connector Graphic */}
-                    <div className="flex items-center justify-center shrink-0 py-2 md:py-0 self-center">
-                      <div className="flex items-center justify-center bg-charcoal-text border-2 border-charcoal-text w-9 h-9 rounded-full shadow-[2px_2px_0px_#000] text-lime-accent font-black text-base">
-                        ➔
-                      </div>
+                    <div className="flex items-center justify-center shrink-0 self-center text-medium-gray font-black text-base">
+                      ➔
                     </div>
 
                     {/* Destination Box */}
-                    <div className="z-10 flex-1 bg-charcoal-text border-2 border-burnt-orange/30 p-3 rounded-xl flex flex-col gap-1.5 shadow-[4px_4px_0px_rgba(255,107,0,0.1)] hover:border-burnt-orange transition-colors duration-200">
-                      <div className="flex items-center gap-2">
-                        <span className="bg-burnt-orange text-warm-cream font-extrabold text-[9px] px-2 py-0.5 rounded uppercase tracking-wider">
-                          {uiLanguage === "en" ? "Target" : "Tujuan"}
-                        </span>
-                      </div>
-                      <span className="font-extrabold text-warm-cream text-sm md:text-base leading-snug break-words">
+                    <div className="flex-1 bg-pure-white border-2 border-charcoal-text p-3 rounded-xl flex flex-col gap-1">
+                      <span className="self-start bg-lime-accent text-charcoal-text font-extrabold text-[11px] px-2 py-0.5 rounded-full">
+                        {uiLanguage === "en" ? "Target" : "Tujuan"}
+                      </span>
+                      <span className="font-extrabold text-charcoal-text text-sm leading-snug break-words">
                         {(room.endArticle || t.loadingArticle).replace(/_/g, ' ')}
                       </span>
                     </div>
@@ -850,17 +824,12 @@ export default function Lobby({ room, currentClientId, clockOffset = 0, ablyChan
           {/* Right Column: Players & Action Section */}
           <div className="col-span-12 md:col-span-7 flex flex-col gap-6 w-full">
             {/* ====== Pemain ====== */}
-            <section
-              className="flex flex-col gap-4 p-6 bg-charcoal-deep text-warm-cream w-full border-3 border-charcoal-text shadow-[6px_6px_0px_#000]"
-              style={{
-                borderRadius: "var(--radius-rounded)",
-              }}
-            >
-              <div className="flex items-center justify-between border-b border-warm-cream/10 pb-3">
-                <h2 className="font-black text-lg uppercase tracking-wider text-lime-accent">
-                  {uiLanguage === "en" ? "Player Standings" : "Klasemen Pemain"}
+            <section className="flex flex-col gap-4 p-6 bg-pure-white text-charcoal-text w-full rounded-2xl border-2 border-charcoal-text border-b-4">
+              <div className="flex items-center justify-between border-b border-warm-gray pb-3">
+                <h2 className="font-black text-lg text-charcoal-text">
+                  {uiLanguage === "en" ? "Players" : "Pemain"}
                 </h2>
-                <span className={`font-mono font-black text-xs uppercase ${allReady ? "text-lime-accent" : "text-burnt-orange"}`}>
+                <span className={`font-mono font-black text-xs px-2.5 py-0.5 rounded-full ${allReady ? "bg-lime-accent text-charcoal-text" : "bg-burnt-orange/15 text-burnt-orange"}`}>
                   {readyCount}/{numPlayers} READY
                 </span>
               </div>
@@ -892,62 +861,44 @@ export default function Lobby({ room, currentClientId, clockOffset = 0, ablyChan
               {error && (
                 <div
                   role="alert"
-                  className="bg-charcoal-text text-pure-white"
-                  style={{
-                    borderRadius: "var(--radius-input)",
-                    padding: "12px 16px",
-                    fontSize: "var(--text-body)",
-                  }}
+                  className="rounded-xl border border-burnt-orange/40 bg-burnt-orange/10 px-4 py-3 text-xs font-bold text-burnt-orange"
                 >
-                  ⚠ {error}
+                  {error}
                 </div>
               )}
 
               <div className="flex flex-col gap-4">
                 {room.players.length < 2 ? (
-                  <div
-                    className="flex flex-col items-center justify-center gap-3 text-center p-6 bg-pure-white border-3 border-charcoal-text shadow-[5px_5px_0px_#000]"
-                    style={{
-                      borderRadius: "var(--radius-rounded)",
-                      color: "var(--color-charcoal-text)",
-                    }}
-                  >
+                  <div className="flex flex-col items-center justify-center gap-2 text-center p-6 bg-pure-white rounded-2xl border-2 border-charcoal-text border-b-4 text-charcoal-text">
                     <div className="flex items-center gap-2">
-                      <span className="bg-burnt-orange pd-pulse inline-block shrink-0 rounded-full" style={{ width: 12, height: 12 }} />
-                      <span className="font-mono font-black text-base uppercase tracking-tight">{t.findingOpponent}</span>
+                      <span className="bg-burnt-orange pd-pulse inline-block shrink-0 rounded-full w-3 h-3" />
+                      <span className="font-black text-base">{t.findingOpponent}</span>
                     </div>
-                    <p className="text-xs text-charcoal-text/75 font-bold uppercase tracking-wider">
+                    <p className="text-xs text-medium-gray font-semibold">
                       {t.waitingPlayers}
                     </p>
                   </div>
                 ) : readyCountdown !== null ? (
-                  <div
-                    className="flex flex-col gap-3 p-5 bg-lime-accent border-3 border-charcoal-text shadow-[5px_5px_0px_#000]"
-                    style={{
-                      borderRadius: "var(--radius-rounded)",
-                      color: "var(--color-charcoal-text)",
-                    }}
-                  >
+                  <div className="flex flex-col gap-3 p-5 bg-pure-white rounded-2xl border-2 border-charcoal-text border-b-4 text-charcoal-text">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <span className="bg-charcoal-text pd-pulse inline-block shrink-0 rounded-full" style={{ width: 10, height: 10 }} />
-                        <span className="font-mono font-black text-sm uppercase tracking-tight">
-                          ⏱️ {uiLanguage === "en" ? "READY COUNTDOWN" : "HITUNG MUNDUR BERSIAP"}
+                        <span className="bg-burnt-orange pd-pulse inline-block shrink-0 rounded-full w-2.5 h-2.5" />
+                        <span className="font-black text-sm">
+                          {uiLanguage === "en" ? "Ready Countdown" : "Hitung Mundur Bersiap"}
                         </span>
                       </div>
-                      <span className="font-mono font-black text-lg bg-charcoal-text text-lime-accent px-2 py-0.5 rounded border border-charcoal-text">
-                        {readyCountdown}S
+                      <span className="font-mono font-black text-sm bg-charcoal-text text-lime-accent px-2.5 py-0.5 rounded-full">
+                        {readyCountdown}s
                       </span>
                     </div>
                     
-                    {/* Segmented Timer Bar */}
-                    <div className="w-full h-4 bg-charcoal-text/10 border-2 border-charcoal-text rounded overflow-hidden flex p-[2px] gap-[2px]">
+                    <div className="w-full h-3 bg-light-beige border border-warm-gray rounded-full overflow-hidden flex p-0.5 gap-0.5">
                       {Array.from({ length: 30 }).map((_, idx) => {
                         const isActive = idx < (readyCountdown ?? 0);
                         return (
                           <div 
                             key={idx}
-                            className={`flex-1 h-full rounded-sm border-r border-charcoal-text/5 last:border-0 transition-all duration-300 ${
+                            className={`flex-1 h-full rounded-xs transition-all duration-300 ${
                               isActive 
                                 ? (readyCountdown !== null && readyCountdown <= 10 
                                   ? "bg-burnt-orange animate-pulse" 
@@ -959,22 +910,16 @@ export default function Lobby({ room, currentClientId, clockOffset = 0, ablyChan
                       })}
                     </div>
                     
-                    <p className="text-[11px] text-charcoal-text/80 font-bold uppercase tracking-wide">
+                    <p className="text-xs text-medium-gray font-medium">
                       {uiLanguage === "en" 
-                        ? "Ready up to lock in the battle! Unready nodes will be terminated." 
-                        : "Harap klik bersiap sebelum waktu habis atau koneksi Anda akan diputus!"}
+                        ? "Click Ready before time runs out." 
+                        : "Klik Siap Bermain sebelum waktu habis."}
                     </p>
                   </div>
                 ) : (
-                  <div
-                    className="flex flex-col items-center justify-center gap-3 text-center p-6 bg-lime-accent border-3 border-charcoal-text shadow-[5px_5px_0px_#000]"
-                    style={{
-                      borderRadius: "var(--radius-rounded)",
-                      color: "var(--color-charcoal-text)",
-                    }}
-                  >
-                    <div className="border-charcoal-text border-t-transparent animate-spin rounded-full" style={{ width: 24, height: 24, borderWidth: 4 }} />
-                    <span className="font-black uppercase text-lg tracking-wide text-charcoal-text font-mono">{t.startingMatch}</span>
+                  <div className="flex flex-col items-center justify-center gap-3 text-center p-6 bg-pure-white rounded-2xl border-2 border-charcoal-text border-b-4 text-charcoal-text">
+                    <div className="border-charcoal-text border-t-transparent animate-spin rounded-full w-6 h-6 border-3" />
+                    <span className="font-black text-base text-charcoal-text">{t.startingMatch}</span>
                   </div>
                 )}
 
@@ -984,27 +929,19 @@ export default function Lobby({ room, currentClientId, clockOffset = 0, ablyChan
                       type="button"
                       onClick={handleToggleReady}
                       disabled={toggleReadyLoading}
-                      className={`relative overflow-hidden chunky-press w-full py-4 text-center font-mono font-black uppercase tracking-wider text-lg transition border-3 border-charcoal-text active:translate-x-0.5 active:translate-y-0.5 active:shadow-[2px_2px_0px_#000] bg-lime-accent text-charcoal-text shadow-[5px_5px_0px_#000] hover:bg-lime-accent/90`}
-                      style={{
-                        borderRadius: "var(--radius-button)",
-                      }}
+                      className="w-full rounded-full border-2 border-charcoal-text border-b-4 bg-lime-accent py-3.5 text-center font-black text-base text-charcoal-text transition hover:bg-lime-deep active:translate-y-0.5 cursor-pointer disabled:opacity-60"
                     >
-                      <span className="relative z-10">
-                        {toggleReadyLoading 
-                          ? (uiLanguage === "en" ? "Processing..." : "Memproses...")
-                          : room.players.find(p => p.clientId === currentClientId)?.ready
-                            ? (uiLanguage === "en" ? "✓ READY" : "✓ SAYA SIAP")
-                            : (uiLanguage === "en" ? "READY TO PLAY" : "SIAP BERMAIN")}
-                      </span>
+                      {toggleReadyLoading 
+                        ? (uiLanguage === "en" ? "Processing..." : "Memproses...")
+                        : room.players.find(p => p.clientId === currentClientId)?.ready
+                          ? (uiLanguage === "en" ? "Ready" : "Saya Siap")
+                          : (uiLanguage === "en" ? "Ready to Play" : "Siap Bermain")}
                     </button>
                   </div>
                 )}
               </div>
             </section>
           </div>
-
-          {/* Iklan Banner Lobi */}
-          <AdContainer type="lobby-banner" className="w-full mt-2 col-span-12" />
         </div>
       </main>
     );
@@ -1017,22 +954,17 @@ export default function Lobby({ room, currentClientId, clockOffset = 0, ablyChan
   const expectedCheckpoints = gameMode === "relay" ? Math.max(0, maxTeamSize - 1) : 0;
 
   return (
-    <main className="dot-bg flex flex-1 items-start justify-center bg-warm-cream px-4 pt-8 pb-32 sm:px-6 sm:pt-10 sm:pb-36">
-      <div className="flex w-full max-w-[820px] flex-col gap-6">
-        {/* ====== Room code poster (Custom Room) ====== */}
-        <section
-          className="relative overflow-hidden flex flex-col items-center gap-3 bg-charcoal-deep text-warm-cream px-6 py-8 text-center border-3 border-charcoal-text shadow-[6px_6px_0px_#000]"
-          style={{ borderRadius: "var(--radius-rounded)" }}
-        >
-          <span
-            className="font-black uppercase text-lime-accent text-xs tracking-widest mt-1.5"
-          >
+    <main className="dot-bg flex flex-1 items-start justify-center bg-warm-cream px-4 pt-6 pb-28 sm:px-6 sm:pt-8 sm:pb-32">
+      <div className="flex w-full max-w-[660px] flex-col gap-4">
+        {/* ====== 1. Room code poster (Custom Room) ====== */}
+        <section className="relative flex flex-col items-center gap-3 overflow-hidden rounded-2xl border-2 border-charcoal-text border-b-4 bg-pure-white px-6 py-7 text-center text-charcoal-text">
+          <span className="text-xs font-extrabold text-medium-gray">
             {t.roomCodeShare}
           </span>
           <div
-            className="font-black font-mono tabular-nums text-lime-accent bg-charcoal-text/50 px-8 py-3 rounded-2xl border-2 border-charcoal-text shadow-[inset_0px_2px_8px_rgba(0,0,0,0.5)] my-2"
+            className="my-1 rounded-2xl border-2 border-charcoal-deep bg-charcoal-text px-8 py-3 font-mono font-black tabular-nums text-lime-accent"
             style={{
-              fontSize: "clamp(36px, 10vw, 76px)",
+              fontSize: "clamp(36px, 9vw, 68px)",
               lineHeight: 1,
               letterSpacing: "0.15em",
             }}
@@ -1040,463 +972,49 @@ export default function Lobby({ room, currentClientId, clockOffset = 0, ablyChan
           >
             {room.id}
           </div>
-          <div className="mt-2 flex flex-wrap items-center justify-center gap-3 px-4 z-10">
-            <AudioToggleWidget dark />
+          <div className="z-10 mt-2 flex flex-wrap items-center justify-center gap-2.5 px-4">
+            <AudioToggleWidget />
             <button
               type="button"
               onClick={handleCopyCode}
-              className="chunky-press bg-lime-accent text-charcoal-text font-mono font-black text-xs uppercase px-5 py-3 border-2 border-charcoal-text shadow-[3px_3px_0px_#000] rounded-xl hover:bg-lime-deep transition-all"
+              className="inline-flex h-9 items-center justify-center rounded-full border-2 border-charcoal-text border-b-3 bg-lime-accent px-5 text-xs font-extrabold text-charcoal-text transition hover:bg-lime-deep active:translate-y-0.5 cursor-pointer"
             >
               {copied ? t.copied : t.copyCode}
             </button>
             <button
               type="button"
               onClick={handleShareLink}
-              className="chunky-press bg-charcoal-text text-warm-cream border-2 border-charcoal-text font-mono font-black text-xs uppercase px-5 py-3 shadow-[3px_3px_0px_#000] rounded-xl hover:bg-charcoal-deep transition-all"
+              className="inline-flex h-9 items-center justify-center rounded-full border-2 border-charcoal-text border-b-3 bg-pure-white px-5 text-xs font-extrabold text-charcoal-text transition hover:bg-light-beige active:translate-y-0.5 cursor-pointer"
             >
               {shareStatus === "shared"
                 ? t.shared
                 : shareStatus === "copied"
                   ? t.linkCopied
-                  : `🔗 ${t.shareLink}`}
+                  : t.shareLink}
             </button>
             <button
               type="button"
               onClick={handleLeave}
               disabled={leaving}
-              className="chunky-press bg-burnt-orange text-warm-cream border-2 border-charcoal-text font-mono font-black text-xs uppercase px-5 py-3 shadow-[3px_3px_0px_#000] rounded-xl hover:bg-[#d65a00] transition-all"
+              className="inline-flex h-9 items-center justify-center rounded-full border-2 border-charcoal-text border-b-3 bg-burnt-orange px-5 text-xs font-extrabold text-pure-white transition hover:brightness-105 active:translate-y-0.5 cursor-pointer disabled:opacity-60"
             >
               {leaving ? t.leaving : t.leave}
             </button>
           </div>
         </section>
 
-        {/* ====== Topik permainan ====== */}
-        <section
-          className="flex flex-col gap-4 bg-pure-white p-6 border-3 border-charcoal-text shadow-[6px_6px_0px_#000]"
-          style={{ borderRadius: "var(--radius-rounded)" }}
-        >
-          <div className="flex items-baseline justify-between gap-2 border-b-3 border-charcoal-text pb-2.5">
-            <h2 className="font-black text-xl text-charcoal-text uppercase tracking-wider flex items-center gap-1.5">
-              <Book size={20} weight="bold" />
-              <span>{t.gameTopic}</span>
-            </h2>
-            {isHost && (
-              <span className="font-mono font-black uppercase text-[10px] bg-charcoal-text text-lime-accent px-2 py-0.5 rounded border border-charcoal-text flex items-center gap-1">
-                <Gear size={10} weight="bold" />
-                <span>{t.hostSettings}</span>
-              </span>
-            )}
-          </div>
-
-          {isHost && (
-            <div className="flex flex-col gap-3.5 bg-light-beige/50 p-4 border-2 border-charcoal-text rounded-xl mt-1">
-              <h3 className="text-xs font-black text-charcoal-text uppercase tracking-wider font-mono">
-                🏆 {t.readyChallenges}
-              </h3>
-              <select
-                id="challenge-select"
-                disabled={starting}
-                onChange={(e) => {
-                  if (e.target.value) {
-                    void handleSelectPack(e.target.value);
-                  }
-                }}
-                className="pd-input cursor-pointer font-bold bg-pure-white border-2 border-charcoal-text shadow-[2px_2px_0px_#000]"
-                defaultValue=""
-              >
-                <option value="" disabled>
-                  {uiLanguage === "en" ? "Select a challenge..." : "Pilih tantangan..."}
-                </option>
-                {getPacksByLanguage(language).map((pack) => (
-                  <option key={pack.id} value={pack.id}>
-                    {pack.name} — {pack.description}
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
-
-          {isHost ? (
-            <div className="flex flex-col gap-4">
-              <div
-                className="bg-charcoal-deep text-warm-cream border-2 border-charcoal-text p-4 rounded-xl shadow-[3px_3px_0px_rgba(0,0,0,0.15)]"
-                style={{
-                  fontSize: "13px",
-                  lineHeight: "1.5",
-                }}
-              >
-                <span className="font-black text-lime-accent uppercase tracking-wider block sm:inline mr-1">
-                  {uiLanguage === "en" ? "LOBBY SETUP:" : "PENGATURAN ROOM:"}
-                </span>{" "}
-                {uiLanguage === "en" ? (
-                  <>
-                    Select from the <strong>Ready-to-use Challenges</strong> dropdown, click <strong>🎲 Surprise Me</strong> for random articles, or <strong>search and type your own</strong> starting and destination articles manually.
-                  </>
-                ) : (
-                  <>
-                    Pilih dari menu dropdown <strong>Tantangan Siap Pakai</strong>, klik <strong>🎲 Surprise Me</strong> untuk acak artikel, atau <strong>cari dan ketik sendiri</strong> artikel awal dan tujuan secara manual.
-                  </>
-                )}
-              </div>
-
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <LanguageToggle
-                  value={language}
-                  onChange={(next) => {
-                    setLanguage(next);
-                    setStartArticle("");
-                    setEndArticle("");
-                    if (saveTimer.current) {
-                      window.clearTimeout(saveTimer.current);
-                      saveTimer.current = null;
-                    }
-                    void saveArticles("", "", next, gameMode);
-                  }}
-                  disabled={starting}
-                  uiLanguage={uiLanguage}
-                />
-                <GameModeToggle
-                  value={gameMode}
-                  onChange={(next) => {
-                    setGameMode(next);
-                    if (saveTimer.current) {
-                      window.clearTimeout(saveTimer.current);
-                      saveTimer.current = null;
-                    }
-                    void saveArticles(startArticle, endArticle, language, next);
-                  }}
-                  disabled={starting}
-                  uiLanguage={uiLanguage}
-                />
-              </div>
-
-              <button
-                type="button"
-                onClick={handleSurpriseMe}
-                disabled={surprising || starting}
-                className="chunky-press bg-lime-accent text-charcoal-text border-2 border-charcoal-text font-mono font-black text-xs uppercase px-4 py-3 shadow-[3px_3px_0px_#000] rounded-xl hover:bg-lime-deep transition-all"
-              >
-                🎲 {surprising ? t.searching : t.surpriseMe}
-              </button>
-
-              <ArticleAutocomplete
-                id="start-article"
-                label={t.startArticle}
-                placeholder={
-                  language === "en" ? "e.g. Fried Rice" : "Contoh: Nasi Goreng"
-                }
-                value={startArticle}
-                language={language}
-                onChange={(next) => {
-                  setStartArticle(next);
-                  scheduleSave(next, endArticle, language, gameMode, undefined, checkpoints);
-                }}
-                disabled={starting}
-                uiLanguage={uiLanguage}
-              />
-              
-              {expectedCheckpoints > 0 && Array.from({ length: expectedCheckpoints }).map((_, index) => (
-                <ArticleAutocomplete
-                  key={`cp-${index}`}
-                  id={`checkpoint-${index}`}
-                  label={`Checkpoint ${index + 1}`}
-                  placeholder={
-                    language === "en" ? "e.g. Jakarta" : "Contoh: Jakarta"
-                  }
-                  value={checkpoints[index] || ""}
-                  language={language}
-                  onChange={(next) => {
-                    const newCps = [...checkpoints];
-                    newCps[index] = next;
-                    // Ensure the array has the correct length
-                    while (newCps.length < expectedCheckpoints) newCps.push("");
-                    setCheckpoints(newCps);
-                    // eslint-disable-next-line react-hooks/refs
-                    scheduleSave(startArticle, endArticle, language, gameMode, undefined, newCps);
-                  }}
-                  disabled={starting}
-                  uiLanguage={uiLanguage}
-                />
-              ))}
-
-              <ArticleAutocomplete
-                id="end-article"
-                label={t.destinationArticle}
-                placeholder={
-                  language === "en" ? "e.g. Sukarno" : "Contoh: Soekarno"
-                }
-                value={endArticle}
-                language={language}
-                onChange={(next) => {
-                  setEndArticle(next);
-                  scheduleSave(startArticle, next, language, gameMode, undefined, checkpoints);
-                }}
-                disabled={starting}
-                uiLanguage={uiLanguage}
-              />
-              {!articlesValid && (trimmedStart || trimmedEnd) && (
-                <p
-                  className="text-burnt-orange font-bold text-xs uppercase font-mono"
-                >
-                  ⚠️ {t.chooseDifferent}
-                </p>
-              )}
-              {articlesValid && (
-                <ArticlePreview start={trimmedStart} end={trimmedEnd} uiLanguage={uiLanguage} />
-              )}
-              {gameMode === "relay" && expectedCheckpoints > 0 && (
-                <p className="text-[11px] text-charcoal-text/70 italic font-medium leading-tight mt-1 border-l-2 border-lime-accent pl-2">
-                  {uiLanguage === "en" 
-                    ? "In relay mode, each player must reach their checkpoint to pass the baton to the next teammate." 
-                    : "Dalam mode estafet, pemain harus mencapai checkpoint untuk memberikan giliran ke rekan setim berikutnya."}
-                </p>
-              )}
-            </div>
-          ) : (
-            <div className="flex flex-col gap-3">
-              <div className="flex flex-wrap items-center gap-3">
-                <LanguagePill language={room.language ?? "id"} uiLanguage={uiLanguage} />
-                <GameModePill gameMode={room.gameMode ?? "competitive"} uiLanguage={uiLanguage} />
-              </div>
-              <ArticlePreview
-                start={room.startArticle}
-                end={room.endArticle}
-                empty={t.hostNotChosen}
-                uiLanguage={uiLanguage}
-              />
-            </div>
-          )}
-        </section>
-
-        {/* ====== Aturan Kustom (Diagnostics Dashboard) ====== */}
-        <section
-          className="flex flex-col gap-4 bg-pure-white p-6 border-3 border-charcoal-text shadow-[6px_6px_0px_#000]"
-          style={{ borderRadius: "var(--radius-rounded)" }}
-        >
-          <div className="flex items-baseline justify-between gap-2 border-b-3 border-charcoal-text pb-2.5">
-            <h2 className="font-black text-xl text-charcoal-text uppercase tracking-wider">
-              ⚙️ {uiLanguage === "en" ? "Custom Diagnostics" : "Aturan Kustom"}
-            </h2>
-            {isHost && (
-              <span className="font-mono font-black uppercase text-[10px] bg-charcoal-text text-lime-accent px-2 py-0.5 rounded border border-charcoal-text">
-                🛠️ {t.hostSettings}
-              </span>
-            )}
-          </div>
-
-          {isHost ? (
-            <div className="flex flex-col gap-4">
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                {/* Click Limit Select */}
-                <div className="flex flex-col gap-2">
-                  <label className="font-mono font-black text-xs uppercase text-charcoal-text/70">
-                    🔋 {uiLanguage === "en" ? "Click Limit" : "Batas Klik"}
-                  </label>
-                  <select
-                    value={clickLimit}
-                    onChange={(e) => handleClickLimitChange(Number(e.target.value))}
-                    className="pd-input cursor-pointer font-bold bg-pure-white border-2 border-charcoal-text shadow-[2px_2px_0px_#000]"
-                  >
-                    <option value={0}>{uiLanguage === "en" ? "Unlimited" : "Tanpa Batas"}</option>
-                    <option value={5}>5 {uiLanguage === "en" ? "clicks" : "klik"}</option>
-                    <option value={10}>10 {uiLanguage === "en" ? "clicks" : "klik"}</option>
-                    <option value={15}>15 {uiLanguage === "en" ? "clicks" : "klik"}</option>
-                    <option value={20}>20 {uiLanguage === "en" ? "clicks" : "klik"}</option>
-                  </select>
-                </div>
-
-                {/* Time Limit Select */}
-                <div className="flex flex-col gap-2">
-                  <label className="font-mono font-black text-xs uppercase text-charcoal-text/70">
-                    ⏱️ {uiLanguage === "en" ? "Time Limit" : "Batas Waktu"}
-                  </label>
-                  <select
-                    value={timeLimit}
-                    onChange={(e) => handleTimeLimitChange(Number(e.target.value))}
-                    className="pd-input cursor-pointer font-bold bg-pure-white border-2 border-charcoal-text shadow-[2px_2px_0px_#000]"
-                  >
-                    <option value={0}>{uiLanguage === "en" ? "Unlimited" : "Tanpa Batas"}</option>
-                    <option value={60}>1 {uiLanguage === "en" ? "minute" : "menit"}</option>
-                    <option value={120}>2 {uiLanguage === "en" ? "minutes" : "menit"}</option>
-                    <option value={180}>3 {uiLanguage === "en" ? "minutes" : "menit"}</option>
-                    <option value={300}>5 {uiLanguage === "en" ? "minutes" : "menit"}</option>
-                  </select>
-                </div>
-              </div>
-
-              {/* Ban List Input */}
-              <div className="flex flex-col gap-2">
-                <label className="font-mono font-black text-xs uppercase text-charcoal-text/70">
-                  ⛔ {uiLanguage === "en" ? "Ban Wikipedia Articles" : "Daftar Larangan Artikel"}
-                </label>
-                <div className="flex gap-2">
-                  <div className="relative flex-1">
-                    <input
-                      type="text"
-                      value={banInput}
-                      onChange={(e) => setBanInput(e.target.value)}
-                      onFocus={() => setBanOpen(true)}
-                      onBlur={() => window.setTimeout(() => setBanOpen(false), 120)}
-                      onKeyDown={handleBanKeyDown}
-                      placeholder={
-                        uiLanguage === "en"
-                          ? "Type article name & press enter..."
-                          : "Ketik nama artikel & tekan enter..."
-                      }
-                      className="pd-input w-full border-2 border-charcoal-text shadow-[2px_2px_0px_#000]"
-                      autoComplete="off"
-                      spellCheck={false}
-                    />
-
-                    {/* Autocomplete Dropdown */}
-                    {showBanSuggestions && (
-                      <ul
-                        className="chunky-sm absolute z-20 mt-1 max-h-[200px] w-full overflow-y-auto bg-pure-white"
-                        style={{
-                          top: "100%",
-                          borderRadius: "var(--radius-input)",
-                        }}
-                        role="listbox"
-                      >
-                        {banSearching && banSuggestions.length === 0 && (
-                          <li
-                            className="px-3 py-2 text-charcoal-text/60"
-                            style={{ fontSize: "14px" }}
-                          >
-                            {translations[uiLanguage].searching}
-                          </li>
-                        )}
-                        {banSuggestions.map((title) => (
-                          <li
-                            key={title}
-                            role="option"
-                            aria-selected={bannedArticles.includes(title)}
-                            onMouseDown={(e) => {
-                              e.preventDefault();
-                              handleAddBannedArticle(title);
-                              setBanOpen(false);
-                            }}
-                            className="cursor-pointer border-b border-parchment px-3 py-2 text-charcoal-text last:border-b-0 hover:bg-paper-white"
-                            style={{ fontSize: "var(--text-body)" }}
-                          >
-                            {title}
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => handleAddBannedArticle(banInput)}
-                    className="chunky-press bg-charcoal-text text-warm-cream font-mono font-black text-xs uppercase px-5 border-2 border-charcoal-text shadow-[2px_2px_0px_#000] rounded-xl hover:bg-charcoal-deep"
-                  >
-                    {uiLanguage === "en" ? "Ban" : "Larang"}
-                  </button>
-                </div>
-                
-                {/* Tags display (Stiker Plat Nomor Hazard) */}
-                <div className="flex flex-wrap gap-2 mt-2">
-                  {bannedArticles.length === 0 ? (
-                    <span className="text-xs text-charcoal-text/50 font-mono italic">
-                      {uiLanguage === "en" ? "No banned articles yet." : "Belum ada artikel yang dilarang."}
-                    </span>
-                  ) : (
-                    bannedArticles.map((art, idx) => (
-                      <span
-                        key={idx}
-                        className="flex items-center gap-1.5 bg-burnt-orange text-warm-cream font-mono font-black text-[11px] uppercase px-3 py-1 rounded border-2 border-charcoal-text shadow-[2px_2px_0px_#000] hover:scale-[1.02] transition-all"
-                      >
-                        <span>{art}</span>
-                        <button
-                          type="button"
-                          onClick={() => handleRemoveBannedArticle(idx)}
-                          className="text-warm-cream hover:text-lime-accent font-extrabold focus:outline-none ml-1 cursor-pointer"
-                        >
-                          ✕
-                        </button>
-                      </span>
-                    ))
-                  )}
-                </div>
-              </div>
-            </div>
-          ) : (
-            <div className="flex flex-col gap-4">
-              <div className="grid grid-cols-2 gap-4">
-                <div className="flex flex-col gap-1">
-                  <span className="text-[10px] font-mono font-black uppercase text-charcoal-text/50">
-                    {uiLanguage === "en" ? "Click Limit" : "Batas Klik"}
-                  </span>
-                  <span className="font-extrabold text-charcoal-text">
-                    {clickLimit > 0
-                      ? `${clickLimit} ${uiLanguage === "en" ? "clicks" : "klik"}`
-                      : (uiLanguage === "en" ? "Unlimited" : "Tanpa Batas")}
-                  </span>
-                </div>
-                
-                <div className="flex flex-col gap-1">
-                  <span className="text-[10px] font-mono font-black uppercase text-charcoal-text/50">
-                    {uiLanguage === "en" ? "Time Limit" : "Batas Waktu"}
-                  </span>
-                  <span className="font-extrabold text-charcoal-text">
-                    {timeLimit > 0
-                      ? `${timeLimit / 60} ${uiLanguage === "en" ? "minutes" : "menit"}`
-                      : (uiLanguage === "en" ? "Unlimited" : "Tanpa Batas")}
-                  </span>
-                </div>
-              </div>
-              
-              <div className="flex flex-col gap-1.5 border-t border-parchment pt-3">
-                <span className="text-[10px] font-mono font-black uppercase text-charcoal-text/50">
-                  {uiLanguage === "en" ? "Banned Articles" : "Artikel yang Dilarang"}
-                </span>
-                <div className="flex flex-wrap gap-2">
-                  {bannedArticles.length === 0 ? (
-                    <span className="text-xs text-charcoal-text/50 font-mono italic">
-                      {uiLanguage === "en" ? "No banned articles." : "Tidak ada artikel yang dilarang."}
-                    </span>
-                  ) : (
-                    bannedArticles.map((art, idx) => (
-                      <span
-                        key={idx}
-                        className="bg-burnt-orange/15 text-burnt-orange border border-burnt-orange font-mono font-black px-2.5 py-0.5 rounded text-[11px] uppercase"
-                      >
-                        ⛔ {art}
-                      </span>
-                    ))
-                  )}
-                </div>
-              </div>
-            </div>
-          )}
-        </section>
-
-        {/* ====== Pemain ====== */}
-        <section
-          className="chunky flex flex-col gap-3 bg-pure-white p-6"
-          style={{ borderRadius: "var(--radius-input)" }}
-        >
-          <div className="flex items-baseline justify-between gap-2">
-            <h2
-              className="font-extrabold text-charcoal-text"
-              style={{
-                fontSize: "var(--text-heading)",
-                lineHeight: "var(--leading-heading)",
-              }}
-            >
+        {/* ====== 2. Players & Quick Start Action ====== */}
+        <section className="flex flex-col gap-3.5 rounded-2xl border-2 border-charcoal-text border-b-4 bg-pure-white p-5">
+          <div className="flex items-center justify-between border-b border-warm-gray pb-3">
+            <h2 className="text-base font-black text-charcoal-text">
               {t.players}
             </h2>
-            <span
-              className="font-bold tabular-nums text-charcoal-text/70"
-              style={{ fontSize: "14px" }}
-            >
+            <span className="inline-flex h-6 items-center rounded-full border border-charcoal-text/20 bg-light-beige px-2.5 font-mono text-xs font-extrabold tabular-nums text-charcoal-text">
               {room.players.length}/{MAX_PLAYERS}
             </span>
           </div>
 
-          <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
             {room.players.map((p) => (
               <PlayerSlot
                 key={p.clientId}
@@ -1517,79 +1035,450 @@ export default function Lobby({ room, currentClientId, clockOffset = 0, ablyChan
                 checkpoints={checkpoints}
               />
             ))}
-            {/* Empty slots */}
-            {Array.from({ length: MAX_PLAYERS - room.players.length }).map(
-              (_, i) => (
-                <EmptySlot key={`empty-${i}`} isMatchmaking={room.isMatchmaking} uiLanguage={uiLanguage} />
-              ),
+            {room.players.length < MIN_PLAYERS && (
+              <EmptySlot uiLanguage={uiLanguage} />
             )}
           </ul>
-        </section>
 
-        {/* ====== Action ====== */}
-        <section className="flex flex-col gap-3">
           {error && (
             <div
               role="alert"
-              className="bg-charcoal-text text-pure-white"
-              style={{
-                borderRadius: "var(--radius-input)",
-                padding: "12px 16px",
-                fontSize: "var(--text-body)",
-              }}
+              className="flex items-center gap-2 rounded-xl border border-burnt-orange/40 bg-burnt-orange/10 px-3.5 py-2.5 text-xs font-bold text-burnt-orange"
             >
-              ⚠ {error}
+              <Warning size={15} weight="bold" className="shrink-0" />
+              <span>{error}</span>
             </div>
           )}
 
+          <div className="pt-0.5">
+            {isHost ? (
+              <div className="flex flex-col gap-2">
+                <button
+                  type="button"
+                  onClick={handleStart}
+                  disabled={!canStart || starting}
+                  className="inline-flex h-11 w-full items-center justify-center rounded-full border-2 border-charcoal-text border-b-4 bg-lime-accent px-6 text-sm font-black text-charcoal-text transition hover:bg-lime-deep active:translate-y-0.5 cursor-pointer disabled:cursor-not-allowed disabled:border-warm-gray disabled:bg-light-beige disabled:text-medium-gray"
+                >
+                  {starting ? (uiLanguage === "en" ? "Starting..." : "Memulai…") : t.startGame}
+                </button>
+                {(!enoughPlayers || !articlesValid) && (
+                  <p className="text-center text-xs font-semibold text-medium-gray">
+                    {!enoughPlayers
+                      ? t.needMinPlayers.replace("{count}", String(MIN_PLAYERS))
+                      : t.determineArticles}
+                  </p>
+                )}
+              </div>
+            ) : (
+              <div className="flex h-11 items-center justify-center gap-2.5 rounded-full border-2 border-warm-gray bg-warm-cream/60 px-4 text-xs font-extrabold text-charcoal-text">
+                <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-burnt-orange pd-pulse" />
+                <span>{t.waitingHost}</span>
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* ====== 3. Compact Game Topic & Route Setup ====== */}
+        <section className="flex flex-col gap-4 rounded-2xl border-2 border-charcoal-text border-b-4 bg-pure-white p-5">
+          <div className="flex items-center justify-between gap-2 border-b border-warm-gray pb-3">
+            <h2 className="flex items-center gap-2 text-base font-black text-charcoal-text">
+              <Book size={18} weight="bold" />
+              <span>{t.gameTopic}</span>
+            </h2>
+            {isHost && (
+              <span className="inline-flex h-6 items-center gap-1 rounded-full bg-light-beige px-2.5 text-[11px] font-bold text-charcoal-text">
+                <Gear size={12} weight="bold" />
+                <span>{t.hostSettings}</span>
+              </span>
+            )}
+          </div>
+
           {isHost ? (
-            <>
-              <button
-                type="button"
-                onClick={handleStart}
-                disabled={!canStart || starting}
-                className="btn-primary"
-              >
-                {starting ? (uiLanguage === "en" ? "Starting..." : "Memulai…") : t.startGame}
-              </button>
-              {!enoughPlayers && (
-                <p
-                  className="text-center text-charcoal-text/80"
-                  style={{ fontSize: "14px" }}
-                >
-                  {t.needMinPlayers.replace("{count}", String(MIN_PLAYERS))}
+            <div className="flex flex-col gap-3.5">
+              {/* Compact 3-column row: Language Dropdown + Mode Dropdown + Surprise Me */}
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                <div className="flex flex-col gap-1.5">
+                  <label htmlFor="lobby-lang-select" className="text-xs font-extrabold text-charcoal-text">
+                    {t.wikipediaLanguage}
+                  </label>
+                  <div className="relative">
+                    <select
+                      id="lobby-lang-select"
+                      value={language}
+                      disabled={starting}
+                      onChange={(e) => {
+                        const next = e.target.value as WikiLanguage;
+                        setLanguage(next);
+                        setStartArticle("");
+                        setEndArticle("");
+                        if (saveTimer.current) {
+                          window.clearTimeout(saveTimer.current);
+                          saveTimer.current = null;
+                        }
+                        void saveArticles("", "", next, gameMode);
+                      }}
+                      className="h-10 w-full cursor-pointer appearance-none rounded-xl border-2 border-charcoal-text bg-pure-white pr-8 pl-3 text-xs font-extrabold text-charcoal-text focus:border-charcoal-deep focus:outline-none disabled:opacity-60"
+                    >
+                      {LANGUAGE_OPTIONS.map((opt) => (
+                        <option key={opt.value} value={opt.value}>
+                          {opt.label} ({opt.value.toUpperCase()})
+                        </option>
+                      ))}
+                    </select>
+                    <CaretDown
+                      size={14}
+                      weight="bold"
+                      className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-charcoal-text"
+                    />
+                  </div>
+                </div>
+
+                <div className="flex flex-col gap-1.5">
+                  <label htmlFor="lobby-mode-select" className="text-xs font-extrabold text-charcoal-text">
+                    {t.gameMode}
+                  </label>
+                  <div className="relative">
+                    <select
+                      id="lobby-mode-select"
+                      value={gameMode}
+                      disabled={starting}
+                      onChange={(e) => {
+                        const next = e.target.value as "competitive" | "casual" | "relay";
+                        setGameMode(next);
+                        if (saveTimer.current) {
+                          window.clearTimeout(saveTimer.current);
+                          saveTimer.current = null;
+                        }
+                        void saveArticles(startArticle, endArticle, language, next);
+                      }}
+                      className="h-10 w-full cursor-pointer appearance-none rounded-xl border-2 border-charcoal-text bg-pure-white pr-8 pl-3 text-xs font-extrabold text-charcoal-text focus:border-charcoal-deep focus:outline-none disabled:opacity-60"
+                    >
+                      <option value="competitive">Competitive</option>
+                      <option value="casual">{t.casual}</option>
+                      {process.env.NODE_ENV !== "production" && (
+                        <option value="relay">{uiLanguage === "en" ? "Relay" : "Estafet"}</option>
+                      )}
+                    </select>
+                    <CaretDown
+                      size={14}
+                      weight="bold"
+                      className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-charcoal-text"
+                    />
+                  </div>
+                </div>
+
+                <div className="col-span-2 flex flex-col justify-end sm:col-span-1">
+                  <button
+                    type="button"
+                    onClick={handleSurpriseMe}
+                    disabled={surprising || starting}
+                    className="inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-full border-2 border-charcoal-text border-b-3 bg-lime-accent px-4 text-xs font-extrabold text-charcoal-text transition hover:bg-lime-deep active:translate-y-0.5 cursor-pointer disabled:opacity-60"
+                  >
+                    <Shuffle size={14} weight="bold" />
+                    <span>{surprising ? t.searching : t.surpriseMe}</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Preset Challenge Dropdown */}
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="challenge-select" className="flex items-center gap-1.5 text-xs font-extrabold text-charcoal-text">
+                  <Trophy size={13} weight="bold" />
+                  <span>{t.readyChallenges}</span>
+                </label>
+                <div className="relative">
+                  <select
+                    id="challenge-select"
+                    disabled={starting}
+                    onChange={(e) => {
+                      if (e.target.value) {
+                        void handleSelectPack(e.target.value);
+                      }
+                    }}
+                    className="h-10 w-full cursor-pointer appearance-none rounded-xl border-2 border-charcoal-text bg-pure-white pr-8 pl-3 text-xs font-bold text-charcoal-text focus:border-charcoal-deep focus:outline-none disabled:opacity-60"
+                    defaultValue=""
+                  >
+                    <option value="" disabled>
+                      {uiLanguage === "en" ? "Or pick a preset challenge..." : "Atau pilih tantangan siap pakai..."}
+                    </option>
+                    {getPacksByLanguage(language).map((pack) => (
+                      <option key={pack.id} value={pack.id}>
+                        {pack.name} — {pack.description}
+                      </option>
+                    ))}
+                  </select>
+                  <CaretDown
+                    size={14}
+                    weight="bold"
+                    className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-charcoal-text"
+                  />
+                </div>
+              </div>
+
+              {/* Side-by-side Start & Target Article Inputs */}
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <ArticleAutocomplete
+                  id="start-article"
+                  label={t.startArticle}
+                  placeholder={
+                    language === "en" ? "e.g. Fried Rice" : "Contoh: Nasi Goreng"
+                  }
+                  value={startArticle}
+                  language={language}
+                  onChange={(next) => {
+                    setStartArticle(next);
+                    scheduleSave(next, endArticle, language, gameMode, undefined, checkpoints);
+                  }}
+                  disabled={starting}
+                  uiLanguage={uiLanguage}
+                />
+
+                <ArticleAutocomplete
+                  id="end-article"
+                  label={t.destinationArticle}
+                  placeholder={
+                    language === "en" ? "e.g. Sukarno" : "Contoh: Soekarno"
+                  }
+                  value={endArticle}
+                  language={language}
+                  onChange={(next) => {
+                    setEndArticle(next);
+                    scheduleSave(startArticle, next, language, gameMode, undefined, checkpoints);
+                  }}
+                  disabled={starting}
+                  uiLanguage={uiLanguage}
+                />
+              </div>
+
+              {expectedCheckpoints > 0 && (
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  {Array.from({ length: expectedCheckpoints }).map((_, index) => (
+                    <ArticleAutocomplete
+                      key={`cp-${index}`}
+                      id={`checkpoint-${index}`}
+                      label={`Checkpoint ${index + 1}`}
+                      placeholder={
+                        language === "en" ? "e.g. Jakarta" : "Contoh: Jakarta"
+                      }
+                      value={checkpoints[index] || ""}
+                      language={language}
+                      onChange={(next) => {
+                        const newCps = [...checkpoints];
+                        newCps[index] = next;
+                        while (newCps.length < expectedCheckpoints) newCps.push("");
+                        setCheckpoints(newCps);
+                        scheduleSave(startArticle, endArticle, language, gameMode, undefined, newCps);
+                      }}
+                      disabled={starting}
+                      uiLanguage={uiLanguage}
+                    />
+                  ))}
+                </div>
+              )}
+
+              {!articlesValid && (trimmedStart || trimmedEnd) && (
+                <p className="inline-flex items-center gap-1.5 text-xs font-bold text-burnt-orange">
+                  <Warning size={14} weight="bold" />
+                  <span>{t.chooseDifferent}</span>
                 </p>
               )}
-              {enoughPlayers && !articlesValid && (
-                <p
-                  className="text-center text-charcoal-text/80"
-                  style={{ fontSize: "14px" }}
-                >
-                  {t.determineArticles}
-                </p>
-              )}
-            </>
+
+              {/* Collapsible Advanced / Custom Rules Accordion */}
+              <details className="group rounded-xl border-2 border-warm-gray bg-warm-cream/40 transition open:border-charcoal-text/40">
+                <summary className="flex h-10 cursor-pointer list-none items-center justify-between px-3.5 text-xs font-extrabold text-charcoal-text">
+                  <span className="flex items-center gap-2">
+                    <Gear size={14} weight="bold" />
+                    <span>{uiLanguage === "en" ? "Custom Rules (Optional)" : "Aturan Kustom (Opsional)"}</span>
+                    {(clickLimit > 0 || timeLimit > 0 || bannedArticles.length > 0) && (
+                      <span className="rounded-full border border-charcoal-text bg-lime-accent px-2 py-0.5 text-[11px] font-black text-charcoal-text">
+                        {uiLanguage === "en" ? "Active" : "Aktif"}
+                      </span>
+                    )}
+                  </span>
+                  <CaretDown
+                    size={14}
+                    weight="bold"
+                    className="transition-transform group-open:rotate-180"
+                  />
+                </summary>
+
+                <div className="flex flex-col gap-3 border-t border-warm-gray px-3.5 pt-3 pb-3.5">
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="flex flex-col gap-1.5">
+                      <label className="text-xs font-extrabold text-charcoal-text">
+                        {uiLanguage === "en" ? "Click Limit" : "Batas Klik"}
+                      </label>
+                      <div className="relative">
+                        <select
+                          value={clickLimit}
+                          onChange={(e) => handleClickLimitChange(Number(e.target.value))}
+                          className="h-10 w-full cursor-pointer appearance-none rounded-xl border-2 border-charcoal-text bg-pure-white pr-8 pl-3 text-xs font-bold text-charcoal-text focus:outline-none"
+                        >
+                          <option value={0}>{uiLanguage === "en" ? "Unlimited" : "Tanpa Batas"}</option>
+                          <option value={5}>5 {uiLanguage === "en" ? "clicks" : "klik"}</option>
+                          <option value={10}>10 {uiLanguage === "en" ? "clicks" : "klik"}</option>
+                          <option value={15}>15 {uiLanguage === "en" ? "clicks" : "klik"}</option>
+                          <option value={20}>20 {uiLanguage === "en" ? "clicks" : "klik"}</option>
+                        </select>
+                        <CaretDown
+                          size={14}
+                          weight="bold"
+                          className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-charcoal-text"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="flex flex-col gap-1.5">
+                      <label className="text-xs font-extrabold text-charcoal-text">
+                        {uiLanguage === "en" ? "Time Limit" : "Batas Waktu"}
+                      </label>
+                      <div className="relative">
+                        <select
+                          value={timeLimit}
+                          onChange={(e) => handleTimeLimitChange(Number(e.target.value))}
+                          className="h-10 w-full cursor-pointer appearance-none rounded-xl border-2 border-charcoal-text bg-pure-white pr-8 pl-3 text-xs font-bold text-charcoal-text focus:outline-none"
+                        >
+                          <option value={0}>{uiLanguage === "en" ? "Unlimited" : "Tanpa Batas"}</option>
+                          <option value={60}>1 {uiLanguage === "en" ? "minute" : "menit"}</option>
+                          <option value={120}>2 {uiLanguage === "en" ? "minutes" : "menit"}</option>
+                          <option value={180}>3 {uiLanguage === "en" ? "minutes" : "menit"}</option>
+                          <option value={300}>5 {uiLanguage === "en" ? "minutes" : "menit"}</option>
+                        </select>
+                        <CaretDown
+                          size={14}
+                          weight="bold"
+                          className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-charcoal-text"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col gap-1.5">
+                    <label className="flex items-center gap-1.5 text-xs font-extrabold text-charcoal-text">
+                      <Prohibit size={13} weight="bold" />
+                      <span>{uiLanguage === "en" ? "Ban Wikipedia Articles" : "Larang Artikel Wikipedia"}</span>
+                    </label>
+                    <div className="flex gap-2">
+                      <div className="relative flex-1">
+                        <input
+                          type="text"
+                          value={banInput}
+                          onChange={(e) => setBanInput(e.target.value)}
+                          onFocus={() => setBanOpen(true)}
+                          onBlur={() => window.setTimeout(() => setBanOpen(false), 120)}
+                          onKeyDown={handleBanKeyDown}
+                          placeholder={
+                            uiLanguage === "en"
+                              ? "Type article name & press enter..."
+                              : "Ketik nama artikel & tekan enter..."
+                          }
+                          className="h-10 w-full rounded-xl border-2 border-charcoal-text bg-pure-white px-3 text-xs font-semibold text-charcoal-text placeholder:text-medium-gray/60 focus:outline-none"
+                          autoComplete="off"
+                          spellCheck={false}
+                        />
+
+                        {showBanSuggestions && (
+                          <ul
+                            className="absolute top-full z-20 mt-1 max-h-[200px] w-full overflow-y-auto rounded-xl border-2 border-charcoal-text bg-pure-white shadow-lg"
+                            role="listbox"
+                          >
+                            {banSearching && banSuggestions.length === 0 && (
+                              <li className="px-3 py-2 text-xs text-medium-gray">
+                                {translations[uiLanguage].searching}
+                              </li>
+                            )}
+                            {banSuggestions.map((title) => (
+                              <li
+                                key={title}
+                                role="option"
+                                aria-selected={bannedArticles.includes(title)}
+                                onMouseDown={(e) => {
+                                  e.preventDefault();
+                                  handleAddBannedArticle(title);
+                                  setBanOpen(false);
+                                }}
+                                className="cursor-pointer border-b border-warm-gray px-3 py-2 text-xs font-semibold text-charcoal-text last:border-b-0 hover:bg-light-beige"
+                              >
+                                {title}
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => handleAddBannedArticle(banInput)}
+                        className="inline-flex h-10 items-center justify-center rounded-full border-2 border-charcoal-text border-b-3 bg-charcoal-text px-5 text-xs font-extrabold text-warm-cream transition hover:bg-charcoal-deep cursor-pointer"
+                      >
+                        {uiLanguage === "en" ? "Ban" : "Larang"}
+                      </button>
+                    </div>
+
+                    {bannedArticles.length > 0 && (
+                      <div className="mt-1 flex flex-wrap gap-1.5">
+                        {bannedArticles.map((art, idx) => (
+                          <span
+                            key={idx}
+                            className="inline-flex items-center gap-1.5 rounded-full bg-burnt-orange px-2.5 py-1 text-xs font-bold text-pure-white"
+                          >
+                            <span>{art}</span>
+                            <button
+                              type="button"
+                              onClick={() => handleRemoveBannedArticle(idx)}
+                              className="font-extrabold text-pure-white hover:text-lime-accent cursor-pointer"
+                            >
+                              ×
+                            </button>
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </details>
+            </div>
           ) : (
-            <div
-              className="chunky flex items-center justify-center gap-3 bg-pure-white text-charcoal-text"
-              style={{
-                borderRadius: "var(--radius-input)",
-                padding: "16px 20px",
-                fontSize: "var(--text-body)",
-              }}
-            >
-              <span
-                className="bg-crank-violet pd-pulse inline-block shrink-0 rounded-full"
-                style={{ width: 10, height: 10 }}
-                aria-hidden
+            <div className="flex flex-col gap-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <LanguagePill language={room.language ?? "id"} uiLanguage={uiLanguage} />
+                <GameModePill gameMode={room.gameMode ?? "competitive"} uiLanguage={uiLanguage} />
+                {clickLimit > 0 && (
+                  <span className="rounded-full bg-light-beige px-2.5 py-1 text-xs font-bold text-charcoal-text">
+                    Max {clickLimit} {uiLanguage === "en" ? "clicks" : "klik"}
+                  </span>
+                )}
+                {timeLimit > 0 && (
+                  <span className="rounded-full bg-light-beige px-2.5 py-1 text-xs font-bold text-charcoal-text">
+                    {timeLimit / 60} {uiLanguage === "en" ? "min" : "menit"}
+                  </span>
+                )}
+              </div>
+              <ArticlePreview
+                start={room.startArticle}
+                end={room.endArticle}
+                empty={t.hostNotChosen}
+                uiLanguage={uiLanguage}
               />
-              <span>{t.waitingHost}</span>
+              {bannedArticles.length > 0 && (
+                <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                  <span className="text-xs font-bold text-medium-gray">
+                    {uiLanguage === "en" ? "Banned:" : "Dilarang:"}
+                  </span>
+                  {bannedArticles.map((art, idx) => (
+                    <span
+                      key={idx}
+                      className="inline-flex items-center gap-1 rounded-full border border-burnt-orange bg-burnt-orange/15 px-2.5 py-0.5 text-xs font-bold text-burnt-orange"
+                    >
+                      <Prohibit size={12} weight="bold" />
+                      <span>{art}</span>
+                    </span>
+                  ))}
+                </div>
+              )}
             </div>
           )}
         </section>
-
-        {/* Iklan Banner Lobi */}
-        <AdContainer type="lobby-banner" className="w-full mt-2" />
       </div>
     </main>
   );
@@ -1599,194 +1488,14 @@ export default function Lobby({ room, currentClientId, clockOffset = 0, ablyChan
 // Sub-components
 // ============================================================
 
-function LanguageToggle({
-  value,
-  onChange,
-  disabled,
-  uiLanguage,
-}: {
-  value: WikiLanguage;
-  onChange: (next: WikiLanguage) => void;
-  disabled?: boolean;
-  uiLanguage: "id" | "en";
-}) {
-  const t = translations[uiLanguage];
-  return (
-    <div className="flex flex-col gap-2">
-      <span
-        className="font-bold text-charcoal-text"
-        style={{ fontSize: "var(--text-body)" }}
-      >
-        {t.wikipediaLanguage}
-      </span>
-      <div
-        className="grid grid-cols-2 gap-2 border-2 border-charcoal-text bg-paper-white p-1"
-        style={{ borderRadius: "var(--radius-input)" }}
-        role="radiogroup"
-        aria-label={t.wikipediaLanguage}
-      >
-        {LANGUAGE_OPTIONS.map((opt) => {
-          const active = opt.value === value;
-          return (
-            <button
-              key={opt.value}
-              type="button"
-              role="radio"
-              aria-checked={active}
-              onClick={() => onChange(opt.value)}
-              disabled={disabled}
-              className="flex items-center justify-center gap-2 transition disabled:opacity-60"
-              style={{
-                padding: "10px 14px",
-                borderRadius: "var(--radius-button)",
-                background: active
-                  ? "var(--color-charcoal-text)"
-                  : "transparent",
-                color: active
-                  ? "var(--color-pure-white)"
-                  : "var(--color-charcoal-text)",
-                fontWeight: 700,
-                fontSize: "14px",
-              }}
-            >
-              <span aria-hidden style={{ fontSize: 18 }}>
-                {opt.flag}
-              </span>
-              <span>{opt.label}</span>
-            </button>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
 function LanguagePill({ language, uiLanguage }: { language: WikiLanguage; uiLanguage: "id" | "en" }) {
   const opt = LANGUAGE_OPTIONS.find((o) => o.value === language);
   if (!opt) return null;
   return (
-    <div className="flex items-center gap-2">
-      <span
-        className="font-bold uppercase text-charcoal-text/60"
-        style={{ fontSize: "11px", letterSpacing: "0.6px" }}
-      >
-        {uiLanguage === "en" ? "Language" : "Bahasa"}
-      </span>
-      <span
-        className="chunky-sm bg-paper-white px-2 py-1 font-bold text-charcoal-text"
-        style={{
-          borderRadius: "var(--radius-button)",
-          fontSize: "13px",
-        }}
-      >
-        <span aria-hidden style={{ marginRight: 4 }}>
-          {opt.flag}
-        </span>
-        {opt.label}
-      </span>
-    </div>
-  );
-}
-
-function GameModeToggle({
-  value,
-  onChange,
-  disabled,
-  uiLanguage,
-}: {
-  value: "competitive" | "casual" | "relay";
-  onChange: (next: "competitive" | "casual" | "relay") => void;
-  disabled?: boolean;
-  uiLanguage: "id" | "en";
-}) {
-  const t = translations[uiLanguage];
-  return (
-    <div className="flex flex-col gap-2">
-      <span
-        className="font-bold text-charcoal-text"
-        style={{ fontSize: "var(--text-body)" }}
-      >
-        {t.gameMode}
-      </span>
-      <div
-        className={`grid ${process.env.NODE_ENV === "production" ? "grid-cols-2" : "grid-cols-3"} gap-2 border-2 border-charcoal-text bg-paper-white p-1`}
-        style={{ borderRadius: "var(--radius-input)" }}
-        role="radiogroup"
-        aria-label={t.gameMode}
-      >
-        <button
-          type="button"
-          role="radio"
-          aria-checked={value === "competitive"}
-          onClick={() => onChange("competitive")}
-          disabled={disabled}
-          className="flex items-center justify-center gap-2 transition disabled:opacity-60 cursor-pointer"
-          style={{
-            padding: "10px 14px",
-            borderRadius: "var(--radius-button)",
-            background: value === "competitive"
-              ? "var(--color-charcoal-text)"
-              : "transparent",
-            color: value === "competitive"
-              ? "var(--color-pure-white)"
-              : "var(--color-charcoal-text)",
-            fontWeight: 700,
-            fontSize: "14px",
-          }}
-        >
-          <span aria-hidden style={{ fontSize: 18 }}>🏆</span>
-          <span>Competitive</span>
-        </button>
-        <button
-          type="button"
-          role="radio"
-          aria-checked={value === "casual"}
-          onClick={() => onChange("casual")}
-          disabled={disabled}
-          className="flex items-center justify-center gap-2 transition disabled:opacity-60 cursor-pointer"
-          style={{
-            padding: "10px 14px",
-            borderRadius: "var(--radius-button)",
-            background: value === "casual"
-              ? "var(--color-charcoal-text)"
-              : "transparent",
-            color: value === "casual"
-              ? "var(--color-pure-white)"
-              : "var(--color-charcoal-text)",
-            fontWeight: 700,
-            fontSize: "14px",
-          }}
-        >
-          <span aria-hidden style={{ fontSize: 18 }}>☕</span>
-          <span>{t.casual}</span>
-        </button>
-        {process.env.NODE_ENV !== "production" && (
-          <button
-            type="button"
-            role="radio"
-            aria-checked={value === "relay"}
-            onClick={() => onChange("relay")}
-            disabled={disabled}
-            className="flex items-center justify-center gap-2 transition disabled:opacity-60 cursor-pointer"
-            style={{
-              padding: "10px 14px",
-              borderRadius: "var(--radius-button)",
-              background: value === "relay"
-                ? "var(--color-charcoal-text)"
-                : "transparent",
-              color: value === "relay"
-                ? "var(--color-pure-white)"
-                : "var(--color-charcoal-text)",
-              fontWeight: 700,
-              fontSize: "14px",
-            }}
-          >
-            <span aria-hidden style={{ fontSize: 18 }}>🏃</span>
-            <span>{uiLanguage === "en" ? "Relay" : "Estafet"}</span>
-          </button>
-        )}
-      </div>
-    </div>
+    <span className="inline-flex h-7 items-center gap-1.5 rounded-full border border-charcoal-text/20 bg-light-beige px-3 text-xs font-extrabold text-charcoal-text">
+      <span className="text-medium-gray">{uiLanguage === "en" ? "Wiki:" : "Wiki:"}</span>
+      <span>{opt.label}</span>
+    </span>
   );
 }
 
@@ -1794,26 +1503,16 @@ function GameModePill({ gameMode, uiLanguage }: { gameMode: "competitive" | "cas
   const isCompetitive = gameMode === "competitive";
   const t = translations[uiLanguage];
   return (
-    <div className="flex items-center gap-2">
-      <span
-        className="font-bold uppercase text-charcoal-text/60"
-        style={{ fontSize: "11px", letterSpacing: "0.6px" }}
-      >
-        Mode
-      </span>
-      <span
-        className="chunky-sm bg-paper-white px-2 py-1 font-bold text-charcoal-text"
-        style={{
-          borderRadius: "var(--radius-button)",
-          fontSize: "13px",
-        }}
-      >
-        <span aria-hidden style={{ marginRight: 4 }}>
-          {isCompetitive ? "🏆" : gameMode === "relay" ? "🏃" : "☕"}
-        </span>
-        {isCompetitive ? t.competitive : gameMode === "relay" ? (uiLanguage === "en" ? "Relay" : "Estafet") : t.casual}
-      </span>
-    </div>
+    <span className="inline-flex h-7 items-center gap-1.5 rounded-full border border-charcoal-text/20 bg-light-beige px-3 text-xs font-extrabold text-charcoal-text">
+      {isCompetitive ? (
+        <Trophy size={13} weight="bold" />
+      ) : gameMode === "relay" ? (
+        <PersonSimpleRun size={13} weight="bold" />
+      ) : (
+        <Coffee size={13} weight="bold" />
+      )}
+      <span>{isCompetitive ? t.competitive : gameMode === "relay" ? (uiLanguage === "en" ? "Relay" : "Estafet") : t.casual}</span>
+    </span>
   );
 }
 
@@ -1853,120 +1552,92 @@ function PlayerSlot({
   const color = avatarColor(username);
 
   let tierName = "";
-  let tierColor = "";
-  let tierBg = "";
-
   if (isMatchmaking && elo !== undefined) {
     if (elo < 1100) {
       tierName = uiLanguage === "en" ? "Novice" : "Pemula";
-      tierColor = "#FF6B00";
-      tierBg = "rgba(255, 107, 0, 0.1)";
     } else if (elo < 1300) {
       tierName = uiLanguage === "en" ? "Explorer" : "Penjelajah";
-      tierColor = "#B2C73A";
-      tierBg = "rgba(178, 199, 58, 0.1)";
     } else {
       tierName = uiLanguage === "en" ? "Speedrunner" : "Legenda";
-      tierColor = "#D2FF00";
-      tierBg = "rgba(210, 255, 0, 0.1)";
     }
   }
 
   return (
     <li
-      className="flex items-center gap-3 p-3 text-charcoal-text border-2 border-charcoal-text bg-pure-white transition-all shadow-[2px_2px_0px_#000] hover:scale-[1.01]"
-      style={{
-        borderRadius: "var(--radius-input)",
-        background: isMe
-          ? "var(--color-light-beige)"
-          : "var(--color-pure-white)",
-      }}
+      className={`flex items-center gap-3 rounded-xl border-2 px-3.5 py-2.5 text-charcoal-text transition ${
+        isMe ? "border-charcoal-text bg-light-beige/70" : "border-warm-gray bg-pure-white"
+      }`}
     >
       <span
-        className="flex shrink-0 items-center justify-center font-extrabold uppercase text-pure-white border-2 border-charcoal-text shadow-[1px_1px_0px_#000]"
-        style={{
-          width: 38,
-          height: 38,
-          borderRadius: "8px",
-          background: color,
-          fontSize: 14,
-          letterSpacing: "0.04em",
-        }}
-        aria-hidden
+        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-charcoal-text text-xs font-extrabold uppercase text-pure-white"
+        style={{ background: color }}
+        aria-hidden="true"
       >
         {initials(username)}
       </span>
 
       <div className="min-w-0 flex-1">
-        <div
-          className="flex items-center gap-2 font-extrabold text-charcoal-text"
-          style={{ fontSize: "var(--text-body)" }}
-        >
+        <div className="flex items-center gap-2 text-sm font-extrabold text-charcoal-text">
           <Link
             href={`/profile/${username}`}
             target="_blank"
-            className="truncate hover:underline hover:text-lime-deep transition-colors cursor-pointer"
+            className="truncate hover:underline cursor-pointer"
           >
             {username}
           </Link>
           {isMe && (
-            <span
-              className="bg-lime-accent text-charcoal-text font-black text-[9px] px-1.5 py-0.5 rounded border border-charcoal-text shadow-[1px_1px_0px_#000] shrink-0"
-              style={{
-                letterSpacing: "0.4px",
-              }}
-            >
+            <span className="shrink-0 rounded-full border border-charcoal-text bg-lime-accent px-2 py-0.5 text-[11px] font-black text-charcoal-text leading-none">
               {uiLanguage === "en" ? "YOU" : "KAMU"}
             </span>
           )}
         </div>
-        <div
-          className="flex flex-wrap items-center gap-1.5 text-charcoal-text/70"
-          style={{ fontSize: "12px" }}
-        >
-          <span>{isHost ? "👑 Host" : (uiLanguage === "en" ? "Player" : "Pemain")}</span>
-          
+        <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-medium-gray">
+          <span className="inline-flex items-center gap-1 font-semibold">
+            {isHost && <Crown size={12} weight="fill" className="text-burnt-orange" />}
+            <span>{isHost ? "Host" : (uiLanguage === "en" ? "Player" : "Pemain")}</span>
+          </span>
+
           {isMatchmaking && (
-            <span 
-              className={`font-black uppercase px-1.5 py-0.5 rounded text-[9px] border border-charcoal-text shadow-[1px_1px_0px_#000] ${
-                ready 
-                  ? "bg-lime-accent text-charcoal-text" 
-                  : "bg-burnt-orange text-warm-cream"
+            <span
+              className={`rounded-full px-2 py-0.5 text-[11px] font-extrabold ${
+                ready
+                  ? "border border-charcoal-text bg-lime-accent text-charcoal-text"
+                  : "bg-burnt-orange/15 text-burnt-orange"
               }`}
             >
-              {ready 
-                ? (uiLanguage === "en" ? "READY" : "SIAP") 
-                : (uiLanguage === "en" ? "PREPARING" : "BERSIAP")}
+              {ready
+                ? (uiLanguage === "en" ? "Ready" : "Siap")
+                : (uiLanguage === "en" ? "Preparing" : "Bersiap")}
             </span>
           )}
 
           {gameMode === "relay" && (
-            <div className="flex items-center gap-1 ml-1">
-              <span className="font-bold text-[9px] uppercase">
+            <div className="ml-1 flex items-center gap-1">
+              <span className="text-xs font-bold">
                 {uiLanguage === "en" ? "Team:" : "Tim:"}
               </span>
               {isRoomHost || isMe ? (
-                <div className="flex border border-charcoal-text rounded overflow-hidden shadow-[1px_1px_0px_#000]">
+                <div className="flex overflow-hidden rounded-lg border border-charcoal-text">
                   <button
                     onClick={() => onChangeTeam?.(clientId, "A")}
-                    className={`px-2 py-0.5 text-[9px] font-black cursor-pointer transition-colors ${
-                      team === "A" || !team ? "bg-burnt-orange text-warm-cream" : "bg-paper-white text-charcoal-text hover:bg-parchment"
+                    className={`px-2 py-0.5 text-xs font-black transition-colors cursor-pointer ${
+                      team === "A" || !team ? "bg-burnt-orange text-pure-white" : "bg-pure-white text-charcoal-text hover:bg-light-beige"
                     }`}
                   >
                     A
                   </button>
                   <button
                     onClick={() => onChangeTeam?.(clientId, "B")}
-                    className={`px-2 py-0.5 text-[9px] font-black cursor-pointer border-l border-charcoal-text transition-colors ${
-                      team === "B" ? "bg-crank-violet text-pure-white" : "bg-paper-white text-charcoal-text hover:bg-parchment"
+                    className={`border-l border-charcoal-text px-2 py-0.5 text-xs font-black transition-colors cursor-pointer ${
+                      team === "B" ? "bg-charcoal-text text-pure-white" : "bg-pure-white text-charcoal-text hover:bg-light-beige"
                     }`}
                   >
                     B
                   </button>
                 </div>
               ) : (
-                <span className={`font-black px-1.5 py-0.5 rounded text-[9px] border border-charcoal-text shadow-[1px_1px_0px_#000] ${
-                  team === "B" ? "bg-crank-violet text-pure-white" : "bg-burnt-orange text-warm-cream"
+                <span className={`rounded-full px-2 py-0.5 text-xs font-black ${
+                  team === "B" ? "bg-charcoal-text text-pure-white" : "bg-burnt-orange text-pure-white"
                 }`}>
                   {team || "A"}
                 </span>
@@ -1975,32 +1646,29 @@ function PlayerSlot({
           )}
 
           {elo !== undefined && (
-            <span className="font-bold text-charcoal-text bg-lime-accent/30 border border-charcoal-text/20 px-1.5 py-0.5 rounded ml-1" style={{ fontSize: "10px" }}>
+            <span className="rounded-full bg-light-beige px-2 py-0.5 font-mono text-[11px] font-bold text-charcoal-text">
               {elo} ELO
             </span>
           )}
-          
+
           {tierName && (
-            <span 
-              className="font-bold px-1.5 py-0.5 rounded border border-current text-[9px]"
-              style={{ color: tierColor, backgroundColor: tierBg, borderColor: tierColor }}
-            >
+            <span className="rounded-full bg-light-beige px-2 py-0.5 text-[11px] font-bold text-charcoal-text">
               {tierName}
             </span>
           )}
         </div>
         {gameMode === "relay" && startArticle && endArticle && (
-          <div className="mt-2 text-[10px] text-charcoal-text/80 font-medium bg-parchment p-1.5 rounded border border-charcoal-text/20 flex flex-wrap gap-1 items-center">
-            <span className="font-bold text-[9px] uppercase tracking-wider px-1 bg-lime-accent text-charcoal-text border border-charcoal-text rounded-sm">Rute:</span>
-            <span>{startArticle.replace(/_/g, ' ')}</span>
+          <div className="mt-2 flex flex-wrap items-center gap-1 rounded-lg border border-warm-gray bg-warm-cream p-2 text-xs font-medium text-charcoal-text">
+            <span className="rounded-full bg-lime-accent px-1.5 py-0.5 text-[11px] font-extrabold text-charcoal-text">Rute:</span>
+            <span>{startArticle.replace(/_/g, " ")}</span>
             {checkpoints && checkpoints.length > 0 && checkpoints.map((cp, idx) => (
               <span key={`route-cp-${idx}`} className="flex items-center gap-1">
-                <span className="text-charcoal-text/40">➔</span>
-                <span className={cp ? "" : "italic text-charcoal-text/50"}>{cp ? cp.replace(/_/g, ' ') : `Checkpoint ${idx + 1}`}</span>
+                <ArrowRight size={11} weight="bold" className="text-medium-gray" />
+                <span className={cp ? "" : "italic text-medium-gray"}>{cp ? cp.replace(/_/g, " ") : `Checkpoint ${idx + 1}`}</span>
               </span>
             ))}
-            <span className="text-charcoal-text/40">➔</span>
-            <span>{endArticle.replace(/_/g, ' ')}</span>
+            <ArrowRight size={11} weight="bold" className="text-medium-gray" />
+            <span>{endArticle.replace(/_/g, " ")}</span>
           </div>
         )}
       </div>
@@ -2008,35 +1676,17 @@ function PlayerSlot({
   );
 }
 
-function EmptySlot({ isMatchmaking, uiLanguage }: { isMatchmaking?: boolean; uiLanguage: "id" | "en" }) {
-  const t = translations[uiLanguage];
+function EmptySlot({ uiLanguage }: { uiLanguage: "id" | "en" }) {
   return (
-    <li
-      className="flex items-center gap-3 border-dashed bg-pure-white/40 p-3"
-      style={{
-        borderRadius: "var(--radius-input)",
-        border: isMatchmaking ? "3px dashed var(--color-stone-gray)" : "2px dashed var(--color-stone-gray)",
-        boxShadow: isMatchmaking ? "3px 3px 0px rgba(0,0,0,0.05)" : "none",
-      }}
-    >
+    <li className="flex items-center gap-3 rounded-xl border-2 border-dashed border-warm-gray bg-warm-cream/40 px-3.5 py-2.5">
       <span
-        className="flex shrink-0 items-center justify-center text-stone-gray"
-        style={{
-          width: 38,
-          height: 38,
-          borderRadius: "9999px",
-          border: "2px dashed var(--color-stone-gray)",
-          fontSize: 18,
-        }}
-        aria-hidden
+        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-dashed border-warm-gray text-sm font-bold text-medium-gray"
+        aria-hidden="true"
       >
         ?
       </span>
-      <span
-        className="text-charcoal-text/50 italic font-bold"
-        style={{ fontSize: "14px" }}
-      >
-        {t.emptySlot}
+      <span className="text-xs font-semibold text-medium-gray">
+        {uiLanguage === "en" ? "Waiting for friend..." : "Menunggu teman bergabung..."}
       </span>
     </li>
   );
@@ -2055,75 +1705,53 @@ function VersusCard({
   const elo = player.elo ?? 1200;
 
   let tierName = "";
-  let tierColor = "";
-  let tierBg = "";
-
   if (elo < 1100) {
     tierName = uiLanguage === "en" ? "Novice" : "Pemula";
-    tierColor = "#FF6B00";
-    tierBg = "rgba(255, 107, 0, 0.1)";
   } else if (elo < 1300) {
     tierName = uiLanguage === "en" ? "Explorer" : "Penjelajah";
-    tierColor = "#B2C73A";
-    tierBg = "rgba(178, 199, 58, 0.1)";
   } else {
     tierName = uiLanguage === "en" ? "Speedrunner" : "Legenda";
-    tierColor = "#D2FF00";
-    tierBg = "rgba(210, 255, 0, 0.1)";
   }
 
   return (
     <Link
       href={`/profile/${player.username}`}
       target="_blank"
-      className="w-full flex items-center gap-3 p-3 bg-charcoal-deep border-2 border-charcoal-text transition-all duration-300 hover:scale-[1.015] hover:border-lime-accent/50 cursor-pointer text-warm-cream"
-      style={{
-        borderRadius: "var(--radius-input)",
-        boxShadow: player.ready ? `0 0 12px ${tierColor}40, 4px 4px 0px #000` : "4px 4px 0px #000",
-        borderColor: player.ready ? tierColor : undefined,
-      }}
+      className={`flex w-full items-center gap-3 rounded-xl border-2 bg-pure-white px-3.5 py-2.5 text-charcoal-text transition hover:bg-light-beige/50 cursor-pointer ${
+        player.ready ? "border-charcoal-text" : "border-warm-gray"
+      }`}
     >
-      {/* Avatar */}
       <span
-        className="flex shrink-0 items-center justify-center font-black uppercase text-pure-white text-base border-2 border-charcoal-text shadow-[2px_2px_0px_#000]"
-        style={{
-          width: 38,
-          height: 38,
-          borderRadius: "8px",
-          background: color,
-        }}
+        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-charcoal-text text-xs font-black uppercase text-pure-white"
+        style={{ background: color }}
       >
         {initials(player.username)}
       </span>
 
       <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-1.5 font-extrabold text-warm-cream text-sm">
+        <div className="flex items-center gap-1.5 text-sm font-extrabold text-charcoal-text">
           <span className="truncate">{player.username}</span>
           {isMe && (
-            <span className="bg-lime-accent text-charcoal-text font-black text-[9px] px-1.5 py-0.5 rounded border border-charcoal-text shadow-[1px_1px_0px_#000] shrink-0 font-mono">
+            <span className="shrink-0 rounded-full border border-charcoal-text bg-lime-accent px-1.5 py-0.5 text-[11px] font-black text-charcoal-text leading-none">
               {uiLanguage === "en" ? "YOU" : "KAMU"}
             </span>
           )}
         </div>
-        <div className="flex flex-wrap items-center gap-2 mt-0.5 font-mono">
-          <span className="font-bold text-lime-accent text-[11px]">
+        <div className="mt-0.5 flex flex-wrap items-center gap-2 font-mono">
+          <span className="text-xs font-bold text-charcoal-text">
             {elo} Elo
           </span>
-          <span
-            className="font-bold px-1 py-0.2 rounded text-[8px]"
-            style={{ color: tierColor, backgroundColor: tierBg, border: `1px solid ${tierColor}` }}
-          >
+          <span className="rounded-full bg-light-beige px-2 py-0.5 text-[11px] font-bold text-charcoal-text">
             {tierName}
           </span>
         </div>
       </div>
 
-      {/* Ready status */}
       <span
-        className={`shrink-0 font-mono font-black uppercase px-2 py-0.5 rounded text-[9px] border border-charcoal-text shadow-[1px_1px_0px_#000] ${
+        className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-extrabold ${
           player.ready
-            ? "bg-lime-accent text-charcoal-text"
-            : "bg-burnt-orange text-warm-cream"
+            ? "border border-charcoal-text bg-lime-accent text-charcoal-text"
+            : "bg-burnt-orange/15 text-burnt-orange"
         }`}
       >
         {player.ready
@@ -2136,32 +1764,16 @@ function VersusCard({
 
 function VersusEmptyCard({ uiLanguage }: { uiLanguage: "id" | "en" }) {
   return (
-    <div
-      className="w-full flex items-center gap-3 p-3 border-2 border-dashed border-warm-cream/15 bg-charcoal-deep"
-      style={{
-        borderRadius: "var(--radius-input)",
-      }}
-    >
-      {/* Empty avatar */}
-      <span
-        className="flex shrink-0 items-center justify-center text-warm-cream/20 text-base border-2 border-dashed border-warm-cream/15"
-        style={{
-          width: 38,
-          height: 38,
-          borderRadius: "8px",
-        }}
-      >
+    <div className="flex w-full items-center gap-3 rounded-xl border-2 border-dashed border-warm-gray bg-warm-cream/40 px-3.5 py-2.5">
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-dashed border-warm-gray text-sm text-medium-gray">
         ?
       </span>
-
       <div className="min-w-0 flex-1">
-        <span className="text-warm-cream/30 text-xs">
+        <span className="text-xs font-semibold text-medium-gray">
           {uiLanguage === "en" ? "Waiting for player..." : "Menunggu pemain..."}
         </span>
       </div>
-
-      {/* Pulsing dot */}
-      <span className="w-2 h-2 rounded-full bg-burnt-orange/60 animate-pulse shrink-0" />
+      <span className="h-2 w-2 shrink-0 rounded-full bg-burnt-orange/70 animate-pulse" />
     </div>
   );
 }
@@ -2177,13 +1789,10 @@ function ArticlePreview({
   empty?: string;
   uiLanguage: "id" | "en";
 }) {
-  const t = translations[uiLanguage];
   if (!start || !end) {
     if (empty) {
       return (
-        <p
-          className="text-charcoal-text/70 font-mono text-xs uppercase"
-        >
+        <p className="rounded-xl border border-dashed border-warm-gray bg-warm-cream/50 px-4 py-3 text-center text-xs font-semibold text-medium-gray">
           {empty}
         </p>
       );
@@ -2191,31 +1800,27 @@ function ArticlePreview({
     return null;
   }
   return (
-    <div className="flex flex-col gap-2 border-t border-warm-gray/30 pt-4 mt-2">
-      <span className="text-[10px] font-black text-charcoal-text/50 uppercase tracking-widest">
-        {t.preview} • {uiLanguage === "en" ? "GAME ROUTE" : "RUTE PERMAINAN"}
-      </span>
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-charcoal-deep p-4 rounded-xl border-2 border-charcoal-text shadow-[3px_3px_0px_#000] text-warm-cream">
-        {/* Start */}
-        <div className="flex-1 min-w-0">
-          <span className="bg-lime-accent text-charcoal-text text-[9px] font-black px-1.5 py-0.5 rounded font-mono uppercase tracking-wider">
-            START
-          </span>
-          <p className="font-extrabold text-sm truncate mt-1.5 text-warm-cream">
-            {start.replace(/_/g, ' ')}
-          </p>
-        </div>
-        {/* Arrow */}
-        <span className="text-lime-accent font-black text-lg self-center rotate-90 sm:rotate-0">➔</span>
-        {/* Goal */}
-        <div className="flex-1 min-w-0 text-right sm:text-right">
-          <span className="bg-burnt-orange text-warm-cream text-[9px] font-black px-1.5 py-0.5 rounded font-mono uppercase tracking-wider">
-            GOAL
-          </span>
-          <p className="font-extrabold text-sm truncate mt-1.5 text-lime-accent">
-            {end.replace(/_/g, ' ')}
-          </p>
-        </div>
+    <div className="grid grid-cols-1 items-center gap-2.5 rounded-xl border border-warm-gray bg-warm-cream/60 p-3.5 text-charcoal-text sm:grid-cols-[1fr_auto_1fr]">
+      <div className="min-w-0 rounded-lg border border-warm-gray bg-pure-white p-2.5">
+        <span className="inline-block rounded-full bg-light-beige px-2 py-0.5 text-[11px] font-extrabold text-charcoal-text">
+          {uiLanguage === "en" ? "Start" : "Awal"}
+        </span>
+        <p className="mt-1 truncate text-sm font-extrabold text-charcoal-text">
+          {start.replace(/_/g, " ")}
+        </p>
+      </div>
+
+      <div className="flex items-center justify-center text-medium-gray">
+        <ArrowRight size={16} weight="bold" className="rotate-90 sm:rotate-0" />
+      </div>
+
+      <div className="min-w-0 rounded-lg border-2 border-charcoal-text bg-pure-white p-2.5">
+        <span className="inline-block rounded-full bg-lime-accent px-2 py-0.5 text-[11px] font-extrabold text-charcoal-text">
+          {uiLanguage === "en" ? "Target" : "Tujuan"}
+        </span>
+        <p className="mt-1 truncate text-sm font-extrabold text-charcoal-text">
+          {end.replace(/_/g, " ")}
+        </p>
       </div>
     </div>
   );
@@ -2280,11 +1885,10 @@ function ArticleAutocomplete({
     open && (searching || suggestions.length > 0) && !disabled;
 
   return (
-    <div className="relative flex flex-col gap-2">
+    <div className="relative flex flex-col gap-1.5">
       <label
         htmlFor={id}
-        className="font-bold text-charcoal-text"
-        style={{ fontSize: "var(--text-body)" }}
+        className="text-xs font-extrabold text-charcoal-text"
       >
         {label}
       </label>
@@ -2299,23 +1903,16 @@ function ArticleAutocomplete({
         disabled={disabled}
         autoComplete="off"
         spellCheck={false}
-        className="pd-input"
+        className="h-10 w-full rounded-xl border-2 border-charcoal-text bg-pure-white px-3 text-xs font-bold text-charcoal-text placeholder:text-medium-gray/60 focus:border-charcoal-deep focus:outline-none disabled:opacity-60"
       />
 
       {showSuggestions && (
         <ul
-          className="chunky-sm absolute z-10 mt-1 max-h-[260px] w-full overflow-y-auto bg-pure-white"
-          style={{
-            top: "100%",
-            borderRadius: "var(--radius-input)",
-          }}
+          className="absolute top-full z-20 mt-1 max-h-[240px] w-full overflow-y-auto rounded-xl border-2 border-charcoal-text bg-pure-white shadow-lg"
           role="listbox"
         >
           {searching && suggestions.length === 0 && (
-            <li
-              className="px-3 py-2 text-charcoal-text/60"
-              style={{ fontSize: "14px" }}
-            >
+            <li className="px-3 py-2 text-xs text-medium-gray">
               {translations[uiLanguage].searching}
             </li>
           )}
@@ -2329,8 +1926,7 @@ function ArticleAutocomplete({
                 onChange(title);
                 setOpen(false);
               }}
-              className="cursor-pointer border-b border-parchment px-3 py-2 text-charcoal-text last:border-b-0 hover:bg-paper-white"
-              style={{ fontSize: "var(--text-body)" }}
+              className="cursor-pointer border-b border-warm-gray px-3 py-2 text-xs font-semibold text-charcoal-text last:border-b-0 hover:bg-light-beige"
             >
               {title}
             </li>

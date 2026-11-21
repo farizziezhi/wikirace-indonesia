@@ -40,10 +40,10 @@ export default function OnlineCountWidget() {
 
   return (
     <div
-      className="flex items-center gap-1.5 bg-pure-white text-charcoal-text border-2 border-charcoal-text px-2.5 py-1 rounded-full text-xs font-black shadow-[1.5px_1.5px_0px_#000] select-none"
+      className="flex items-center gap-1.5 rounded-full border-2 border-charcoal-text border-b-3 bg-pure-white px-3 py-1 text-xs font-extrabold text-charcoal-text shadow-xs select-none"
       title={language === "en" ? "Active players online" : "Pemain aktif saat ini"}
     >
-      <span className="inline-flex rounded-full h-2 w-2 bg-green-500" />
+      <span className="inline-flex h-2 w-2 rounded-full bg-green-500" />
       <span className="tabular-nums">
         {count} {language === "en" ? "Online" : "Aktif"}
       </span>
