@@ -26,6 +26,7 @@ import {
   Trophy,
   Eye,
   Broom,
+  HourglassMedium,
 } from "@phosphor-icons/react";
 
 import WikiArticle from "./WikiArticle";
@@ -1158,29 +1159,33 @@ export default function Game({
         >
           {suspensionTimeLeft > 0 && (
             <div
-              className="absolute inset-0 z-40 flex flex-col items-center justify-center bg-charcoal-text/85 text-center p-6"
-              style={{ borderRadius: "var(--radius-input)" }}
+              role="alertdialog"
+              aria-modal="true"
+              className="fixed inset-0 z-50 flex items-center justify-center bg-charcoal-text/75 backdrop-blur-[2px] p-4 text-center"
             >
-              <div
-                className="bg-pure-white border border-warm-gray p-6 sm:p-8 flex flex-col items-center gap-4 text-charcoal-text max-w-sm"
-                style={{ borderRadius: "var(--radius-rounded)", boxShadow: "var(--shadow-floating)" }}
-              >
-                <div className="text-4xl" aria-hidden>⏳</div>
-                <h3 className="font-black text-xl uppercase tracking-wider text-burnt-orange">
-                  {uiLang === "en" ? "ACCESS SUSPENDED" : "AKSES DITANGGUHKAN"}
-                </h3>
-                <p className="text-sm text-charcoal-text/80 leading-relaxed">
-                  {mySuspensionReason === "ctrl_f" 
-                    ? (uiLang === "en" ? "Word search (Ctrl+F) detected! Searching words is forbidden for game fairness." : "Pencarian kata (Ctrl+F) terdeteksi! Dilarang mencari kata demi kejujuran permainan.")
-                    : (uiLang === "en" ? "You used help to return to start." : "Anda menggunakan bantuan untuk kembali ke awal.")}
-                </p>
+              <div className="flex w-full max-w-sm flex-col items-center gap-3.5 rounded-2xl border-2 border-charcoal-text border-b-4 bg-pure-white p-6 text-charcoal-text shadow-xl sm:p-7">
                 <div
-                  className="font-black text-4xl tabular-nums bg-charcoal-text text-lime-accent px-4 py-2 mt-2"
-                  style={{ borderRadius: "var(--radius-button)" }}
+                  className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-charcoal-text bg-burnt-orange/15 text-burnt-orange"
+                  aria-hidden="true"
                 >
+                  <HourglassMedium size={28} weight="bold" />
+                </div>
+                <h3 className="text-lg font-black uppercase tracking-wide text-burnt-orange">
+                  {uiLang === "en" ? "Access Suspended" : "Akses Ditangguhkan"}
+                </h3>
+                <p className="text-sm leading-relaxed text-medium-gray">
+                  {mySuspensionReason === "ctrl_f"
+                    ? uiLang === "en"
+                      ? "Word search (Ctrl+F) detected! Searching words is forbidden for game fairness."
+                      : "Pencarian kata (Ctrl+F) terdeteksi! Dilarang mencari kata demi kejujuran permainan."
+                    : uiLang === "en"
+                      ? "You used help to return to start."
+                      : "Anda menggunakan bantuan untuk kembali ke awal."}
+                </p>
+                <div className="mt-1 rounded-xl border-2 border-charcoal-deep bg-charcoal-text px-5 py-2 font-mono text-4xl font-black tabular-nums text-lime-accent">
                   {formatElapsed(suspensionTimeLeft)}
                 </div>
-                <span className="text-[11px] font-bold uppercase tracking-wider text-charcoal-text/50">
+                <span className="text-xs font-bold text-medium-gray">
                   {uiLang === "en" ? "Wait until penalty expires" : "Tunggu hingga hukuman selesai"}
                 </span>
               </div>

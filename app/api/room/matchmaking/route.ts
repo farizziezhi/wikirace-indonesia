@@ -11,6 +11,7 @@ import {
   getRoom,
   removeMatchmakingRoom,
   setRoom,
+  updateRoomAtomically,
   popMatchmakingPath,
   pushMatchmakingPath,
   getMatchmakingPoolSize,
@@ -179,7 +180,21 @@ export async function POST(request: NextRequest) {
       targetDifficulty = "medium";
     }
 
-    // 3. Cari room matchmaking yang aktif dari Valkey
+    // 3. Cari room matchmaking yang aktif dari Valkey (dengan lock singkat agar
+    // dua pemain yang klik "Main Lagi" bersamaan tidak membuat 2 room terpisah)
+    const valkey = getValkeyClient();
+    const lockKey = `matchmaking:lock:${language}`;
+    let lockAcquired = false;
+    for (let attempt = 0; attempt < 6; attempt++) {
+      const ok = await valkey.set(lockKey, "1", "EX", 4, "NX");
+      if (ok === "OK") {
+        lockAcquired = true;
+        break;
+      }
+      await new Promise((r) => setTimeout(r, 250));
+    }
+
+    try {
     const matchmakingRoomIds = await getMatchmakingRooms(language);
     let bestRoom: Room | null = null;
     let minEloDiff = Infinity;
@@ -218,31 +233,36 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // 4. Jika ditemukan room yang cocok, bergabung!
+    // 4. Jika ditemukan room yang cocok, bergabung secara atomik agar tidak menimpa bot/pemain lain!
     if (bestRoom) {
-      const room = bestRoom;
-      const newPlayer = createPlayer(clientId, username, false);
-      newPlayer.elo = userElo;
-      room.players.push(newPlayer);
-
-      // Hitung ulang average ELO room
-      const totalElo = room.players.reduce((sum, p) => sum + (p.elo ?? 1200), 0);
-      room.averageElo = totalElo / room.players.length;
-
-      // Pemicu Auto-Start jika pemain >= 2
-      if (room.players.length >= 2) {
-        room.matchFoundAt = Date.now();
-        if (!room.autoStartAt) {
-          room.autoStartAt = Date.now() + 20000; // 20 detik countdown
+      const room = await updateRoomAtomically(bestRoom.id, (currentRoom) => {
+        if (currentRoom.players.some((p) => p.clientId === clientId)) {
+          return currentRoom;
         }
-      }
+        const newPlayer = createPlayer(clientId, username, false);
+        newPlayer.elo = userElo;
+        currentRoom.players.push(newPlayer);
+
+        // Hitung ulang average ELO room
+        const totalElo = currentRoom.players.reduce((sum, p) => sum + (p.elo ?? 1200), 0);
+        currentRoom.averageElo = totalElo / currentRoom.players.length;
+
+        // Pemicu Auto-Start jika pemain >= 2
+        if (currentRoom.players.length >= 2) {
+          currentRoom.matchFoundAt = Date.now();
+          if (!currentRoom.autoStartAt) {
+            currentRoom.autoStartAt = Date.now() + 20000; // 20 detik countdown
+          }
+        }
+
+        return currentRoom;
+      });
 
       // Jika room sekarang penuh, hapus dari antrean matchmaking
       if (room.players.length >= MAX_PLAYERS) {
         await removeMatchmakingRoom(language, room.id);
       }
 
-      await setRoom(room);
       await publishRoomEvent(room.id, "room_updated", { room });
 
       after(async () => {
@@ -374,6 +394,11 @@ export async function POST(request: NextRequest) {
     });
 
     return Response.json({ roomId, room: newRoom });
+    } finally {
+      if (lockAcquired) {
+        await valkey.del(lockKey).catch(() => {});
+      }
+    }
   } catch (err) {
     console.error("Matchmaking error:", err);
     return errorResponse("Terjadi kesalahan server internal.", 500);

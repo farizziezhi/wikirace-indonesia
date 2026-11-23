@@ -170,30 +170,42 @@ export async function POST(request: NextRequest) {
   for (const player of updatedRoom.players) {
     if (player.isBot) {
       needsSave = true;
-      let minSec = 10;
-      let maxSec = 18;
-      
-      const playerElo = updatedRoom.averageElo ?? 1200;
-      if (playerElo >= 1300) {
-        minSec = 6;
-        maxSec = 12;
-      } else if (playerElo < 1100) {
+      // Gunakan ELO masing-masing bot agar tiap bot punya kecepatan berbeda
+      const botElo = player.elo ?? updatedRoom.averageElo ?? 1200;
+      let minSec = 11;
+      let maxSec = 19;
+
+      if (botElo >= 1350) {
+        minSec = 7;
+        maxSec = 13;
+      } else if (botElo >= 1200) {
+        minSec = 9;
+        maxSec = 16;
+      } else if (botElo < 1050) {
         minSec = 15;
-        maxSec = 25;
+        maxSec = 24;
       }
-      
+
+      // Variasi kepribadian bot supaya tidak menang terus atau kalah terus:
+      // 25% cepat (agresif), 45% seimbang, 30% santai (sering mikir)
+      const paceRoll = Math.random();
+      const paceMultiplier = paceRoll < 0.25 ? 0.82 : paceRoll < 0.7 ? 1.0 : 1.28;
+
       const route = await generateLogicalBotRoute(
         updatedRoom.startArticle,
         updatedRoom.endArticle,
         updatedRoom.language ?? "id",
         updatedRoom.solutionRoute
       );
-      
+
       const timeline: Array<{ article: string; timestamp: number }> = [];
       let elapsed = 0;
       timeline.push({ article: route[0], timestamp: 0 });
       for (let i = 1; i < route.length; i++) {
-        const delay = Math.floor(Math.random() * (maxSec - minSec + 1)) + minSec;
+        const baseDelay = Math.floor(Math.random() * (maxSec - minSec + 1)) + minSec;
+        // Tambahkan sedikit jeda berpikir acak pada 1-2 langkah untuk bot santai/seimbang
+        const hesitation = paceMultiplier >= 1.0 && Math.random() < 0.2 ? 4 : 0;
+        const delay = Math.max(4, Math.round(baseDelay * paceMultiplier) + hesitation);
         elapsed += delay;
         timeline.push({ article: route[i], timestamp: elapsed });
       }
