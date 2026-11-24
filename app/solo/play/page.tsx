@@ -4,88 +4,13 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import WikiArticle from "@/components/WikiArticle";
 import AudioToggleWidget from "@/components/AudioToggleWidget";
+import ConfettiShower from "@/components/ConfettiShower";
 import type { WikiLanguage } from "@/lib/types";
-import { playVictoryChime } from "@/lib/race-audio";
+import { playConfettiPop, playVictoryChime } from "@/lib/race-audio";
 import { getConfettiColors, getWibDateString } from "@/lib/cosmetics";
 import { useUiLang } from "@/lib/use-ui-lang";
 
 type SoloMode = "time-attack" | "free-roam";
-
-// Self-contained Canvas-based Confetti effect
-function Confetti({ active, colors }: { active: boolean; colors: string[] }) {
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-
-  useEffect(() => {
-    if (!active) return;
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    let animationId: number;
-    let width = (canvas.width = window.innerWidth);
-    let height = (canvas.height = window.innerHeight);
-
-    const handleResize = () => {
-      width = canvas.width = window.innerWidth;
-      height = canvas.height = window.innerHeight;
-    };
-    window.addEventListener("resize", handleResize);
-
-    // Confetti particles definition
-    const palette = colors.length > 0 ? colors : ["#D2FF00", "#FF6B00", "#B2C73A", "#282C20"];
-    const particles = Array.from({ length: 90 }, () => ({
-      x: Math.random() * width,
-      y: Math.random() * height - height,
-      r: Math.random() * 5 + 4,
-      d: Math.random() * height,
-      color: palette[Math.floor(Math.random() * palette.length)],
-      tilt: Math.random() * 10 - 5,
-      tiltAngleIncremental: Math.random() * 0.08 + 0.02,
-      tiltAngle: 0,
-    }));
-
-    function draw() {
-      if (!ctx) return;
-      ctx.clearRect(0, 0, width, height);
-      particles.forEach((p, idx) => {
-        p.tiltAngle += p.tiltAngleIncremental;
-        p.y += (Math.cos(p.d) + 3 + p.r / 2) / 2;
-        p.x += Math.sin(p.tiltAngle);
-        p.tilt = Math.sin(p.tiltAngle - idx / 3) * 12;
-
-        // Reset particle to top if it goes off screen
-        if (p.y > height) {
-          p.x = Math.random() * width;
-          p.y = -20;
-          p.tilt = Math.random() * 10 - 5;
-        }
-
-        ctx.beginPath();
-        ctx.lineWidth = p.r;
-        ctx.strokeStyle = p.color;
-        ctx.moveTo(p.x + p.tilt + p.r / 2, p.y);
-        ctx.lineTo(p.x + p.tilt, p.y + p.tilt + p.r / 2);
-        ctx.stroke();
-      });
-      animationId = requestAnimationFrame(draw);
-    }
-
-    draw();
-    return () => {
-      cancelAnimationFrame(animationId);
-      window.removeEventListener("resize", handleResize);
-    };
-  }, [active, colors]);
-
-  return (
-    <canvas
-      ref={canvasRef}
-      className="fixed inset-0 pointer-events-none z-50"
-      style={{ width: "100%", height: "100%" }}
-    />
-  );
-}
 
 function SoloPlayContent() {
   const router = useRouter();
@@ -168,6 +93,7 @@ function SoloPlayContent() {
   useEffect(() => {
     if (finished) {
       playVictoryChime();
+      playConfettiPop();
     }
   }, [finished]);
 
@@ -341,7 +267,7 @@ function SoloPlayContent() {
   return (
     <main className="flex min-h-screen flex-col bg-warm-cream">
       {/* Dynamic Confetti Shower */}
-      <Confetti active={finished} colors={getConfettiColors(confettiId)} />
+      <ConfettiShower active={finished} colors={getConfettiColors(confettiId)} />
 
       {/* Anti-Cheat Ctrl+F Floating Toast */}
       {ctrlFWarning && (

@@ -542,6 +542,7 @@ export async function getPlayersCosmetics(
       equipped_avatar: string;
       equipped_frame: string;
       equipped_name_color: string;
+      equipped_confetti: string;
     }
   >
 > {
@@ -554,7 +555,7 @@ export async function getPlayersCosmetics(
   });
 
   const res = await turso.execute({
-    sql: `SELECT username, equipped_avatar, equipped_frame, equipped_name_color
+    sql: `SELECT username, equipped_avatar, equipped_frame, equipped_name_color, equipped_confetti
           FROM player_stats WHERE username IN (${placeholders})`,
     args,
   });
@@ -565,6 +566,7 @@ export async function getPlayersCosmetics(
       equipped_avatar: string;
       equipped_frame: string;
       equipped_name_color: string;
+      equipped_confetti: string;
     }
   > = {};
   for (const row of res.rows) {
@@ -573,6 +575,7 @@ export async function getPlayersCosmetics(
       equipped_avatar: row.equipped_avatar ? String(row.equipped_avatar) : "avatar_wikibot",
       equipped_frame: row.equipped_frame ? String(row.equipped_frame) : "",
       equipped_name_color: row.equipped_name_color ? String(row.equipped_name_color) : "",
+      equipped_confetti: row.equipped_confetti ? String(row.equipped_confetti) : "",
     };
   }
   return map;

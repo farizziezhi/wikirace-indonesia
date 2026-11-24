@@ -5,12 +5,14 @@ import { useRouter } from "next/navigation";
 
 import { computeResultBadges, type AchievementBadge } from "@/lib/achievements";
 import { avatarColor, initials } from "@/lib/avatar";
-import { getNameColorClass } from "@/lib/cosmetics";
+import { getConfettiColors, getNameColorClass } from "@/lib/cosmetics";
 import type { Player, Room, RouteStep } from "@/lib/types";
 import { translations } from "@/lib/translations";
 import { getPlayerToken } from "@/lib/client-id";
+import { playConfettiPop } from "@/lib/race-audio";
 import { useUiLang } from "@/lib/use-ui-lang";
 import { Trophy } from "@phosphor-icons/react";
+import ConfettiShower from "./ConfettiShower";
 import PlayerAvatar from "./PlayerAvatar";
 
 import RouteReplay from "./RouteReplay";
@@ -21,6 +23,7 @@ type PlayerCosmeticsMap = Record<
     equipped_avatar: string;
     equipped_frame: string;
     equipped_name_color: string;
+    equipped_confetti: string;
   }
 >;
 
@@ -75,6 +78,16 @@ export default function Results({
       })
       .catch(() => {});
   }, [room.players]);
+
+  useEffect(() => {
+    if (winner) {
+      playConfettiPop();
+    }
+  }, [winner]);
+
+  const winnerConfettiId = winner
+    ? cosmeticsMap[winner.player.username]?.equipped_confetti
+    : undefined;
 
   // ------- Action: main lagi (host) -------
   const playAgainBusy = useRef(false);
@@ -190,6 +203,10 @@ export default function Results({
 
   return (
     <main className="dot-bg flex flex-1 flex-col items-center bg-warm-cream px-4 py-8 sm:px-6 sm:py-10">
+      <ConfettiShower
+        active={!!winner}
+        colors={getConfettiColors(winnerConfettiId)}
+      />
       <div className="flex w-full max-w-[820px] flex-col gap-6">
         {/* ====== Header ====== */}
         <header className="relative overflow-hidden flex flex-col gap-3 rounded-2xl border-2 border-charcoal-text border-b-4 bg-pure-white text-charcoal-text px-6 py-6">
