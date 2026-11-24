@@ -26,7 +26,11 @@ export async function POST(request: NextRequest) {
 
   if (action === "unequip") {
     const kind: CosmeticKind | null =
-      body.kind === "avatar" || body.kind === "frame" || body.kind === "color"
+      body.kind === "avatar" ||
+      body.kind === "frame" ||
+      body.kind === "color" ||
+      body.kind === "confetti" ||
+      body.kind === "badge"
         ? body.kind
         : null;
     if (!kind) {

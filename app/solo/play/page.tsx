@@ -6,12 +6,13 @@ import WikiArticle from "@/components/WikiArticle";
 import AudioToggleWidget from "@/components/AudioToggleWidget";
 import type { WikiLanguage } from "@/lib/types";
 import { playVictoryChime } from "@/lib/race-audio";
+import { getConfettiColors, getWibDateString } from "@/lib/cosmetics";
 import { useUiLang } from "@/lib/use-ui-lang";
 
 type SoloMode = "time-attack" | "free-roam";
 
 // Self-contained Canvas-based Confetti effect
-function Confetti({ active }: { active: boolean }) {
+function Confetti({ active, colors }: { active: boolean; colors: string[] }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
@@ -32,13 +33,13 @@ function Confetti({ active }: { active: boolean }) {
     window.addEventListener("resize", handleResize);
 
     // Confetti particles definition
-    const colors = ["#D2FF00", "#FF6B00", "#B2C73A", "#282C20", "#EBEEE0", "#343A26"];
+    const palette = colors.length > 0 ? colors : ["#D2FF00", "#FF6B00", "#B2C73A", "#282C20"];
     const particles = Array.from({ length: 90 }, () => ({
       x: Math.random() * width,
       y: Math.random() * height - height,
       r: Math.random() * 5 + 4,
       d: Math.random() * height,
-      color: colors[Math.floor(Math.random() * colors.length)],
+      color: palette[Math.floor(Math.random() * palette.length)],
       tilt: Math.random() * 10 - 5,
       tiltAngleIncremental: Math.random() * 0.08 + 0.02,
       tiltAngle: 0,
@@ -75,7 +76,7 @@ function Confetti({ active }: { active: boolean }) {
       cancelAnimationFrame(animationId);
       window.removeEventListener("resize", handleResize);
     };
-  }, [active]);
+  }, [active, colors]);
 
   return (
     <canvas
@@ -171,6 +172,18 @@ function SoloPlayContent() {
   }, [finished]);
 
   const [ctrlFWarning, setCtrlFWarning] = useState(false);
+  const [confettiId, setConfettiId] = useState<string>("");
+
+  useEffect(() => {
+    fetch("/api/auth")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data?.loggedIn && data.stats?.equipped_confetti) {
+          setConfettiId(data.stats.equipped_confetti);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   // Blokir Ctrl+F / Cmd+F / Ctrl+G / F3 di mode Solo & Daily Challenge
   useEffect(() => {
@@ -268,27 +281,24 @@ function SoloPlayContent() {
     return `${mins}:${secs.toString().padStart(2, "0")}`;
   };
 
-  // Generate Wordle-like share text
+  // Generate Wordle / Hopdown style share text
   function handleShare() {
-    const minClicksText = estimatedDepth === -1 ? "?" : estimatedDepth;
-    const titleText = uiLanguage === "en"
-      ? `WikiRace Indonesia — Solo Practice (${language.toUpperCase()})`
-      : `WikiRace Indonesia — Latihan Solo (${language.toUpperCase()})`;
-    const routeTitle = uiLanguage === "en" ? "Route" : "Rute";
-    const timeTitle = uiLanguage === "en" ? "Time" : "Waktu";
-    const clicksTitle = uiLanguage === "en" ? "Clicks" : "Klik";
-    const minDistanceTitle = uiLanguage === "en" ? "Minimum path" : "Jarak minimum";
-    const searchPathTitle = uiLanguage === "en" ? "My search path:" : "Jalur penelusuran saya:";
-    const playFreeTitle = uiLanguage === "en" ? "Play for free at:" : "Mainkan gratis di:";
+    const todayStr = getWibDateString();
+    const header = isDaily
+      ? `WikiRace Daily ${todayStr} (${language.toUpperCase()})`
+      : `WikiRace Solo (${language.toUpperCase()})`;
+    const cleanStart = startArticle.replace(/_/g, " ");
+    const cleanEnd = endArticle.replace(/_/g, " ");
+    const barCount = Math.min(Math.max(clicks, 1), 10);
+    const hopBar = `${"[*]".repeat(barCount)} -> [B]`;
 
-    const shareText = `${titleText}
-${routeTitle}: ${startArticle} ➔ ${endArticle}
-${timeTitle}: ${formatTime(elapsedSeconds)} | ${clicksTitle}: ${clicks} (${minDistanceTitle}: ${minClicksText})
-
-${searchPathTitle}
-${route.join(" ➔ ")}
-
-${playFreeTitle} https://wikiraceid.web.id`;
+    const shareText = [
+      header,
+      `${cleanStart} -> ${cleanEnd}`,
+      `${uiLanguage === "en" ? "Clicks" : "Klik"}: ${clicks} | ${uiLanguage === "en" ? "Time" : "Waktu"}: ${formatTime(elapsedSeconds)}`,
+      hopBar,
+      "https://wikiraceid.web.id",
+    ].join("\n");
 
     void navigator.clipboard.writeText(shareText);
     setCopied(true);
@@ -331,7 +341,7 @@ ${playFreeTitle} https://wikiraceid.web.id`;
   return (
     <main className="flex min-h-screen flex-col bg-warm-cream">
       {/* Dynamic Confetti Shower */}
-      <Confetti active={finished} />
+      <Confetti active={finished} colors={getConfettiColors(confettiId)} />
 
       {/* Anti-Cheat Ctrl+F Floating Toast */}
       {ctrlFWarning && (

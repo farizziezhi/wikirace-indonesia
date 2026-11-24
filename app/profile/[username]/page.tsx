@@ -14,7 +14,7 @@ import {
   Trophy,
 } from "@phosphor-icons/react";
 import { getSavedUiLanguage } from "@/lib/client-id";
-import { getNameColorClass } from "@/lib/cosmetics";
+import { getCosmeticById, getNameColorClass } from "@/lib/cosmetics";
 import CosmeticsShop from "@/components/profile/CosmeticsShop";
 import LanguageToggle from "@/components/LanguageToggle";
 import PlayerAvatar from "@/components/PlayerAvatar";
@@ -33,6 +33,11 @@ interface PlayerStats {
   equipped_avatar?: string;
   equipped_frame?: string;
   equipped_name_color?: string;
+  equipped_confetti?: string;
+  equipped_badge?: string;
+  avg_clicks?: number;
+  best_duration?: number | null;
+  daily_completed_count?: number;
 }
 
 interface PlayerMatch {
@@ -382,6 +387,15 @@ export default function ProfilePage({ params }: { params: Promise<{ username: st
                 </div>
 
                 <div className="mt-2.5 flex flex-wrap items-center justify-center gap-2 sm:justify-start">
+                  {stats?.equipped_badge && (() => {
+                    const b = getCosmeticById(stats.equipped_badge);
+                    if (!b) return null;
+                    return (
+                      <span className={`rounded-full border border-charcoal-text px-3 py-1 text-xs font-black ${b.previewClass}`}>
+                        {isEn ? b.nameEn : b.nameId}
+                      </span>
+                    );
+                  })()}
                   {stats?.equipped_title && (
                     <span className="rounded-full bg-charcoal-text px-3 py-1 text-xs font-bold text-lime-accent">
                       {stats.equipped_title}
@@ -428,6 +442,36 @@ export default function ProfilePage({ params }: { params: Promise<{ username: st
                   {stats?.wins ?? 0}
                   <span className="mx-1 text-base text-medium-gray">/</span>
                   {stats?.losses ?? 0}
+                </p>
+              </div>
+            </section>
+
+            {/* ===== 2b. Personal Best Stats ===== */}
+            <section className="grid grid-cols-3 gap-3">
+              <div className="rounded-2xl border-2 border-charcoal-text border-b-4 bg-pure-white p-4">
+                <span className="text-xs font-bold text-medium-gray">
+                  {isEn ? "Avg Clicks" : "Rata-rata Klik"}
+                </span>
+                <p className="mt-1 font-mono text-xl font-black tabular-nums text-charcoal-text sm:text-2xl">
+                  {stats?.avg_clicks ? stats.avg_clicks : "—"}
+                </p>
+              </div>
+              <div className="rounded-2xl border-2 border-charcoal-text border-b-4 bg-pure-white p-4">
+                <span className="text-xs font-bold text-medium-gray">
+                  {isEn ? "Fastest Win" : "Waktu Tercepat"}
+                </span>
+                <p className="mt-1 font-mono text-xl font-black tabular-nums text-charcoal-text sm:text-2xl">
+                  {stats?.best_duration !== null && stats?.best_duration !== undefined
+                    ? `${Math.floor(stats.best_duration / 60)}:${String(stats.best_duration % 60).padStart(2, "0")}`
+                    : "—"}
+                </p>
+              </div>
+              <div className="rounded-2xl border-2 border-charcoal-text border-b-4 bg-pure-white p-4">
+                <span className="text-xs font-bold text-medium-gray">
+                  {isEn ? "Dailies Done" : "Total Daily"}
+                </span>
+                <p className="mt-1 font-mono text-xl font-black tabular-nums text-charcoal-text sm:text-2xl">
+                  {stats?.daily_completed_count ?? 0}
                 </p>
               </div>
             </section>

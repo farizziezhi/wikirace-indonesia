@@ -169,6 +169,11 @@ export interface PlayerStats {
   equipped_avatar?: string;
   equipped_frame?: string;
   equipped_name_color?: string;
+  equipped_confetti?: string;
+  equipped_badge?: string;
+  avg_clicks?: number;
+  best_duration?: number | null;
+  daily_completed_count?: number;
 }
 
 function parseUnlockedCosmetics(raw: unknown): string[] {
@@ -202,13 +207,37 @@ export interface PlayerMatch {
 
 export async function getPlayerStats(username: string): Promise<PlayerStats> {
   await ensureDbInitialized();
-  const res = await turso.execute({
-    sql: `SELECT username, elo, games_played, wins, losses, equipped_title,
-                 daily_streak, last_daily_challenge_completed_at,
-                 points, unlocked_cosmetics, equipped_avatar, equipped_frame, equipped_name_color
-          FROM player_stats WHERE username = :username`,
-    args: { username },
-  });
+  const [res, matchAggRes, dailyAggRes] = await Promise.all([
+    turso.execute({
+      sql: `SELECT username, elo, games_played, wins, losses, equipped_title,
+                   daily_streak, last_daily_challenge_completed_at,
+                   points, unlocked_cosmetics, equipped_avatar, equipped_frame, equipped_name_color,
+                   equipped_confetti, equipped_badge
+            FROM player_stats WHERE username = :username`,
+      args: { username },
+    }),
+    turso.execute({
+      sql: `SELECT AVG(clicks) AS avg_clicks,
+                   MIN(CASE WHEN won = 1 THEN duration END) AS best_duration
+            FROM matches WHERE username = :username`,
+      args: { username },
+    }),
+    turso.execute({
+      sql: `SELECT COUNT(*) AS daily_count FROM daily_runs WHERE username = :username`,
+      args: { username },
+    }),
+  ]);
+
+  const matchAgg = matchAggRes.rows[0];
+  const avgClicks =
+    matchAgg?.avg_clicks !== null && matchAgg?.avg_clicks !== undefined
+      ? Math.round(Number(matchAgg.avg_clicks) * 10) / 10
+      : 0;
+  const bestDuration =
+    matchAgg?.best_duration !== null && matchAgg?.best_duration !== undefined
+      ? Number(matchAgg.best_duration)
+      : null;
+  const dailyCompletedCount = Number(dailyAggRes.rows[0]?.daily_count ?? 0);
 
   if (res.rows.length === 0) {
     // Cek apakah pengguna terdaftar di tabel users
@@ -220,8 +249,8 @@ export async function getPlayerStats(username: string): Promise<PlayerStats> {
     if (userCheck.rows.length > 0) {
       // Buat data baru jika pengguna terdaftar tetapi belum memiliki catatan statistik
       await turso.execute({
-        sql: `INSERT INTO player_stats (username, elo, games_played, wins, losses, equipped_title, daily_streak, last_daily_challenge_completed_at, points, unlocked_cosmetics, equipped_avatar, equipped_frame, equipped_name_color)
-              VALUES (:username, 1200, 0, 0, 0, '', 0, '', 0, '[]', 'avatar_wikibot', '', '')`,
+        sql: `INSERT INTO player_stats (username, elo, games_played, wins, losses, equipped_title, daily_streak, last_daily_challenge_completed_at, points, unlocked_cosmetics, equipped_avatar, equipped_frame, equipped_name_color, equipped_confetti, equipped_badge)
+              VALUES (:username, 1200, 0, 0, 0, '', 0, '', 0, '[]', 'avatar_wikibot', '', '', '', '')`,
         args: { username },
       });
     }
@@ -239,6 +268,11 @@ export async function getPlayerStats(username: string): Promise<PlayerStats> {
       equipped_avatar: "avatar_wikibot",
       equipped_frame: "",
       equipped_name_color: "",
+      equipped_confetti: "",
+      equipped_badge: "",
+      avg_clicks: avgClicks,
+      best_duration: bestDuration,
+      daily_completed_count: dailyCompletedCount,
     };
   }
 
@@ -257,6 +291,11 @@ export async function getPlayerStats(username: string): Promise<PlayerStats> {
     equipped_avatar: row.equipped_avatar ? String(row.equipped_avatar) : "avatar_wikibot",
     equipped_frame: row.equipped_frame ? String(row.equipped_frame) : "",
     equipped_name_color: row.equipped_name_color ? String(row.equipped_name_color) : "",
+    equipped_confetti: row.equipped_confetti ? String(row.equipped_confetti) : "",
+    equipped_badge: row.equipped_badge ? String(row.equipped_badge) : "",
+    avg_clicks: avgClicks,
+    best_duration: bestDuration,
+    daily_completed_count: dailyCompletedCount,
   };
 }
 
@@ -494,11 +533,56 @@ export async function getDailyLeaderboard(
   return { entries, totalPlayers };
 }
 
+export async function getPlayersCosmetics(
+  usernames: string[],
+): Promise<
+  Record<
+    string,
+    {
+      equipped_avatar: string;
+      equipped_frame: string;
+      equipped_name_color: string;
+    }
+  >
+> {
+  if (usernames.length === 0) return {};
+  await ensureDbInitialized();
+  const placeholders = usernames.map((_, i) => `:u${i}`).join(", ");
+  const args: Record<string, string> = {};
+  usernames.forEach((u, i) => {
+    args[`u${i}`] = u;
+  });
+
+  const res = await turso.execute({
+    sql: `SELECT username, equipped_avatar, equipped_frame, equipped_name_color
+          FROM player_stats WHERE username IN (${placeholders})`,
+    args,
+  });
+
+  const map: Record<
+    string,
+    {
+      equipped_avatar: string;
+      equipped_frame: string;
+      equipped_name_color: string;
+    }
+  > = {};
+  for (const row of res.rows) {
+    const uname = String(row.username);
+    map[uname] = {
+      equipped_avatar: row.equipped_avatar ? String(row.equipped_avatar) : "avatar_wikibot",
+      equipped_frame: row.equipped_frame ? String(row.equipped_frame) : "",
+      equipped_name_color: row.equipped_name_color ? String(row.equipped_name_color) : "",
+    };
+  }
+  return map;
+}
+
 export async function updatePlayerCosmetic(
   username: string,
   cosmeticId: string,
   action: "buy" | "equip" | "unequip",
-  kind: "avatar" | "frame" | "color",
+  kind: "avatar" | "frame" | "color" | "confetti" | "badge",
   cost: number,
 ): Promise<{ ok: boolean; error?: string; stats?: PlayerStats }> {
   await ensureDbInitialized();
@@ -509,7 +593,11 @@ export async function updatePlayerCosmetic(
       ? "equipped_avatar"
       : kind === "frame"
         ? "equipped_frame"
-        : "equipped_name_color";
+        : kind === "color"
+          ? "equipped_name_color"
+          : kind === "confetti"
+            ? "equipped_confetti"
+            : "equipped_badge";
 
   if (action === "unequip") {
     const emptyVal = kind === "avatar" ? "initials" : "";

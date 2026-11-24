@@ -11,6 +11,8 @@ interface CosmeticsStats {
   equipped_avatar?: string;
   equipped_frame?: string;
   equipped_name_color?: string;
+  equipped_confetti?: string;
+  equipped_badge?: string;
 }
 
 interface CosmeticsShopProps {
@@ -38,6 +40,8 @@ export default function CosmeticsShop({
   const avatars = COSMETICS.filter((c) => c.kind === "avatar");
   const frames = COSMETICS.filter((c) => c.kind === "frame");
   const colors = COSMETICS.filter((c) => c.kind === "color");
+  const confettis = COSMETICS.filter((c) => c.kind === "confetti");
+  const badges = COSMETICS.filter((c) => c.kind === "badge");
 
   async function handleAction(
     action: "buy" | "equip" | "unequip",
@@ -375,6 +379,160 @@ export default function CosmeticsShop({
                           ? "Owned"
                           : "Dimiliki"
                         : `${item.cost} pts`}
+                  </span>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Custom Confetti Themes */}
+      <div className="mt-5">
+        <div className="mb-2.5 flex items-center justify-between">
+          <h3 className="text-xs font-black uppercase tracking-wider text-medium-gray">
+            {isEn ? "Victory Confetti" : "Efek Confetti Kemenangan"}
+          </h3>
+          {isOwner && stats.equipped_confetti && (
+            <button
+              type="button"
+              onClick={() => handleAction("unequip", undefined, "confetti")}
+              disabled={loadingId !== null}
+              className="text-xs font-bold text-medium-gray underline hover:text-charcoal-text cursor-pointer"
+            >
+              {isEn ? "Reset default" : "Lepas confetti"}
+            </button>
+          )}
+        </div>
+
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {confettis.map((item) => {
+            const owned = unlocked.has(item.id);
+            const equipped = stats.equipped_confetti === item.id;
+            const canAfford = points >= item.cost;
+            return (
+              <div
+                key={item.id}
+                className={`flex flex-col items-center gap-2 rounded-xl border-2 p-3 text-center transition ${
+                  equipped
+                    ? "border-charcoal-text bg-lime-accent/15"
+                    : "border-warm-gray bg-warm-cream/40"
+                }`}
+              >
+                <div
+                  className={`h-7 w-14 rounded-full border-2 border-charcoal-text ${item.previewClass}`}
+                  aria-hidden="true"
+                />
+                <div className="text-[11px] font-bold text-medium-gray">
+                  {isEn ? item.nameEn : item.nameId}
+                </div>
+                {isOwner ? (
+                  equipped ? (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-charcoal-text px-2.5 py-1 text-[11px] font-bold text-lime-accent">
+                      <Check size={12} weight="bold" />
+                      {isEn ? "Equipped" : "Dipakai"}
+                    </span>
+                  ) : owned ? (
+                    <button
+                      type="button"
+                      onClick={() => handleAction("equip", item)}
+                      disabled={loadingId !== null}
+                      className="w-full rounded-full border border-charcoal-text bg-pure-white py-1 text-[11px] font-extrabold transition hover:bg-light-beige cursor-pointer disabled:opacity-50"
+                    >
+                      {loadingId === item.id ? "..." : isEn ? "Equip" : "Pakai"}
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => handleAction("buy", item)}
+                      disabled={loadingId !== null || !canAfford}
+                      className={`w-full rounded-full border py-1 text-[11px] font-extrabold transition ${
+                        canAfford
+                          ? "border-charcoal-text bg-lime-accent text-charcoal-text hover:bg-lime-deep cursor-pointer"
+                          : "border-warm-gray bg-light-beige text-medium-gray cursor-not-allowed"
+                      }`}
+                    >
+                      {loadingId === item.id ? "..." : `${item.cost} pts`}
+                    </button>
+                  )
+                ) : (
+                  <span className="text-[11px] font-semibold text-medium-gray">
+                    {equipped ? (isEn ? "Equipped" : "Dipakai") : owned ? (isEn ? "Owned" : "Dimiliki") : `${item.cost} pts`}
+                  </span>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Special Profile Badges */}
+      <div className="mt-5">
+        <div className="mb-2.5 flex items-center justify-between">
+          <h3 className="text-xs font-black uppercase tracking-wider text-medium-gray">
+            {isEn ? "Special Badges" : "Badge Gelar Khusus"}
+          </h3>
+          {isOwner && stats.equipped_badge && (
+            <button
+              type="button"
+              onClick={() => handleAction("unequip", undefined, "badge")}
+              disabled={loadingId !== null}
+              className="text-xs font-bold text-medium-gray underline hover:text-charcoal-text cursor-pointer"
+            >
+              {isEn ? "Reset default" : "Lepas badge"}
+            </button>
+          )}
+        </div>
+
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {badges.map((item) => {
+            const owned = unlocked.has(item.id);
+            const equipped = stats.equipped_badge === item.id;
+            const canAfford = points >= item.cost;
+            return (
+              <div
+                key={item.id}
+                className={`flex flex-col items-center gap-2 rounded-xl border-2 p-3 text-center transition ${
+                  equipped
+                    ? "border-charcoal-text bg-lime-accent/15"
+                    : "border-warm-gray bg-warm-cream/40"
+                }`}
+              >
+                <span className={`rounded-full border border-charcoal-text px-2.5 py-0.5 text-[11px] font-black ${item.previewClass}`}>
+                  {isEn ? item.nameEn : item.nameId}
+                </span>
+                {isOwner ? (
+                  equipped ? (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-charcoal-text px-2.5 py-1 text-[11px] font-bold text-lime-accent">
+                      <Check size={12} weight="bold" />
+                      {isEn ? "Equipped" : "Dipakai"}
+                    </span>
+                  ) : owned ? (
+                    <button
+                      type="button"
+                      onClick={() => handleAction("equip", item)}
+                      disabled={loadingId !== null}
+                      className="w-full rounded-full border border-charcoal-text bg-pure-white py-1 text-[11px] font-extrabold transition hover:bg-light-beige cursor-pointer disabled:opacity-50"
+                    >
+                      {loadingId === item.id ? "..." : isEn ? "Equip" : "Pakai"}
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => handleAction("buy", item)}
+                      disabled={loadingId !== null || !canAfford}
+                      className={`w-full rounded-full border py-1 text-[11px] font-extrabold transition ${
+                        canAfford
+                          ? "border-charcoal-text bg-lime-accent text-charcoal-text hover:bg-lime-deep cursor-pointer"
+                          : "border-warm-gray bg-light-beige text-medium-gray cursor-not-allowed"
+                      }`}
+                    >
+                      {loadingId === item.id ? "..." : `${item.cost} pts`}
+                    </button>
+                  )
+                ) : (
+                  <span className="text-[11px] font-semibold text-medium-gray">
+                    {equipped ? (isEn ? "Equipped" : "Dipakai") : owned ? (isEn ? "Owned" : "Dimiliki") : `${item.cost} pts`}
                   </span>
                 )}
               </div>

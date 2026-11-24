@@ -1,17 +1,28 @@
 "use client";
 
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
 import { computeResultBadges, type AchievementBadge } from "@/lib/achievements";
 import { avatarColor, initials } from "@/lib/avatar";
+import { getNameColorClass } from "@/lib/cosmetics";
 import type { Player, Room, RouteStep } from "@/lib/types";
 import { translations } from "@/lib/translations";
 import { getPlayerToken } from "@/lib/client-id";
 import { useUiLang } from "@/lib/use-ui-lang";
 import { Trophy } from "@phosphor-icons/react";
+import PlayerAvatar from "./PlayerAvatar";
 
 import RouteReplay from "./RouteReplay";
+
+type PlayerCosmeticsMap = Record<
+  string,
+  {
+    equipped_avatar: string;
+    equipped_frame: string;
+    equipped_name_color: string;
+  }
+>;
 
 interface ResultsProps {
   room: Room;
@@ -50,6 +61,20 @@ export default function Results({
 
   // Top 3 untuk podium (kalau jumlahnya cukup).
   const podium = ranked.slice(0, 3);
+
+  const [cosmeticsMap, setCosmeticsMap] = useState<PlayerCosmeticsMap>({});
+  useEffect(() => {
+    const usernames = Array.from(
+      new Set(room.players.filter((p) => !p.isBot).map((p) => p.username)),
+    );
+    if (usernames.length === 0) return;
+    fetch(`/api/room/cosmetics?usernames=${encodeURIComponent(usernames.join(","))}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data?.cosmetics) setCosmeticsMap(data.cosmetics);
+      })
+      .catch(() => {});
+  }, [room.players]);
 
   // ------- Action: main lagi (host) -------
   const playAgainBusy = useRef(false);
@@ -210,7 +235,7 @@ export default function Results({
 
         {/* ====== Podium top-3 ====== */}
         {podium.length >= 2 && winner && (
-          <Podium podium={podium} currentClientId={currentClientId} language={language} room={room} />
+          <Podium podium={podium} currentClientId={currentClientId} language={language} room={room} cosmeticsMap={cosmeticsMap} />
         )}
 
         {/* ====== Leaderboard penuh ====== */}
@@ -235,6 +260,7 @@ export default function Results({
                 isWinner={parsedWinnerId === row.player.clientId}
                 winnerId={parsedWinnerId}
                 language={language}
+                cosmeticsMap={cosmeticsMap}
               />
             ))}
           </ol>
@@ -405,11 +431,13 @@ function Podium({
   currentClientId,
   language,
   room,
+  cosmeticsMap,
 }: {
   podium: RankedPlayer[];
   currentClientId: string;
   language: "id" | "en";
   room: Room;
+  cosmeticsMap: PlayerCosmeticsMap;
 }) {
   // Tampilkan urutan: 2 - 1 - 3 supaya juara di tengah.
   const arranged = [podium[1] ?? null, podium[0] ?? null, podium[2] ?? null];
@@ -436,28 +464,34 @@ function Podium({
         const isMe = room.gameMode === "relay"
           ? room.players.find(p => p.clientId === currentClientId)?.team === row.player.clientId
           : row.player.clientId === currentClientId;
-        const color = avatarColor(row.player.username);
+        const cosmetic = cosmeticsMap[row.player.username];
+        const nameColor = getNameColorClass(cosmetic?.equipped_name_color);
 
         return (
           <div
             key={row.player.clientId}
             className="flex flex-1 flex-col items-center gap-2"
           >
-            <div
-              className="flex h-10 w-10 items-center justify-center rounded-full text-sm font-black text-warm-cream sm:h-12 sm:w-12 sm:text-base"
-              style={{
-                backgroundColor: avatarColor(row.player.username),
-                border: "2px solid var(--color-charcoal-text)",
-              }}
-              aria-hidden="true"
-            >
-              {room.gameMode === "relay" ? "TM" : initials(row.player.username)}
-            </div>
+            {room.gameMode === "relay" ? (
+              <div
+                className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-charcoal-text bg-charcoal-text text-xs font-black text-lime-accent sm:h-12 sm:w-12"
+                aria-hidden="true"
+              >
+                TM
+              </div>
+            ) : (
+              <PlayerAvatar
+                username={row.player.username}
+                avatarId={cosmetic?.equipped_avatar}
+                frameId={cosmetic?.equipped_frame}
+                size="md"
+              />
+            )}
             <div
               className="text-center font-extrabold text-charcoal-text"
               style={{ fontSize: "12px", lineHeight: 1.1 }}
             >
-              <span className="block truncate max-w-[80px] sm:max-w-[160px]">
+              <span className={`block truncate max-w-[80px] sm:max-w-[160px] ${nameColor}`}>
                 {row.player.username}
               </span>
               {isMe && (
@@ -528,6 +562,7 @@ interface LeaderboardRowProps {
   isWinner: boolean;
   winnerId: string | null;
   language: "id" | "en";
+  cosmeticsMap: PlayerCosmeticsMap;
 }
 
 function LeaderboardRow({
@@ -538,9 +573,11 @@ function LeaderboardRow({
   isWinner,
   winnerId,
   language,
+  cosmeticsMap,
 }: LeaderboardRowProps) {
   const { player, steps, finishTimeSec } = row;
-  const color = avatarColor(player.username);
+  const cosmetic = cosmeticsMap[player.username];
+  const nameColor = getNameColorClass(cosmetic?.equipped_name_color);
   const achievementBadges = computeResultBadges({
     player,
     route: row.route,
@@ -577,17 +614,16 @@ function LeaderboardRow({
         {position}
       </span>
 
-      <span
-        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-charcoal-text text-xs font-extrabold uppercase text-pure-white"
-        style={{ background: color }}
-        aria-hidden="true"
-      >
-        {initials(player.username)}
-      </span>
+      <PlayerAvatar
+        username={player.username}
+        avatarId={cosmetic?.equipped_avatar}
+        frameId={cosmetic?.equipped_frame}
+        size="sm"
+      />
 
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2 font-extrabold text-charcoal-text text-sm">
-          <span className="truncate">{player.username}</span>
+          <span className={`truncate ${nameColor}`}>{player.username}</span>
           {isMe && (
             <span className="bg-charcoal-text text-warm-cream font-black text-[10px] px-2 py-0.5 rounded-full">
               {language === "en" ? "YOU" : "KAMU"}
