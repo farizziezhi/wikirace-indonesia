@@ -170,6 +170,32 @@ function SoloPlayContent() {
     }
   }, [finished]);
 
+  const [ctrlFWarning, setCtrlFWarning] = useState(false);
+
+  // Blokir Ctrl+F / Cmd+F / Ctrl+G / F3 di mode Solo & Daily Challenge
+  useEffect(() => {
+    if (finished) return;
+    let hideTimer: number | null = null;
+    function handleKeyDown(e: KeyboardEvent) {
+      const keyLower = e.key.toLowerCase();
+      const isSearchShortcut =
+        ((e.ctrlKey || e.metaKey) && (keyLower === "f" || keyLower === "g")) ||
+        e.key === "F3";
+      if (isSearchShortcut) {
+        e.preventDefault();
+        e.stopPropagation();
+        setCtrlFWarning(true);
+        if (hideTimer) window.clearTimeout(hideTimer);
+        hideTimer = window.setTimeout(() => setCtrlFWarning(false), 3000);
+      }
+    }
+    window.addEventListener("keydown", handleKeyDown, true);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown, true);
+      if (hideTimer) window.clearTimeout(hideTimer);
+    };
+  }, [finished]);
+
   const timerRef = useRef<number | null>(null);
 
   // Timer logic for both modes (used to count time-attack or track duration in free-roam)
@@ -285,15 +311,15 @@ ${playFreeTitle} https://wikiraceid.web.id`;
 
   if (!startArticle || !endArticle) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-warm-cream px-6">
-        <div className="text-center chunky p-6 bg-pure-white max-w-sm">
-          <p className="text-charcoal-text font-bold" style={{ fontSize: "16px" }}>
+      <main className="dot-bg flex min-h-screen items-center justify-center bg-warm-cream px-6">
+        <div className="max-w-sm rounded-2xl border-2 border-charcoal-text border-b-4 bg-pure-white p-6 text-center">
+          <p className="text-base font-bold text-charcoal-text">
             {uiLanguage === "en" ? "Invalid practice session. Start from Solo Lobby." : "Sesi latihan tidak valid. Mulai dari Lobby Solo."}
           </p>
           <button
             type="button"
             onClick={() => router.push("/solo")}
-            className="btn-primary mt-4 w-full"
+            className="mt-4 w-full rounded-full border-2 border-charcoal-text border-b-4 bg-lime-accent py-2.5 text-sm font-black text-charcoal-text transition hover:bg-lime-deep cursor-pointer"
           >
             {uiLanguage === "en" ? "Back to Lobby" : "Kembali ke Lobby"}
           </button>
@@ -306,6 +332,20 @@ ${playFreeTitle} https://wikiraceid.web.id`;
     <main className="flex min-h-screen flex-col bg-warm-cream">
       {/* Dynamic Confetti Shower */}
       <Confetti active={finished} />
+
+      {/* Anti-Cheat Ctrl+F Floating Toast */}
+      {ctrlFWarning && (
+        <div
+          role="alert"
+          className="fixed inset-x-0 top-4 z-50 mx-auto max-w-[420px] px-4 pointer-events-none"
+        >
+          <div className="rounded-full border-2 border-charcoal-text border-b-4 bg-burnt-orange px-4 py-2.5 text-center text-xs font-extrabold text-pure-white shadow-lg">
+            {uiLanguage === "en"
+              ? "Word search (Ctrl+F) is disabled during the race!"
+              : "Pencarian kata (Ctrl+F) dilarang saat bermain!"}
+          </div>
+        </div>
+      )}
 
       {/* INSTRUMENT HUD PANEL */}
       <header className="sticky top-0 z-30 bg-charcoal-text text-warm-cream shadow-lifted">

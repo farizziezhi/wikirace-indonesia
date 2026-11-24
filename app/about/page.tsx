@@ -47,7 +47,7 @@ export default function AboutPage() {
 
           {/* Header */}
           <div className="border-b border-warm-cream/15 pb-4 flex flex-col sm:flex-row sm:items-center gap-4">
-            <div className="p-3 bg-lime-accent text-charcoal-text rounded-2xl border-2 border-charcoal-text shadow-[3px_3px_0px_#000] w-fit shrink-0">
+            <div className="p-3 bg-lime-accent text-charcoal-text rounded-2xl border-2 border-charcoal-text border-b-4 w-fit shrink-0">
               <Info size={32} weight="fill" />
             </div>
             <div>
@@ -141,10 +141,7 @@ export default function AboutPage() {
           </div>
 
           {/* Contact CTA */}
-          <div
-            className="bg-charcoal-text text-warm-cream p-5 border-3 border-charcoal-text shadow-[5px_5px_0px_#000] flex flex-col sm:flex-row items-center justify-between gap-4"
-            style={{ borderRadius: "var(--radius-input)" }}
-          >
+          <div className="flex flex-col items-center justify-between gap-4 rounded-2xl border-2 border-charcoal-text border-b-4 bg-warm-cream p-5 text-charcoal-text sm:flex-row">
             <div className="flex items-center gap-3">
               <EnvelopeSimple
                 size={28}
@@ -157,8 +154,7 @@ export default function AboutPage() {
             </div>
             <Link
               href={`/contact`}
-              className="chunky-press bg-burnt-orange text-warm-cream hover:bg-[#d95d1a] py-2.5 px-5 text-xs font-extrabold border-2 border-charcoal-text whitespace-nowrap"
-              style={{ borderRadius: "var(--radius-button)" }}
+              className="whitespace-nowrap rounded-full border-2 border-charcoal-text border-b-3 bg-burnt-orange px-5 py-2 text-xs font-extrabold text-pure-white transition hover:brightness-105 active:translate-y-0.5"
             >
               {mounted && isEn ? "Contact Us →" : "Hubungi Kami →"}
             </Link>

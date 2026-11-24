@@ -84,7 +84,7 @@ function ContactContent() {
 
           {/* Header */}
           <div className="border-b border-warm-cream/15 pb-4 flex flex-col sm:flex-row sm:items-center gap-4">
-            <div className="p-3 bg-lime-accent text-charcoal-text rounded-2xl border-2 border-charcoal-text shadow-[3px_3px_0px_#000] w-fit shrink-0">
+            <div className="p-3 bg-lime-accent text-charcoal-text rounded-2xl border-2 border-charcoal-text border-b-4 w-fit shrink-0">
               <EnvelopeSimple size={32} weight="fill" />
             </div>
             <div>
@@ -192,8 +192,7 @@ function ContactContent() {
                 </p>
                 <button
                   onClick={() => setStatus("idle")}
-                  className="chunky-press btn-white py-2 px-5 text-xs font-extrabold border-2 border-charcoal-text mt-2"
-                  style={{ borderRadius: "var(--radius-button)" }}
+                  className="mt-2 rounded-full border-2 border-charcoal-text border-b-3 bg-pure-white px-5 py-2 text-xs font-extrabold text-charcoal-text transition hover:bg-light-beige active:translate-y-0.5 cursor-pointer"
                 >
                   {mounted && isEn ? "Send Another Message" : "Kirim Pesan Lagi"}
                 </button>
@@ -286,19 +285,16 @@ function ContactContent() {
                 </div>
 
                 {status === "error" && (
-                  <div
-                    className="bg-burnt-orange/15 text-burnt-orange border border-burnt-orange/30 p-3 text-xs font-mono font-bold"
-                    style={{ borderRadius: "var(--radius-subtle)" }}
-                  >
-                    ⚠️ {errorMsg}
+                  <div className="flex items-center gap-2 rounded-xl border border-burnt-orange/40 bg-burnt-orange/10 p-3 text-xs font-bold text-burnt-orange">
+                    <WarningCircle size={15} weight="bold" className="shrink-0" />
+                    <span>{errorMsg}</span>
                   </div>
                 )}
 
                 <button
                   type="submit"
                   disabled={status === "loading"}
-                  className="chunky-press btn-primary py-3 px-5 text-sm font-extrabold border-2 border-charcoal-text flex items-center justify-center gap-2 disabled:opacity-60"
-                  style={{ borderRadius: "var(--radius-button)" }}
+                  className="flex items-center justify-center gap-2 rounded-full border-2 border-charcoal-text border-b-4 bg-lime-accent px-5 py-3 text-sm font-black text-charcoal-text transition hover:bg-lime-deep active:translate-y-0.5 cursor-pointer disabled:opacity-60"
                 >
                   {status === "loading" ? (
                     <>

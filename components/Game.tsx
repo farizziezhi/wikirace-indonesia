@@ -100,13 +100,7 @@ const MiniLeaderboard = memo(
         <button
           type="button"
           onClick={() => setIsExpanded(true)}
-          className={`fixed right-3 ${topClass} z-35 flex items-center justify-center bg-charcoal-text text-warm-cream chunky-press`}
-          style={{
-            width: 44,
-            height: 44,
-            borderRadius: "9999px",
-            boxShadow: "var(--shadow-floating)",
-          }}
+          className={`fixed right-3 ${topClass} z-35 flex h-11 w-11 items-center justify-center rounded-full border-2 border-charcoal-text border-b-3 bg-charcoal-text text-warm-cream shadow-md transition hover:bg-charcoal-deep active:translate-y-0.5 cursor-pointer`}
           aria-label={uiLang === "en" ? "Open Scoreboard" : "Buka Papan Skor"}
         >
           <Trophy size={18} weight="bold" className="text-lime-accent" />
@@ -393,19 +387,11 @@ const GameHeader = memo(
                 type="button"
                 onClick={handlePitStopClick}
                 disabled={isPitStopDisabled}
-                className="chunky-press bg-playdate-yellow text-charcoal-text transition disabled:opacity-60 cursor-pointer font-extrabold"
-                style={{
-                  border: "1px solid var(--color-warm-gray)",
-                  borderRadius: "var(--radius-button)",
-                  padding: "8px 12px",
-                  fontSize: "13px",
-                }}
+                className="inline-flex h-9 items-center justify-center gap-1.5 rounded-full border-2 border-charcoal-text border-b-3 bg-lime-accent px-3.5 text-xs font-extrabold text-charcoal-text transition hover:bg-lime-deep active:translate-y-0.5 cursor-pointer disabled:opacity-60"
                 title={uiLang === "en" ? "Activate power-up to gain a tactical advantage" : "Aktifkan power-up untuk mendapatkan keuntungan taktis"}
               >
-                <span className="flex items-center gap-1.5 justify-center">
-                  <Lightning size={14} weight="fill" />
-                  <span>{uiLang === "en" ? "USE POWER-UP" : "GUNAKAN POWER-UP"}</span>
-                </span>
+                <Lightning size={14} weight="fill" />
+                <span>{uiLang === "en" ? "Power-Up" : "Power-Up"}</span>
               </button>
             )}
 
@@ -414,19 +400,11 @@ const GameHeader = memo(
                 type="button"
                 onClick={handleHelpClick}
                 disabled={isHelpDisabled}
-                className="chunky-press bg-pure-white text-charcoal-text transition disabled:opacity-60 cursor-pointer font-bold"
-                style={{
-                  border: "1px solid var(--color-warm-gray)",
-                  borderRadius: "var(--radius-button)",
-                  padding: "8px 12px",
-                  fontSize: "13px",
-                }}
+                className="inline-flex h-9 items-center justify-center gap-1.5 rounded-full border-2 border-charcoal-text border-b-3 bg-pure-white px-3.5 text-xs font-extrabold text-charcoal-text transition hover:bg-light-beige active:translate-y-0.5 cursor-pointer disabled:opacity-60"
                 title={uiLang === "en" ? "Return to starting article (penalty suspension)" : "Kembali ke awal artikel (denda suspension)"}
               >
-                <span className="flex items-center gap-1.5 justify-center">
-                  <ArrowCounterClockwise size={14} weight="bold" />
-                  <span>{uiLang === "en" ? "Back to Start" : "Kembali ke Awal"}</span>
-                </span>
+                <ArrowCounterClockwise size={14} weight="bold" />
+                <span>{uiLang === "en" ? "Back to Start" : "Kembali ke Awal"}</span>
               </button>
             )}
 
@@ -1292,58 +1270,50 @@ export default function Game({
 
       {/* Main Pit Stop Strategy Screen Overlay */}
       {pitActive && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-charcoal-deep/80 p-4 sm:p-6 text-warm-cream backdrop-blur-xs">
-          <div className="relative w-full max-w-[640px] bg-charcoal-deep border-2 border-lime-accent border-b-4 rounded-2xl p-6 text-center flex flex-col gap-6 shadow-2xl">
-
-
-            <div className="mt-2 flex flex-col items-center gap-1">
-              <h2 className="font-mono font-black text-2xl text-lime-accent uppercase tracking-wider animate-pulse">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-charcoal-text/75 p-4 backdrop-blur-[2px] sm:p-6">
+          <div className="relative flex w-full max-w-[620px] flex-col gap-5 rounded-2xl border-2 border-charcoal-text border-b-4 bg-pure-white p-6 text-center text-charcoal-text shadow-2xl">
+            <div className="flex flex-col items-center gap-1">
+              <h2 className="text-xl font-black tracking-tight text-charcoal-text">
                 {translations[uiLang].pitInClickTitle}
               </h2>
-              <p className="text-sm font-semibold opacity-70">
+              <p className="text-xs font-semibold text-medium-gray">
                 {translations[uiLang].pitInClickDesc}
               </p>
             </div>
 
-            {/* Gigantic Ticking Timer */}
-            <div className="flex flex-col items-center justify-center py-4 bg-charcoal-text rounded-2xl border-2 border-warm-cream/15">
-              <div className="font-mono font-black text-6xl text-lime-accent tracking-tighter tabular-nums animate-pulse">
+            {/* Ticking Timer */}
+            <div className="flex flex-col items-center justify-center rounded-2xl border-2 border-charcoal-deep bg-charcoal-text py-4">
+              <div className="font-mono text-5xl font-black tracking-tighter tabular-nums text-lime-accent">
                 {pitTimeLeft.toFixed(1)}s
               </div>
-              <span className="font-mono font-bold text-xs uppercase tracking-widest text-warm-cream/50 mt-1">
-                {uiLang === "en" ? "LIMIT TIME FOR SELECTION" : "BATAS WAKTU MEMILIH"}
+              <span className="mt-1 font-mono text-[11px] font-bold uppercase tracking-widest text-warm-cream/70">
+                {uiLang === "en" ? "Time left to choose" : "Batas waktu memilih"}
               </span>
             </div>
 
             {/* Power-Up Card Selector Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-left">
+            <div className="grid grid-cols-1 gap-3 text-left sm:grid-cols-3">
               {/* Soft Power-up Card */}
               <button
                 key="soft-powerup"
                 type="button"
-                onClick={() => {
-                  setSelectedPowerUp("soft");
-                }}
-                className={`relative text-left p-3.5 flex flex-col gap-2 transition select-none border ${
+                onClick={() => setSelectedPowerUp("soft")}
+                className={`relative flex flex-col gap-2 rounded-xl border-2 p-3.5 text-left transition select-none cursor-pointer ${
                   selectedPowerUp === "soft"
-                    ? "bg-burnt-orange text-warm-cream border-lime-accent scale-[1.03] shadow-none translate-y-[2px]"
-                    : "bg-charcoal-text border-warm-cream/20 text-warm-cream hover:border-warm-cream/40 hover:scale-[1.01]"
+                    ? "border-charcoal-text border-b-4 bg-lime-accent/25 text-charcoal-text"
+                    : "border-warm-gray bg-warm-cream/40 text-charcoal-text hover:border-charcoal-text/50"
                 }`}
-                style={{
-                  borderRadius: "var(--radius-button)",
-                  borderWidth: selectedPowerUp === "soft" ? "3px" : "1px",
-                }}
               >
-                <div className="font-mono font-black text-xs sm:text-[13px] flex items-center justify-between w-full gap-1">
+                <div className="flex w-full items-center justify-between gap-1 text-xs font-black">
                   <span>{translations[uiLang].linkPreviewTitle}</span>
                   {selectedPowerUp === "soft" && (
-                    <span className="shrink-0 bg-lime-accent text-charcoal-text font-black text-[9px] px-1.5 py-0.5 rounded border border-charcoal-text shadow-[2px_2px_0px_#000] uppercase tracking-wider animate-pulse flex items-center gap-1">
+                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-charcoal-text px-2 py-0.5 text-[10px] font-black text-lime-accent">
                       <Check size={10} weight="bold" />
-                      <span>{uiLang === "en" ? "CHOSEN" : "TERPILIH"}</span>
+                      <span>{uiLang === "en" ? "Picked" : "Dipilih"}</span>
                     </span>
                   )}
                 </div>
-                <p className="text-[11px] leading-relaxed opacity-85 font-semibold mt-1">
+                <p className="text-[11px] font-medium leading-relaxed text-medium-gray">
                   {translations[uiLang].linkPreviewDesc}
                 </p>
               </button>
@@ -1352,29 +1322,23 @@ export default function Game({
               <button
                 key="medium-powerup"
                 type="button"
-                onClick={() => {
-                  setSelectedPowerUp("medium");
-                }}
-                className={`relative text-left p-3.5 flex flex-col gap-2 transition select-none border ${
+                onClick={() => setSelectedPowerUp("medium")}
+                className={`relative flex flex-col gap-2 rounded-xl border-2 p-3.5 text-left transition select-none cursor-pointer ${
                   selectedPowerUp === "medium"
-                    ? "bg-playdate-yellow text-charcoal-text border-lime-accent scale-[1.03] shadow-none translate-y-[2px]"
-                    : "bg-charcoal-text border-warm-cream/20 text-warm-cream hover:border-warm-cream/40 hover:scale-[1.01]"
+                    ? "border-charcoal-text border-b-4 bg-lime-accent/25 text-charcoal-text"
+                    : "border-warm-gray bg-warm-cream/40 text-charcoal-text hover:border-charcoal-text/50"
                 }`}
-                style={{
-                  borderRadius: "var(--radius-button)",
-                  borderWidth: selectedPowerUp === "medium" ? "3px" : "1px",
-                }}
               >
-                <div className="font-mono font-black text-xs sm:text-[13px] flex items-center justify-between w-full gap-1">
+                <div className="flex w-full items-center justify-between gap-1 text-xs font-black">
                   <span>{translations[uiLang].bypassBanTitle}</span>
                   {selectedPowerUp === "medium" && (
-                    <span className="shrink-0 bg-lime-accent text-charcoal-text font-black text-[9px] px-1.5 py-0.5 rounded border border-charcoal-text shadow-[2px_2px_0px_#000] uppercase tracking-wider animate-pulse flex items-center gap-1">
+                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-charcoal-text px-2 py-0.5 text-[10px] font-black text-lime-accent">
                       <Check size={10} weight="bold" />
-                      <span>{uiLang === "en" ? "CHOSEN" : "TERPILIH"}</span>
+                      <span>{uiLang === "en" ? "Picked" : "Dipilih"}</span>
                     </span>
                   )}
                 </div>
-                <p className="text-[11px] leading-relaxed opacity-85 font-semibold mt-1">
+                <p className="text-[11px] font-medium leading-relaxed text-medium-gray">
                   {translations[uiLang].bypassBanDesc}
                 </p>
               </button>
@@ -1383,59 +1347,54 @@ export default function Game({
               <button
                 key="hard-powerup"
                 type="button"
-                onClick={() => {
-                  setSelectedPowerUp("hard");
-                }}
-                className={`relative text-left p-3.5 flex flex-col gap-2 transition select-none border ${
+                onClick={() => setSelectedPowerUp("hard")}
+                className={`relative flex flex-col gap-2 rounded-xl border-2 p-3.5 text-left transition select-none cursor-pointer ${
                   selectedPowerUp === "hard"
-                    ? "bg-pure-white text-charcoal-text border-lime-accent scale-[1.03] shadow-none translate-y-[2px]"
-                    : "bg-charcoal-text border-warm-cream/20 text-warm-cream hover:border-warm-cream/40 hover:scale-[1.01]"
+                    ? "border-charcoal-text border-b-4 bg-lime-accent/25 text-charcoal-text"
+                    : "border-warm-gray bg-warm-cream/40 text-charcoal-text hover:border-charcoal-text/50"
                 }`}
-                style={{
-                  borderRadius: "var(--radius-button)",
-                  borderWidth: selectedPowerUp === "hard" ? "3px" : "1px",
-                }}
               >
-                <div className="font-mono font-black text-xs sm:text-[13px] flex items-center justify-between w-full gap-1">
+                <div className="flex w-full items-center justify-between gap-1 text-xs font-black">
                   <span>{translations[uiLang].obstructTitle}</span>
                   {selectedPowerUp === "hard" && (
-                    <span className="shrink-0 bg-lime-accent text-charcoal-text font-black text-[9px] px-1.5 py-0.5 rounded border border-charcoal-text shadow-[2px_2px_0px_#000] uppercase tracking-wider animate-pulse flex items-center gap-1">
+                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-charcoal-text px-2 py-0.5 text-[10px] font-black text-lime-accent">
                       <Check size={10} weight="bold" />
-                      <span>{uiLang === "en" ? "CHOSEN" : "TERPILIH"}</span>
+                      <span>{uiLang === "en" ? "Picked" : "Dipilih"}</span>
                     </span>
                   )}
                 </div>
-                <p className="text-[11px] leading-relaxed opacity-85 font-semibold mt-1">
+                <p className="text-[11px] font-medium leading-relaxed text-medium-gray">
                   {translations[uiLang].obstructDesc}
                 </p>
               </button>
             </div>
 
-            {/* Strategy Console Bar */}
-            <div className="border-t border-warm-cream/10 pt-4">
+            {/* Strategy Status Bar */}
+            <div className="border-t border-warm-gray pt-3">
               <div
-                className={`font-mono text-sm uppercase tracking-wider font-extrabold p-3.5 flex justify-between items-center transition-all duration-300 border ${
-                  selectedPowerUp === "soft"
-                    ? "bg-burnt-orange text-warm-cream border-pure-white shadow-[2px_2px_0px_#000]"
-                    : selectedPowerUp === "medium"
-                      ? "bg-playdate-yellow text-charcoal-text border-pure-white shadow-[2px_2px_0px_#000]"
-                      : selectedPowerUp === "hard"
-                        ? "bg-pure-white text-charcoal-text border-pure-white shadow-[2px_2px_0px_#000]"
-                        : "bg-charcoal-text text-burnt-orange border-burnt-orange animate-pulse"
+                className={`flex flex-wrap items-center justify-between gap-2 rounded-xl border-2 px-4 py-3 text-xs font-extrabold transition ${
+                  selectedPowerUp
+                    ? "border-charcoal-text bg-lime-accent text-charcoal-text"
+                    : "border-burnt-orange/40 bg-burnt-orange/10 text-burnt-orange"
                 }`}
-                style={{ borderRadius: "var(--radius-button)" }}
               >
-                <div className="flex items-center gap-2">
-                  <span>{uiLang === "en" ? "POWER-UP:" : "POWER-UP:"}</span>
-                  <span className="font-black underline decoration-2">
-                    {selectedPowerUp 
-                      ? (selectedPowerUp === "soft" ? "LINK PREVIEW" : selectedPowerUp === "medium" ? "BYPASS BAN" : "OBSTRUCT")
-                      : (uiLang === "en" ? "SELECT POWER-UP!" : "PILIH POWER-UP!")}
+                <div className="flex items-center gap-1.5">
+                  <span>POWER-UP:</span>
+                  <span className="font-black">
+                    {selectedPowerUp
+                      ? selectedPowerUp === "soft"
+                        ? "LINK PREVIEW"
+                        : selectedPowerUp === "medium"
+                          ? "BYPASS BAN"
+                          : "OBSTRUCT"
+                      : uiLang === "en"
+                        ? "SELECT POWER-UP"
+                        : "PILIH POWER-UP"}
                   </span>
                 </div>
-                <span className="text-xs opacity-90 font-bold">
-                  {uiLang === "en" ? "AUTO-ACTIVATE AT " : "OTOMATIS AKTIF PADA "}
-                  <span className="font-black tabular-nums">{pitTimeLeft.toFixed(1)}s</span>
+                <span className="font-mono text-xs font-bold tabular-nums">
+                  {uiLang === "en" ? "Auto-activate in " : "Otomatis aktif dalam "}
+                  {pitTimeLeft.toFixed(1)}s
                 </span>
               </div>
             </div>

@@ -2,6 +2,7 @@
 
 import { memo, useEffect, useRef, useState } from "react";
 import DOMPurify from "dompurify";
+import { Prohibit } from "@phosphor-icons/react";
 
 import type { WikiLanguage } from "@/lib/types";
 import { extractArticleTitle, fetchArticleHtml } from "@/lib/wikipedia";
@@ -334,18 +335,21 @@ function WikiArticle({
     <div className="relative flex flex-col">
       {bannedWarningTitle && (
         <div
-          className="absolute inset-0 z-50 flex items-center justify-center bg-charcoal-text/70 p-6 animate-pulse"
-          style={{ borderRadius: "var(--radius-input)" }}
+          role="alertdialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-charcoal-text/70 backdrop-blur-[2px] p-4"
         >
-          <div
-            className="chunky bg-burnt-orange p-6 text-warm-cream max-w-sm w-full text-center border-4 border-charcoal-text shadow-[6px_6px_0px_#000]"
-            style={{ borderRadius: "var(--radius-input)" }}
-          >
-            <div className="text-4xl mb-2" aria-hidden>⚠️</div>
-            <h3 className="font-black text-lg uppercase tracking-wider text-playdate-yellow">
-              {uiLanguage === "en" ? "BANNED ARTICLE!" : "ARTIKEL DI-BAN!"}
+          <div className="flex w-full max-w-sm flex-col items-center gap-3 rounded-2xl border-2 border-charcoal-text border-b-4 bg-pure-white p-6 text-center text-charcoal-text shadow-xl">
+            <div
+              className="flex h-12 w-12 items-center justify-center rounded-full border-2 border-charcoal-text bg-burnt-orange/15 text-burnt-orange"
+              aria-hidden="true"
+            >
+              <Prohibit size={24} weight="bold" />
+            </div>
+            <h3 className="text-base font-black uppercase tracking-wide text-burnt-orange">
+              {uiLanguage === "en" ? "Banned Article" : "Artikel Dilarang"}
             </h3>
-            <p className="text-sm font-extrabold mt-2 leading-relaxed">
+            <p className="text-sm font-semibold leading-relaxed text-medium-gray">
               {uiLanguage === "en"
                 ? `"${bannedWarningTitle}" is forbidden in this room!`
                 : `"${bannedWarningTitle}" dilarang di room ini!`}
@@ -453,11 +457,10 @@ function WikiArticle({
 
       {hoverSummary && (
         <div
-          className="fixed z-[100] max-w-[280px] p-3 chunky bg-playdate-yellow text-charcoal-text text-xs font-semibold pointer-events-none shadow-[4px_4px_0px_#000] border-2 border-charcoal-text"
+          className="fixed z-[100] max-w-[280px] rounded-xl border-2 border-charcoal-text border-b-4 bg-pure-white p-3 text-xs font-semibold text-charcoal-text shadow-lg pointer-events-none"
           style={{
             left: Math.min(window.innerWidth - 300, hoverSummary.x + 12),
             top: Math.min(window.innerHeight - 150, hoverSummary.y + 12),
-            borderRadius: "var(--radius-button)",
           }}
         >
           {hoverSummary.loading ? (

@@ -21,7 +21,7 @@ export default function TermsPage() {
     <StaticPageShell backLabel={mounted && isEn ? "Home" : "Beranda"}>
       <section className="static-card relative overflow-hidden flex flex-col gap-6">
           <div className="border-b border-warm-cream/15 pb-4 flex flex-col sm:flex-row sm:items-center gap-4">
-            <div className="p-3 bg-lime-accent text-charcoal-text rounded-2xl border-2 border-charcoal-text shadow-[3px_3px_0px_#000] w-fit shrink-0">
+            <div className="p-3 bg-lime-accent text-charcoal-text rounded-2xl border-2 border-charcoal-text border-b-4 w-fit shrink-0">
               <Gavel size={32} weight="fill" />
             </div>
             <div>
@@ -129,11 +129,11 @@ export default function TermsPage() {
                     </>
                   )}
                 </ul>
-                <div className="mt-4 p-3 bg-burnt-orange/10 border-l-3 border-burnt-orange rounded-r-xl">
-                  <p className="text-burnt-orange font-bold font-mono uppercase text-xs">
+                <div className="mt-4 rounded-xl border border-burnt-orange/40 bg-burnt-orange/10 p-3">
+                  <p className="text-xs font-bold text-burnt-orange">
                     {mounted && isEn 
-                      ? "⚠️ Abuse of the above items may result in account suspension and permanent ELO deletion without prior notice." 
-                      : "⚠️ Penyalahgunaan poin di atas dapat berakibat pada pemblokiran akun dan penghapusan ELO secara permanen tanpa pemberitahuan."}
+                      ? "Abuse of the above items may result in account suspension and permanent ELO deletion without prior notice." 
+                      : "Penyalahgunaan poin di atas dapat berakibat pada pemblokiran akun dan penghapusan ELO secara permanen tanpa pemberitahuan."}
                   </p>
                 </div>
               </div>

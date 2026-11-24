@@ -43,7 +43,7 @@ function DisclaimerContent() {
 
           {/* Header */}
           <div className="border-b border-warm-cream/15 pb-4 flex flex-col sm:flex-row sm:items-center gap-4">
-            <div className="p-3 bg-playdate-yellow text-charcoal-text rounded-2xl border-2 border-charcoal-text shadow-[3px_3px_0px_#000] w-fit shrink-0">
+            <div className="p-3 bg-lime-accent text-charcoal-text rounded-2xl border-2 border-charcoal-text border-b-4 w-fit shrink-0">
               <Warning size={32} weight="fill" />
             </div>
             <div>
