@@ -1,4 +1,4 @@
-export type CosmeticKind = "avatar" | "frame" | "color" | "confetti" | "badge";
+export type CosmeticKind = "avatar" | "frame" | "color" | "confetti" | "badge" | "sfx";
 
 export interface CosmeticItem {
   id: string;
@@ -273,6 +273,40 @@ export const COSMETICS: CosmeticItem[] = [
     nameId: "Sultan Wiki",
     nameEn: "Wiki Sovereign",
     cost: 750,
+    previewClass: "bg-charcoal-text text-lime-accent",
+  },
+
+  // ===== Victory SFX Themes =====
+  {
+    id: "sfx_chiptune",
+    kind: "sfx",
+    nameId: "8-Bit Arkade",
+    nameEn: "8-Bit Arcade",
+    cost: 250,
+    previewClass: "bg-lime-accent text-charcoal-text",
+  },
+  {
+    id: "sfx_cyber",
+    kind: "sfx",
+    nameId: "Cyber Synth",
+    nameEn: "Cyber Synth",
+    cost: 350,
+    previewClass: "bg-cyan-100 text-[#0E7490]",
+  },
+  {
+    id: "sfx_gamelan",
+    kind: "sfx",
+    nameId: "Gong Nusantara",
+    nameEn: "Nusantara Gong",
+    cost: 500,
+    previewClass: "bg-amber-100 text-[#B45309]",
+  },
+  {
+    id: "sfx_brass",
+    kind: "sfx",
+    nameId: "Royal Brass",
+    nameEn: "Royal Brass",
+    cost: 700,
     previewClass: "bg-charcoal-text text-lime-accent",
   },
 ];

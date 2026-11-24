@@ -103,6 +103,7 @@ async function initDb() {
     "UPDATE player_stats SET equipped_avatar = 'avatar_wikibot' WHERE equipped_avatar IS NULL OR equipped_avatar = '';",
     "ALTER TABLE player_stats ADD COLUMN equipped_confetti TEXT DEFAULT '';",
     "ALTER TABLE player_stats ADD COLUMN equipped_badge TEXT DEFAULT '';",
+    "ALTER TABLE player_stats ADD COLUMN equipped_sfx TEXT DEFAULT '';",
   ];
   for (const sql of migrations) {
     try {

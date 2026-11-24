@@ -30,7 +30,8 @@ export async function POST(request: NextRequest) {
       body.kind === "frame" ||
       body.kind === "color" ||
       body.kind === "confetti" ||
-      body.kind === "badge"
+      body.kind === "badge" ||
+      body.kind === "sfx"
         ? body.kind
         : null;
     if (!kind) {

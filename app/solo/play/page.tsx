@@ -90,22 +90,24 @@ function SoloPlayContent() {
     }
   }, [finished, isDaily]);
 
-  useEffect(() => {
-    if (finished) {
-      playVictoryChime();
-      playConfettiPop();
-    }
-  }, [finished]);
-
   const [ctrlFWarning, setCtrlFWarning] = useState(false);
   const [confettiId, setConfettiId] = useState<string>("");
+  const [sfxId, setSfxId] = useState<string>("");
+
+  useEffect(() => {
+    if (finished) {
+      playVictoryChime(sfxId);
+      playConfettiPop();
+    }
+  }, [finished, sfxId]);
 
   useEffect(() => {
     fetch("/api/auth")
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
-        if (data?.loggedIn && data.stats?.equipped_confetti) {
-          setConfettiId(data.stats.equipped_confetti);
+        if (data?.loggedIn) {
+          if (data.stats?.equipped_confetti) setConfettiId(data.stats.equipped_confetti);
+          if (data.stats?.equipped_sfx) setSfxId(data.stats.equipped_sfx);
         }
       })
       .catch(() => {});

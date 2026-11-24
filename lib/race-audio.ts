@@ -168,32 +168,79 @@ export function playBannedBeep(): void {
   osc.stop(now + 0.25);
 }
 
-export function playVictoryChime(): void {
+export function playVictoryChime(sfxId?: string | null): void {
   if (isAudioMuted() || !isRaceAudioUnlocked()) return;
 
   const ctx = getAudioContext();
   if (!ctx || ctx.state !== "running") return;
 
   const now = ctx.currentTime;
-  const notes = [261.63, 329.63, 392.00, 523.25]; // C4, E4, G4, C5
-  notes.forEach((freq, idx) => {
+
+  const playNote = (
+    freq: number,
+    offset: number,
+    dur: number,
+    type: OscillatorType,
+    peak = 0.08,
+  ) => {
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
-
-    osc.type = "triangle";
-    osc.frequency.value = freq;
-
-    const start = now + idx * 0.08;
+    const start = now + offset;
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, start);
     gain.gain.setValueAtTime(0.0001, start);
-    gain.gain.exponentialRampToValueAtTime(0.08, start + 0.02);
-    gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.22);
-
+    gain.gain.exponentialRampToValueAtTime(peak, start + 0.018);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
     osc.connect(gain);
     gain.connect(ctx.destination);
-
     osc.start(start);
-    osc.stop(start + 0.25);
+    osc.stop(start + dur + 0.03);
+  };
+
+  if (sfxId === "sfx_chiptune") {
+    // 8-Bit Arcade Fanfare
+    [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5].forEach((f, i) => {
+      playNote(f, i * 0.065, i === 5 ? 0.3 : 0.11, "square", 0.06);
+    });
+    return;
+  }
+
+  if (sfxId === "sfx_cyber") {
+    // Cyber Synth Rising Arpeggio
+    [440, 554.37, 659.25, 880, 1108.73, 1318.5].forEach((f, i) => {
+      playNote(f, i * 0.055, 0.24, "sawtooth", 0.05);
+      playNote(f * 2, i * 0.055 + 0.02, 0.2, "triangle", 0.03);
+    });
+    return;
+  }
+
+  if (sfxId === "sfx_gamelan") {
+    // Nusantara Pentatonic + Deep Gong Resonance
+    playNote(130.81, 0, 0.8, "sine", 0.14);
+    [293.66, 329.63, 392.0, 440.0, 587.33].forEach((f, i) => {
+      playNote(f, 0.04 + i * 0.09, 0.38, "sine", 0.075);
+    });
+    return;
+  }
+
+  if (sfxId === "sfx_brass") {
+    // Royal Brass Chord Fanfare
+    [261.63, 329.63, 392.0].forEach((f) => playNote(f, 0, 0.18, "sawtooth", 0.04));
+    [392.0, 493.88, 587.33].forEach((f) => playNote(f, 0.16, 0.45, "sawtooth", 0.05));
+    playNote(783.99, 0.16, 0.45, "triangle", 0.07);
+    return;
+  }
+
+  // Default: Classic WikiRace Fanfare
+  const notes = [261.63, 329.63, 392.0, 523.25]; // C4, E4, G4, C5
+  notes.forEach((freq, idx) => {
+    playNote(freq, idx * 0.08, 0.22, "triangle", 0.08);
   });
+}
+
+export async function previewVictorySfx(sfxId?: string | null): Promise<void> {
+  await unlockRaceAudio();
+  playVictoryChime(sfxId);
 }
 
 export function playPitRadioClick(): void {

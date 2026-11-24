@@ -171,6 +171,7 @@ export interface PlayerStats {
   equipped_name_color?: string;
   equipped_confetti?: string;
   equipped_badge?: string;
+  equipped_sfx?: string;
   avg_clicks?: number;
   best_duration?: number | null;
   daily_completed_count?: number;
@@ -212,7 +213,7 @@ export async function getPlayerStats(username: string): Promise<PlayerStats> {
       sql: `SELECT username, elo, games_played, wins, losses, equipped_title,
                    daily_streak, last_daily_challenge_completed_at,
                    points, unlocked_cosmetics, equipped_avatar, equipped_frame, equipped_name_color,
-                   equipped_confetti, equipped_badge
+                   equipped_confetti, equipped_badge, equipped_sfx
             FROM player_stats WHERE username = :username`,
       args: { username },
     }),
@@ -249,8 +250,8 @@ export async function getPlayerStats(username: string): Promise<PlayerStats> {
     if (userCheck.rows.length > 0) {
       // Buat data baru jika pengguna terdaftar tetapi belum memiliki catatan statistik
       await turso.execute({
-        sql: `INSERT INTO player_stats (username, elo, games_played, wins, losses, equipped_title, daily_streak, last_daily_challenge_completed_at, points, unlocked_cosmetics, equipped_avatar, equipped_frame, equipped_name_color, equipped_confetti, equipped_badge)
-              VALUES (:username, 1200, 0, 0, 0, '', 0, '', 0, '[]', 'avatar_wikibot', '', '', '', '')`,
+        sql: `INSERT INTO player_stats (username, elo, games_played, wins, losses, equipped_title, daily_streak, last_daily_challenge_completed_at, points, unlocked_cosmetics, equipped_avatar, equipped_frame, equipped_name_color, equipped_confetti, equipped_badge, equipped_sfx)
+              VALUES (:username, 1200, 0, 0, 0, '', 0, '', 0, '[]', 'avatar_wikibot', '', '', '', '', '')`,
         args: { username },
       });
     }
@@ -270,6 +271,7 @@ export async function getPlayerStats(username: string): Promise<PlayerStats> {
       equipped_name_color: "",
       equipped_confetti: "",
       equipped_badge: "",
+      equipped_sfx: "",
       avg_clicks: avgClicks,
       best_duration: bestDuration,
       daily_completed_count: dailyCompletedCount,
@@ -293,6 +295,7 @@ export async function getPlayerStats(username: string): Promise<PlayerStats> {
     equipped_name_color: row.equipped_name_color ? String(row.equipped_name_color) : "",
     equipped_confetti: row.equipped_confetti ? String(row.equipped_confetti) : "",
     equipped_badge: row.equipped_badge ? String(row.equipped_badge) : "",
+    equipped_sfx: row.equipped_sfx ? String(row.equipped_sfx) : "",
     avg_clicks: avgClicks,
     best_duration: bestDuration,
     daily_completed_count: dailyCompletedCount,
@@ -543,6 +546,7 @@ export async function getPlayersCosmetics(
       equipped_frame: string;
       equipped_name_color: string;
       equipped_confetti: string;
+      equipped_sfx: string;
     }
   >
 > {
@@ -555,7 +559,7 @@ export async function getPlayersCosmetics(
   });
 
   const res = await turso.execute({
-    sql: `SELECT username, equipped_avatar, equipped_frame, equipped_name_color, equipped_confetti
+    sql: `SELECT username, equipped_avatar, equipped_frame, equipped_name_color, equipped_confetti, equipped_sfx
           FROM player_stats WHERE username IN (${placeholders})`,
     args,
   });
@@ -567,6 +571,7 @@ export async function getPlayersCosmetics(
       equipped_frame: string;
       equipped_name_color: string;
       equipped_confetti: string;
+      equipped_sfx: string;
     }
   > = {};
   for (const row of res.rows) {
@@ -576,6 +581,7 @@ export async function getPlayersCosmetics(
       equipped_frame: row.equipped_frame ? String(row.equipped_frame) : "",
       equipped_name_color: row.equipped_name_color ? String(row.equipped_name_color) : "",
       equipped_confetti: row.equipped_confetti ? String(row.equipped_confetti) : "",
+      equipped_sfx: row.equipped_sfx ? String(row.equipped_sfx) : "",
     };
   }
   return map;
@@ -585,7 +591,7 @@ export async function updatePlayerCosmetic(
   username: string,
   cosmeticId: string,
   action: "buy" | "equip" | "unequip",
-  kind: "avatar" | "frame" | "color" | "confetti" | "badge",
+  kind: "avatar" | "frame" | "color" | "confetti" | "badge" | "sfx",
   cost: number,
 ): Promise<{ ok: boolean; error?: string; stats?: PlayerStats }> {
   await ensureDbInitialized();
@@ -600,7 +606,9 @@ export async function updatePlayerCosmetic(
           ? "equipped_name_color"
           : kind === "confetti"
             ? "equipped_confetti"
-            : "equipped_badge";
+            : kind === "badge"
+              ? "equipped_badge"
+              : "equipped_sfx";
 
   if (action === "unequip") {
     const emptyVal = kind === "avatar" ? "initials" : "";

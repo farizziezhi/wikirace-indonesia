@@ -9,7 +9,7 @@ import { getConfettiColors, getNameColorClass } from "@/lib/cosmetics";
 import type { Player, Room, RouteStep } from "@/lib/types";
 import { translations } from "@/lib/translations";
 import { getPlayerToken } from "@/lib/client-id";
-import { playConfettiPop } from "@/lib/race-audio";
+import { playConfettiPop, playVictoryChime } from "@/lib/race-audio";
 import { useUiLang } from "@/lib/use-ui-lang";
 import { Trophy } from "@phosphor-icons/react";
 import ConfettiShower from "./ConfettiShower";
@@ -24,6 +24,7 @@ type PlayerCosmeticsMap = Record<
     equipped_frame: string;
     equipped_name_color: string;
     equipped_confetti: string;
+    equipped_sfx: string;
   }
 >;
 
@@ -66,24 +67,34 @@ export default function Results({
   const podium = ranked.slice(0, 3);
 
   const [cosmeticsMap, setCosmeticsMap] = useState<PlayerCosmeticsMap>({});
+  const [cosmeticsLoaded, setCosmeticsLoaded] = useState(false);
   useEffect(() => {
     const usernames = Array.from(
       new Set(room.players.filter((p) => !p.isBot).map((p) => p.username)),
     );
-    if (usernames.length === 0) return;
+    if (usernames.length === 0) {
+      setCosmeticsLoaded(true);
+      return;
+    }
     fetch(`/api/room/cosmetics?usernames=${encodeURIComponent(usernames.join(","))}`)
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
         if (data?.cosmetics) setCosmeticsMap(data.cosmetics);
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => setCosmeticsLoaded(true));
   }, [room.players]);
 
+  const victoryFxPlayedRef = useRef(false);
   useEffect(() => {
-    if (winner) {
-      playConfettiPop();
+    if (!winner || !cosmeticsLoaded || victoryFxPlayedRef.current) return;
+    victoryFxPlayedRef.current = true;
+    playConfettiPop();
+    const sfx = cosmeticsMap[winner.player.username]?.equipped_sfx;
+    if (sfx) {
+      playVictoryChime(sfx);
     }
-  }, [winner]);
+  }, [winner, cosmeticsLoaded, cosmeticsMap]);
 
   const winnerConfettiId = winner
     ? cosmeticsMap[winner.player.username]?.equipped_confetti

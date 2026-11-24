@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Coins, Sparkle } from "@phosphor-icons/react";
+import { Check, Coins, Sparkle, SpeakerHigh } from "@phosphor-icons/react";
 import { COSMETICS, type CosmeticItem, type CosmeticKind } from "@/lib/cosmetics";
+import { previewVictorySfx } from "@/lib/race-audio";
 import PlayerAvatar from "@/components/PlayerAvatar";
 
 interface CosmeticsStats {
@@ -13,6 +14,7 @@ interface CosmeticsStats {
   equipped_name_color?: string;
   equipped_confetti?: string;
   equipped_badge?: string;
+  equipped_sfx?: string;
 }
 
 interface CosmeticsShopProps {
@@ -42,6 +44,7 @@ export default function CosmeticsShop({
   const colors = COSMETICS.filter((c) => c.kind === "color");
   const confettis = COSMETICS.filter((c) => c.kind === "confetti");
   const badges = COSMETICS.filter((c) => c.kind === "badge");
+  const sfxList = COSMETICS.filter((c) => c.kind === "sfx");
 
   async function handleAction(
     action: "buy" | "equip" | "unequip",
@@ -501,6 +504,90 @@ export default function CosmeticsShop({
                 <span className={`rounded-full border border-charcoal-text px-2.5 py-0.5 text-[11px] font-black ${item.previewClass}`}>
                   {isEn ? item.nameEn : item.nameId}
                 </span>
+                {isOwner ? (
+                  equipped ? (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-charcoal-text px-2.5 py-1 text-[11px] font-bold text-lime-accent">
+                      <Check size={12} weight="bold" />
+                      {isEn ? "Equipped" : "Dipakai"}
+                    </span>
+                  ) : owned ? (
+                    <button
+                      type="button"
+                      onClick={() => handleAction("equip", item)}
+                      disabled={loadingId !== null}
+                      className="w-full rounded-full border border-charcoal-text bg-pure-white py-1 text-[11px] font-extrabold transition hover:bg-light-beige cursor-pointer disabled:opacity-50"
+                    >
+                      {loadingId === item.id ? "..." : isEn ? "Equip" : "Pakai"}
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => handleAction("buy", item)}
+                      disabled={loadingId !== null || !canAfford}
+                      className={`w-full rounded-full border py-1 text-[11px] font-extrabold transition ${
+                        canAfford
+                          ? "border-charcoal-text bg-lime-accent text-charcoal-text hover:bg-lime-deep cursor-pointer"
+                          : "border-warm-gray bg-light-beige text-medium-gray cursor-not-allowed"
+                      }`}
+                    >
+                      {loadingId === item.id ? "..." : `${item.cost} pts`}
+                    </button>
+                  )
+                ) : (
+                  <span className="text-[11px] font-semibold text-medium-gray">
+                    {equipped ? (isEn ? "Equipped" : "Dipakai") : owned ? (isEn ? "Owned" : "Dimiliki") : `${item.cost} pts`}
+                  </span>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Victory SFX Themes */}
+      <div className="mt-5">
+        <div className="mb-2.5 flex items-center justify-between">
+          <h3 className="text-xs font-black uppercase tracking-wider text-medium-gray">
+            {isEn ? "Victory Sound (SFX)" : "Suara Kemenangan (SFX)"}
+          </h3>
+          {isOwner && stats.equipped_sfx && (
+            <button
+              type="button"
+              onClick={() => handleAction("unequip", undefined, "sfx")}
+              disabled={loadingId !== null}
+              className="text-xs font-bold text-medium-gray underline hover:text-charcoal-text cursor-pointer"
+            >
+              {isEn ? "Reset default" : "Pakai default"}
+            </button>
+          )}
+        </div>
+
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {sfxList.map((item) => {
+            const owned = unlocked.has(item.id);
+            const equipped = stats.equipped_sfx === item.id;
+            const canAfford = points >= item.cost;
+            return (
+              <div
+                key={item.id}
+                className={`flex flex-col items-center gap-2 rounded-xl border-2 p-3 text-center transition ${
+                  equipped
+                    ? "border-charcoal-text bg-lime-accent/15"
+                    : "border-warm-gray bg-warm-cream/40"
+                }`}
+              >
+                <button
+                  type="button"
+                  onClick={() => void previewVictorySfx(item.id)}
+                  className={`inline-flex items-center gap-1 rounded-full border border-charcoal-text px-2.5 py-1 text-[11px] font-black transition hover:brightness-95 cursor-pointer ${item.previewClass}`}
+                  title={isEn ? "Preview sound" : "Tes suara"}
+                >
+                  <SpeakerHigh size={13} weight="bold" />
+                  <span>{isEn ? "Test" : "Tes"}</span>
+                </button>
+                <div className="text-[11px] font-bold text-medium-gray">
+                  {isEn ? item.nameEn : item.nameId}
+                </div>
                 {isOwner ? (
                   equipped ? (
                     <span className="inline-flex items-center gap-1 rounded-full bg-charcoal-text px-2.5 py-1 text-[11px] font-bold text-lime-accent">
