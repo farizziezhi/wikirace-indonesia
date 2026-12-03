@@ -42,8 +42,8 @@ export const FEATURED_ARTICLES: BlogArticleSummary[] = [
     language: "id",
   },
   {
-    slug: "what-is-wikirace-complete-guide",
-    title: "What Is WikiRace? Complete Beginner's Guide",
+    slug: "what-is-wikirace",
+    title: "What is WikiRace? A Complete Guide for Beginners",
     summary:
       "Everything you need to know about Wikipedia speedrunning — rules, six degrees of separation, and how to finish your first race fast.",
     category: "Guide",
@@ -54,8 +54,8 @@ export const FEATURED_ARTICLES: BlogArticleSummary[] = [
     language: "en",
   },
   {
-    slug: "5-winning-wikirace-strategies",
-    title: "5 Winning WikiRace Strategies to Beat Any Opponent",
+    slug: "5-winning-strategies-wikirace",
+    title: "5 Winning Strategies for WikiRace",
     summary:
       "Master country hubs, historical timelines, and broad category bridges to cut clicks and climb the Ranked ELO ladder.",
     category: "Strategy",
