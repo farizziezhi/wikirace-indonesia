@@ -13,6 +13,8 @@ export interface BlogArticle {
   language?: "id" | "en";
 }
 
+export type BlogArticleSummary = Omit<BlogArticle, "content">;
+
 /**
  * Daftar semua artikel blog.
  * Konten disimpan sebagai data statis untuk performa SSG maksimal.
@@ -301,6 +303,21 @@ export function getAllArticles(): BlogArticle[] {
     (a, b) =>
       new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime()
   );
+}
+
+/** Ambil ringkasan semua artikel tanpa HTML konten penuh (ringan untuk SSR & listing). */
+export function getAllArticleSummaries(): BlogArticleSummary[] {
+  return getAllArticles().map((article) => ({
+    slug: article.slug,
+    title: article.title,
+    summary: article.summary,
+    category: article.category,
+    author: article.author,
+    publishedAt: article.publishedAt,
+    updatedAt: article.updatedAt,
+    readingTime: article.readingTime,
+    language: article.language,
+  }));
 }
 
 /** Ambil satu artikel berdasarkan slug. */

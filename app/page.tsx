@@ -575,6 +575,18 @@ export default function HomePage() {
             </Link>
 
             <div className="flex shrink-0 items-center gap-2">
+              <Link
+                href="/guide"
+                className="hidden rounded-full border-2 border-charcoal-text/80 bg-pure-white/90 px-3 py-1.5 text-xs font-extrabold text-charcoal-text transition hover:bg-pure-white md:inline-flex"
+              >
+                {isEn ? "Guide" : "Panduan"}
+              </Link>
+              <Link
+                href="/blog"
+                className="hidden rounded-full border-2 border-charcoal-text/80 bg-pure-white/90 px-3 py-1.5 text-xs font-extrabold text-charcoal-text transition hover:bg-pure-white md:inline-flex"
+              >
+                Blog
+              </Link>
               <AudioToggleWidget />
               <LanguageToggle onChange={setUiLang} />
 

@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, BookOpen, CaretDown, Fire, Trophy } from "@phosphor-icons/react";
+import { ArrowRight, BookOpen, CaretDown, Clock, Fire, Trophy } from "@phosphor-icons/react";
 import { getNameColorClass } from "@/lib/cosmetics";
+import { FEATURED_ARTICLES } from "@/lib/featured-articles";
 import PlayerAvatar from "@/components/PlayerAvatar";
 
 export interface LeaderboardEntry {
@@ -118,6 +119,18 @@ export default function BelowFoldSections({
           q: "How does the ELO rating system work?",
           a: "Winning in Ranked matchmaking increases your ELO rating, while losing decreases it. The global leaderboard ranks players by highest ELO.",
         },
+        {
+          q: "How do Daily Challenges and WikiPoints work?",
+          a: "Every day at 00:00 WIB, a fresh global route appears. Your first run counts toward the Daily Leaderboard and earns WikiPoints (+100 to +200) to unlock avatars, frames, confetti themes, and victory sounds.",
+        },
+        {
+          q: "Why is Ctrl+F / word search blocked during races?",
+          a: "To keep matches fair, players must read and scan blue links manually. Pressing Ctrl+F or F3 in Multiplayer triggers an automatic server penalty cooldown.",
+        },
+        {
+          q: "What is the difference between Party and Relay mode?",
+          a: "Party lets 2-8 friends race head-to-head on custom routes with optional click/time limits or banned articles. Relay splits Team A vs Team B where teammates pass the baton at checkpoints.",
+        },
       ]
     : [
         {
@@ -132,7 +145,23 @@ export default function BelowFoldSections({
           q: "Bagaimana sistem penentuan peringkat ELO dihitung?",
           a: "Setiap kali menang di mode Ranked multiplayer, rating ELO naik; jika kalah, ELO turun. Papan peringkat diurutkan dari ELO tertinggi.",
         },
+        {
+          q: "Bagaimana cara kerja Tantangan Harian & WikiPoints?",
+          a: "Setiap pukul 00:00 WIB tersedia rute harian baru. Penyelesaian pertama masuk ke Papan Peringkat Harian dan memberi WikiPoints (+100 hingga +200) untuk membuka avatar, bingkai, confetti, dan suara kemenangan.",
+        },
+        {
+          q: "Mengapa fitur pencarian Ctrl+F dilarang saat bermain?",
+          a: "Agar balapan berlangsung adil, pemain wajib membaca cepat dan menelusuri tautan biru secara manual. Menekan Ctrl+F atau F3 di Multiplayer langsung memicu penalti waktu sementara dari server.",
+        },
+        {
+          q: "Apa bedanya mode Mabar (Party) dengan Estafet (Relay)?",
+          a: "Mode Mabar memungkinkan 2-8 teman balapan bebas dengan aturan kustom (batas klik, batas waktu, atau larang artikel). Mode Estafet membagi pemain menjadi Tim A vs Tim B untuk estafet melewati checkpoint.",
+        },
       ];
+
+  const featuredArticles = FEATURED_ARTICLES.filter(
+    (a) => (a.language || "id") === uiLang,
+  ).slice(0, 3);
 
   return (
     <div className="mx-auto flex w-full max-w-[560px] flex-col gap-12 pt-16 pb-16 sm:pt-24">
@@ -480,7 +509,49 @@ export default function BelowFoldSections({
         </div>
       </section>
 
-      {/* ===== 4. About & FAQ (Compact Accordion for SEO + Cleanliness) ===== */}
+      {/* ===== 4. Featured Blog & Strategy Articles ===== */}
+      <section aria-labelledby="featured-blog-heading" className="flex flex-col gap-3.5">
+        <div className="flex items-center justify-between">
+          <h2 id="featured-blog-heading" className="text-base font-black text-charcoal-text">
+            {isEn ? "Guides & Strategy Articles" : "Artikel & Strategi Pilihan"}
+          </h2>
+          <Link
+            href="/blog"
+            className="inline-flex items-center gap-1 text-xs font-bold text-charcoal-text/80 transition hover:text-charcoal-text hover:underline"
+          >
+            <span>{isEn ? "All articles" : "Semua artikel"}</span>
+            <ArrowRight size={13} weight="bold" />
+          </Link>
+        </div>
+
+        <div className="flex flex-col gap-2.5">
+          {featuredArticles.map((art) => (
+            <Link
+              key={art.slug}
+              href={`/blog/${art.slug}`}
+              className="group flex flex-col gap-1.5 rounded-2xl border-2 border-charcoal-text border-b-4 bg-pure-white p-4 text-charcoal-text transition hover:bg-light-beige/40"
+            >
+              <div className="flex items-center justify-between gap-2 text-[11px] font-bold text-medium-gray">
+                <span className="rounded-full bg-light-beige px-2.5 py-0.5 text-charcoal-text">
+                  {art.category}
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <Clock size={12} />
+                  <span>{art.readingTime}</span>
+                </span>
+              </div>
+              <h3 className="text-sm font-black leading-snug text-charcoal-text group-hover:underline">
+                {art.title}
+              </h3>
+              <p className="line-clamp-2 text-xs leading-relaxed text-medium-gray">
+                {art.summary}
+              </p>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* ===== 5. About & FAQ (Compact Accordion for SEO + Cleanliness) ===== */}
       <section aria-labelledby="about-heading" className="flex flex-col gap-4">
         <div className="rounded-2xl border border-warm-gray bg-pure-white p-5">
           <h2 id="about-heading" className="text-base font-black text-charcoal-text">
@@ -490,10 +561,10 @@ export default function BelowFoldSections({
             {isEn ? (
               <>
                 WikiRace Indonesia (also known as the <strong>Wikipedia Game</strong> or{" "}
-                <strong>Wiki Speedrun</strong>) is a free online game where players race from a
-                starting Wikipedia article to a target article using only blue hyperlinks. Available
-                in Indonesian and English Wikipedia, with Ranked ELO, Party rooms, Relay mode, and
-                Daily Challenges.
+                <strong>Wiki Speedrun</strong>) is a free educational web game where players race
+                from a starting Wikipedia article to a target article using only blue hyperlinks.
+                Available in Indonesian and English Wikipedia, with Ranked ELO, Party rooms, Relay
+                mode, and Daily Challenges.
               </>
             ) : (
               <>
@@ -502,6 +573,37 @@ export default function BelowFoldSections({
                 berlomba dari satu artikel Wikipedia ke artikel target hanya lewat tautan biru.
                 Mendukung Wikipedia Bahasa Indonesia dan Inggris, Ranked ELO, Mabar, Estafet, dan
                 Tantangan Harian.
+              </>
+            )}
+          </p>
+          <p className="mt-2.5 text-sm leading-relaxed text-medium-gray">
+            {isEn ? (
+              <>
+                Built to sharpen general knowledge, skimming speed, and associative thinking,
+                every race connects unexpected topics across history, science, geography, and
+                culture. Read our{" "}
+                <Link href="/guide" className="font-bold text-charcoal-text underline">
+                  full strategy guide
+                </Link>{" "}
+                or explore{" "}
+                <Link href="/blog" className="font-bold text-charcoal-text underline">
+                  40+ educational articles
+                </Link>{" "}
+                to master the fastest Wikipedia routes.
+              </>
+            ) : (
+              <>
+                Dirancang untuk melatih wawasan umum, kecepatan membaca (<em>skimming</em>), dan
+                penalaran asosiatif, setiap balapan menghubungkan topik sejarah, sains, geografi,
+                dan budaya secara tak terduga. Pelajari{" "}
+                <Link href="/guide" className="font-bold text-charcoal-text underline">
+                  panduan strategi lengkap
+                </Link>{" "}
+                atau baca{" "}
+                <Link href="/blog" className="font-bold text-charcoal-text underline">
+                  40+ artikel edukasi WikiRace
+                </Link>{" "}
+                untuk menguasai rute Wikipedia tercepat.
               </>
             )}
           </p>
