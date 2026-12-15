@@ -337,7 +337,7 @@ function WikiArticle({
         <div
           role="alertdialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-charcoal-text/70 backdrop-blur-[2px] p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-charcoal-text/80 p-4"
         >
           <div className="flex w-full max-w-sm flex-col items-center gap-3 rounded-2xl border-2 border-charcoal-text border-b-4 bg-pure-white p-6 text-center text-charcoal-text shadow-xl">
             <div

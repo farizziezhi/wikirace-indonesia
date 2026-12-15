@@ -183,10 +183,10 @@ function SoloPageContent() {
   }
 
   return (
-    <main className="dot-bg relative flex min-h-screen flex-col bg-warm-cream px-4 pb-20 sm:px-6">
+    <main className="dot-bg relative flex min-h-dvh flex-col bg-warm-cream px-4 pb-20 sm:px-6">
       {/* Countdown overlay */}
       {countdown !== null && (
-        <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-charcoal-deep/90 text-warm-cream backdrop-blur-md">
+        <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-charcoal-deep/92 text-warm-cream">
           <div className="text-center">
             <p className="mb-2 text-lg font-extrabold uppercase tracking-widest text-lime-accent">
               {selectedMode === "time-attack" ? "Time Attack" : "Free Roam"}
@@ -612,7 +612,7 @@ export default function SoloPage() {
   return (
     <Suspense
       fallback={
-        <main className="dot-bg flex min-h-screen items-center justify-center bg-warm-cream px-6">
+        <main className="dot-bg flex min-h-dvh items-center justify-center bg-warm-cream px-6">
           <p className="text-sm font-bold text-charcoal-text">Loading...</p>
         </main>
       }

@@ -73,11 +73,6 @@ export function HeroHorizon({ avatarId }: { avatarId?: string | null }) {
         className="block h-[84px] w-full sm:h-[112px]"
         fill="none"
       >
-        <defs>
-          <clipPath id="hero-runner-head-clip">
-            <rect x="4" y="4" width="40" height="40" rx="14" />
-          </clipPath>
-        </defs>
         {/* Distant soft cream-sage horizon band */}
         <path
           d="M0 78 Q180 56 360 72 T720 68 T1080 74 T1440 64 L1440 128 L0 128 Z"
@@ -133,71 +128,6 @@ export function HeroHorizon({ avatarId }: { avatarId?: string | null }) {
           </text>
         </g>
 
-        {/* Mascot: Hopping & walking Wiki-runner character matching player's equipped avatar */}
-        <g className="hero-mascot-patrol">
-          <g className="hero-mascot-bounce">
-            {/* Ground shadow */}
-            <ellipse cx="24" cy="54" rx="14" ry="4" fill="#282C20" opacity="0.22" />
-            {/* Little animated walking feet */}
-            <rect
-              className="hero-mascot-foot-left"
-              x="12"
-              y="42"
-              width="8"
-              height="8"
-              rx="3.5"
-              fill="#282C20"
-            />
-            <rect
-              className="hero-mascot-foot-right"
-              x="28"
-              y="42"
-              width="8"
-              height="8"
-              rx="3.5"
-              fill="#282C20"
-            />
-            {/* Equipped Cute Avatar Head/Body (native SVG elements inside clip) */}
-            <g clipPath="url(#hero-runner-head-clip)">
-              <g transform="translate(4 4) scale(0.833333)">
-                {avatarArt}
-              </g>
-            </g>
-            {/* Crisp outer outline around character badge */}
-            <rect
-              x="4"
-              y="4"
-              width="40"
-              height="40"
-              rx="14"
-              fill="none"
-              stroke="#282C20"
-              strokeWidth="3"
-            />
-            {/* Speed lines */}
-            <line
-              x1="-7"
-              y1="20"
-              x2="0"
-              y2="20"
-              stroke="#282C20"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-              opacity="0.45"
-            />
-            <line
-              x1="-10"
-              y1="28"
-              x2="-1"
-              y2="28"
-              stroke="#282C20"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-              opacity="0.3"
-            />
-          </g>
-        </g>
-
         {/* Center-right mini Wikipedia Globe */}
         <g transform="translate(880 42)">
           <circle cx="24" cy="28" r="21" fill="#F4F4ED" stroke="#282C20" strokeWidth="2.5" />
@@ -249,6 +179,33 @@ export function HeroHorizon({ avatarId }: { avatarId?: string | null }) {
         <line x1="0" y1="106" x2="1440" y2="106" stroke="#282C20" strokeWidth="3" />
         <line x1="0" y1="120" x2="1440" y2="120" stroke="#111112" strokeWidth="4" />
       </svg>
+
+      {/* GPU-composited HTML mascot runner overlay (prevents WebView SVG clipPath flicker) */}
+      <div className="hero-mascot-runner absolute bottom-[12px] left-1/2 -ml-5 sm:bottom-[18px] sm:-ml-6">
+        <div className="hero-mascot-bounce relative flex flex-col items-center">
+          {/* Speed lines */}
+          <div className="absolute top-3 -left-3 flex flex-col gap-1.5 opacity-45">
+            <span className="block h-[2px] w-2 rounded-full bg-charcoal-text" />
+            <span className="block h-[2px] w-2.5 -ml-0.5 rounded-full bg-charcoal-text opacity-70" />
+          </div>
+
+          {/* Avatar head */}
+          <div className="relative z-10 h-9 w-9 overflow-hidden rounded-[11px] border-[2.5px] border-charcoal-text bg-pure-white sm:h-10 sm:w-10 sm:rounded-[12px]">
+            <svg viewBox="0 0 48 48" className="h-full w-full" fill="none">
+              {avatarArt}
+            </svg>
+          </div>
+
+          {/* Walking feet */}
+          <div className="relative z-0 -mt-1 flex items-center gap-2">
+            <span className="hero-mascot-foot-left block h-2 w-2 rounded-full bg-charcoal-text" />
+            <span className="hero-mascot-foot-right block h-2 w-2 rounded-full bg-charcoal-text" />
+          </div>
+
+          {/* Ground shadow */}
+          <span className="mt-0.5 block h-1.5 w-6 rounded-full bg-charcoal-text/25" />
+        </div>
+      </div>
     </div>
   );
 }

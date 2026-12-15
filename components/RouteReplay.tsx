@@ -283,7 +283,7 @@ export default function RouteReplay({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex bg-charcoal-deep/75 p-3 backdrop-blur-xs sm:p-6"
+      className="fixed inset-0 z-50 flex bg-charcoal-deep/80 p-3 sm:p-6"
       role="dialog"
       aria-modal="true"
       aria-label={t.compareDesc}

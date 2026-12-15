@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { ArrowRight, CheckCircle, Fire, SignOut } from "@phosphor-icons/react";
 
@@ -19,8 +20,7 @@ import type { Room, WikiLanguage } from "@/lib/types";
 import AudioToggleWidget from "@/components/AudioToggleWidget";
 import LanguageToggle from "@/components/LanguageToggle";
 import PlayerAvatar from "@/components/PlayerAvatar";
-import AuthModal from "@/components/home/AuthModal";
-import ModeSheet, { type SheetMode } from "@/components/home/ModeSheet";
+import type { SheetMode } from "@/components/home/ModeSheet";
 import BelowFoldSections, {
   type DailyLeaderboardEntry,
   type DonatorEntry,
@@ -31,6 +31,13 @@ import {
   HeroHorizon,
   HeroSkyClouds,
 } from "@/components/home/HeroScene";
+
+const AuthModal = dynamic(() => import("@/components/home/AuthModal"), {
+  ssr: false,
+});
+const ModeSheet = dynamic(() => import("@/components/home/ModeSheet"), {
+  ssr: false,
+});
 
 const MAX_USERNAME_LENGTH = 20;
 
@@ -195,37 +202,68 @@ export default function HomePage() {
   useEffect(() => {
     clientIdRef.current = getOrCreateClientId();
 
-    window.setTimeout(() => {
-      setUsername(getSavedUsername());
-      setLanguage(getSavedLanguage());
-      setUiLang(getSavedUiLanguage());
-      setHydrated(true);
+    const savedUiLang = getSavedUiLanguage();
+    const initialLang = getSavedLanguage();
+    setUsername(getSavedUsername());
+    setLanguage(initialLang);
+    setUiLang(savedUiLang);
+    setHydrated(true);
 
-      try {
-        const fromQuery =
-          new URLSearchParams(window.location.search)
-            .get("room")
-            ?.trim()
-            .toUpperCase() ?? "";
-        if (/^[A-Z0-9]{6}$/.test(fromQuery)) {
-          setRoomCode(fromQuery);
-          setInvitedTo(fromQuery);
-          setSheetMode("invite");
-        }
-      } catch {
-        // ignore
+    try {
+      const url = new URL(window.location.href);
+      const fromQuery = url.searchParams.get("room")?.trim().toUpperCase() ?? "";
+      if (/^[A-Z0-9]{6}$/.test(fromQuery)) {
+        setRoomCode(fromQuery);
+        setInvitedTo(fromQuery);
+        setSheetMode("invite");
       }
 
-      try {
-        const saved = window.sessionStorage.getItem("wikirace:toast");
-        if (saved) {
-          setToast(saved);
-          window.sessionStorage.removeItem("wikirace:toast");
-        }
-      } catch {
-        // ignore
+      const authErr = url.searchParams.get("auth_error");
+      if (authErr) {
+        const isEnAuth = savedUiLang === "en";
+        const authErrMap: Record<string, string> = {
+          cancelled: isEnAuth ? "Google sign-in was cancelled." : "Login Google dibatalkan.",
+          oauth_denied: isEnAuth ? "Google sign-in was denied." : "Akses login Google ditolak.",
+          state_mismatch: isEnAuth
+            ? "Security session expired. Please try signing in again."
+            : "Sesi keamanan kedaluwarsa. Silakan coba masuk lagi.",
+          missing_code: isEnAuth ? "Google authorization code missing." : "Kode otorisasi Google tidak ditemukan.",
+          token_exchange: isEnAuth
+            ? "Could not verify Google login token. Please try again."
+            : "Gagal memverifikasi token Google. Silakan coba lagi.",
+          profile_failed: isEnAuth
+            ? "Failed to read your Google profile."
+            : "Gagal mengambil profil akun Google.",
+          username_collision: isEnAuth
+            ? "Could not allocate a unique username. Please sign up manually."
+            : "Gagal menyiapkan username unik. Silakan daftar manual.",
+          server_config: isEnAuth
+            ? "Google login is not configured on the server."
+            : "Login Google belum dikonfigurasi di server.",
+          server_error: isEnAuth
+            ? "Server error during Google sign-in. Please try again."
+            : "Terjadi gangguan server saat login Google. Coba lagi.",
+        };
+        setToast(
+          authErrMap[authErr] ??
+            (isEnAuth ? "Google sign-in failed. Please try again." : "Login Google gagal. Silakan coba lagi."),
+        );
+        url.searchParams.delete("auth_error");
+        window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
       }
-    }, 0);
+    } catch {
+      // ignore
+    }
+
+    try {
+      const saved = window.sessionStorage.getItem("wikirace:toast");
+      if (saved) {
+        setToast(saved);
+        window.sessionStorage.removeItem("wikirace:toast");
+      }
+    } catch {
+      // ignore
+    }
 
     const handleUiLangChange = (e: Event) => {
       setUiLang((e as CustomEvent).detail as "id" | "en");
@@ -235,7 +273,6 @@ export default function HomePage() {
     void checkAuthSession();
     void loadLeaderboard();
     void loadTopDonators();
-    const initialLang = getSavedLanguage();
     void loadDailyChallenge(initialLang);
     void loadDailyLeaderboard(initialLang);
 
@@ -676,18 +713,20 @@ export default function HomePage() {
           <HeroGroundDetails />
 
           <div className="relative z-10 mx-auto flex w-full max-w-[360px] flex-col items-center">
-            {/* Today's route chip */}
-            {dailyChallenge && (
-              <div className="mb-4 flex max-w-full items-center gap-2 rounded-full border border-warm-cream/20 bg-charcoal-deep/75 px-3.5 py-1.5 text-xs font-bold text-warm-cream">
-                <span className="max-w-[130px] truncate sm:max-w-[160px]">
-                  {dailyChallenge.startArticle.replace(/_/g, " ")}
-                </span>
-                <ArrowRight size={13} weight="bold" className="shrink-0 text-lime-accent" />
-                <span className="max-w-[130px] truncate text-lime-accent sm:max-w-[160px]">
-                  {dailyChallenge.endArticle.replace(/_/g, " ")}
-                </span>
-              </div>
-            )}
+            {/* Today's route chip (fixed min-height prevents CLS when dailyChallenge resolves) */}
+            <div className="mb-4 flex min-h-[34px] max-w-full items-center justify-center">
+              {dailyChallenge && (
+                <div className="flex max-w-full items-center gap-2 rounded-full border border-warm-cream/20 bg-charcoal-deep/75 px-3.5 py-1.5 text-xs font-bold text-warm-cream">
+                  <span className="max-w-[130px] truncate sm:max-w-[160px]">
+                    {dailyChallenge.startArticle.replace(/_/g, " ")}
+                  </span>
+                  <ArrowRight size={13} weight="bold" className="shrink-0 text-lime-accent" />
+                  <span className="max-w-[130px] truncate text-lime-accent sm:max-w-[160px]">
+                    {dailyChallenge.endArticle.replace(/_/g, " ")}
+                  </span>
+                </div>
+              )}
+            </div>
 
             {/* Stacked Mode Buttons */}
             <div className="flex w-full flex-col gap-3">
@@ -801,48 +840,52 @@ export default function HomePage() {
       </div>
 
       {/* ===== Mode Setup Sheet ===== */}
-      <ModeSheet
-        sheetMode={sheetMode}
-        uiLang={uiLang}
-        username={username}
-        maxUsernameLength={MAX_USERNAME_LENGTH}
-        roomCode={roomCode}
-        invitedTo={invitedTo}
-        language={language}
-        loggedInUsername={user?.username ?? null}
-        busy={busy}
-        actionMode={actionMode}
-        error={error}
-        focusRoomCode={focusRoomCode}
-        onUsernameChange={setUsername}
-        onRoomCodeChange={setRoomCode}
-        onLanguageChange={handleLanguageChange}
-        onMatchmaking={handleMatchmaking}
-        onCreate={handleCreate}
-        onJoin={handleJoin}
-        onSolo={handleSolo}
-        onOpenAuth={() => {
-          setSheetMode(null);
-          openAuth("login");
-        }}
-        onClose={closeSheet}
-      />
+      {sheetMode !== null && (
+        <ModeSheet
+          sheetMode={sheetMode}
+          uiLang={uiLang}
+          username={username}
+          maxUsernameLength={MAX_USERNAME_LENGTH}
+          roomCode={roomCode}
+          invitedTo={invitedTo}
+          language={language}
+          loggedInUsername={user?.username ?? null}
+          busy={busy}
+          actionMode={actionMode}
+          error={error}
+          focusRoomCode={focusRoomCode}
+          onUsernameChange={setUsername}
+          onRoomCodeChange={setRoomCode}
+          onLanguageChange={handleLanguageChange}
+          onMatchmaking={handleMatchmaking}
+          onCreate={handleCreate}
+          onJoin={handleJoin}
+          onSolo={handleSolo}
+          onOpenAuth={() => {
+            setSheetMode(null);
+            openAuth("login");
+          }}
+          onClose={closeSheet}
+        />
+      )}
 
       {/* ===== Auth Modal ===== */}
-      <AuthModal
-        open={showAuthModal}
-        uiLang={uiLang}
-        authType={authType}
-        authUsername={authUsername}
-        authPassword={authPassword}
-        authError={authError}
-        authLoading={authLoading}
-        onUsernameChange={setAuthUsername}
-        onPasswordChange={setAuthPassword}
-        onSwitchType={(t) => openAuth(t)}
-        onSubmit={handleAuthSubmit}
-        onClose={() => setShowAuthModal(false)}
-      />
+      {showAuthModal && (
+        <AuthModal
+          open={showAuthModal}
+          uiLang={uiLang}
+          authType={authType}
+          authUsername={authUsername}
+          authPassword={authPassword}
+          authError={authError}
+          authLoading={authLoading}
+          onUsernameChange={setAuthUsername}
+          onPasswordChange={setAuthPassword}
+          onSwitchType={(t) => openAuth(t)}
+          onSubmit={handleAuthSubmit}
+          onClose={() => setShowAuthModal(false)}
+        />
+      )}
     </main>
   );
 }

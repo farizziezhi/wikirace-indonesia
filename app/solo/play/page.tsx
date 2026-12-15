@@ -249,7 +249,7 @@ function SoloPlayContent() {
 
   if (!startArticle || !endArticle) {
     return (
-      <main className="dot-bg flex min-h-screen items-center justify-center bg-warm-cream px-6">
+      <main className="dot-bg flex min-h-dvh items-center justify-center bg-warm-cream px-6">
         <div className="max-w-sm rounded-2xl border-2 border-charcoal-text border-b-4 bg-pure-white p-6 text-center">
           <p className="text-base font-bold text-charcoal-text">
             {uiLanguage === "en" ? "Invalid practice session. Start from Solo Lobby." : "Sesi latihan tidak valid. Mulai dari Lobby Solo."}
@@ -267,7 +267,7 @@ function SoloPlayContent() {
   }
 
   return (
-    <main className="flex min-h-screen flex-col bg-warm-cream">
+    <main className="flex min-h-dvh flex-col bg-warm-cream">
       {/* Dynamic Confetti Shower */}
       <ConfettiShower active={finished} colors={getConfettiColors(confettiId)} />
 
@@ -359,7 +359,7 @@ function SoloPlayContent() {
 
       {/* VICTORY SCREEN OVERLAY (Clean Hopdown-aligned card) */}
       {finished && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-charcoal-deep/75 px-4 backdrop-blur-xs">
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-charcoal-deep/80 px-4">
           <div className="my-8 w-full max-w-[480px] rounded-2xl border-2 border-charcoal-text border-b-4 bg-pure-white p-6 text-charcoal-text shadow-xl">
             <div className="mb-5 text-center">
               <span className="inline-block rounded-full border border-charcoal-text bg-lime-accent px-3.5 py-1 text-xs font-black text-charcoal-text">
@@ -518,7 +518,7 @@ export default function SoloPlayPage() {
   return (
     <Suspense
       fallback={
-        <main className="flex min-h-screen items-center justify-center bg-warm-cream px-6">
+        <main className="flex min-h-dvh items-center justify-center bg-warm-cream px-6">
           <div className="text-center">
             <div
               className="border-charcoal-text border-t-transparent animate-spin w-8 h-8 mx-auto mb-3"

@@ -16,7 +16,7 @@ export default function GlobalError({
   }, [error]);
 
   return (
-    <main className="dot-bg flex min-h-screen items-center justify-center bg-warm-cream p-4">
+    <main className="dot-bg flex min-h-dvh items-center justify-center bg-warm-cream p-4">
       <div className="flex w-full max-w-md flex-col items-center gap-4 rounded-2xl border-2 border-charcoal-text border-b-4 bg-pure-white p-8 text-center text-charcoal-text">
         <div className="flex h-12 w-12 items-center justify-center rounded-2xl border-2 border-charcoal-text bg-burnt-orange/15 text-burnt-orange">
           <WarningCircle size={26} weight="bold" />

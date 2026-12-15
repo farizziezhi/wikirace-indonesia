@@ -316,7 +316,7 @@ export default function ProfilePage({ params }: { params: Promise<{ username: st
   }
 
   return (
-    <main className="dot-bg flex min-h-screen w-full flex-col bg-warm-cream px-4 pb-20 sm:px-6">
+    <main className="dot-bg flex min-h-dvh w-full flex-col bg-warm-cream px-4 pb-20 sm:px-6">
       {/* Top Bar */}
       <header className="mx-auto flex w-full max-w-[780px] items-center justify-between gap-3 py-4 sm:py-5">
         <Link

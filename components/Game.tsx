@@ -1139,7 +1139,7 @@ export default function Game({
             <div
               role="alertdialog"
               aria-modal="true"
-              className="fixed inset-0 z-50 flex items-center justify-center bg-charcoal-text/75 backdrop-blur-[2px] p-4 text-center"
+              className="fixed inset-0 z-50 flex items-center justify-center bg-charcoal-text/80 p-4 text-center"
             >
               <div className="flex w-full max-w-sm flex-col items-center gap-3.5 rounded-2xl border-2 border-charcoal-text border-b-4 bg-pure-white p-6 text-charcoal-text shadow-xl sm:p-7">
                 <div
@@ -1207,9 +1207,8 @@ export default function Game({
             <div
               className="fixed inset-0 z-45 flex flex-col items-center justify-center p-6 text-center"
               style={{
-                backgroundColor: `rgba(20, 20, 20, ${Math.max(0.4, (splatClicksLeft / 4) * 0.95)})`,
-                backdropFilter: `blur(${Math.max(0, splatClicksLeft * 2.5)}px)`,
-                transition: "background-color 0.2s, backdrop-filter 0.2s",
+                backgroundColor: `rgba(20, 20, 20, ${Math.max(0.55, (splatClicksLeft / 4) * 0.95)})`,
+                transition: "background-color 0.2s",
               }}
             >
               <div className="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
@@ -1270,7 +1269,7 @@ export default function Game({
 
       {/* Main Pit Stop Strategy Screen Overlay */}
       {pitActive && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-charcoal-text/75 p-4 backdrop-blur-[2px] sm:p-6">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-charcoal-text/80 p-4 sm:p-6">
           <div className="relative flex w-full max-w-[620px] flex-col gap-5 rounded-2xl border-2 border-charcoal-text border-b-4 bg-pure-white p-6 text-center text-charcoal-text shadow-2xl">
             <div className="flex flex-col items-center gap-1">
               <h2 className="text-xl font-black tracking-tight text-charcoal-text">

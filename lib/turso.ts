@@ -104,6 +104,9 @@ async function initDb() {
     "ALTER TABLE player_stats ADD COLUMN equipped_confetti TEXT DEFAULT '';",
     "ALTER TABLE player_stats ADD COLUMN equipped_badge TEXT DEFAULT '';",
     "ALTER TABLE player_stats ADD COLUMN equipped_sfx TEXT DEFAULT '';",
+    "ALTER TABLE users ADD COLUMN google_sub TEXT;",
+    "ALTER TABLE users ADD COLUMN email TEXT;",
+    "CREATE UNIQUE INDEX IF NOT EXISTS idx_users_google_sub ON users(google_sub) WHERE google_sub IS NOT NULL;",
   ];
   for (const sql of migrations) {
     try {

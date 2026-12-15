@@ -188,7 +188,7 @@ export default function ChatPanel({
       style={{
         width: "auto",
         maxWidth: 320,
-        maxHeight: "min(360px, calc(100vh - 100px))",
+        maxHeight: "min(360px, calc(100dvh - 100px))",
         zIndex: 35,
       }}
     >

@@ -16,7 +16,7 @@ export default function StaticPageShell({
   maxWidthClass = "max-w-[780px]",
 }: StaticPageShellProps) {
   return (
-    <main className="dot-bg flex min-h-screen flex-col items-center bg-warm-cream px-4 pb-20 sm:px-6">
+    <main className="dot-bg flex min-h-dvh flex-col items-center bg-warm-cream px-4 pb-20 sm:px-6">
       <header
         className={`mx-auto flex w-full ${maxWidthClass} items-center justify-between gap-3 py-4 sm:py-5`}
       >

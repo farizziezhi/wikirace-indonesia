@@ -168,7 +168,7 @@ export default function BelowFoldSections({
       {/* ===== 1. Tabbed Leaderboard Card (Hopdown style: Daily | Ranked) ===== */}
       <section
         aria-labelledby="leaderboard-heading"
-        className="overflow-hidden rounded-2xl border-2 border-charcoal-text border-b-4 bg-pure-white"
+        className="below-fold-section overflow-hidden rounded-2xl border-2 border-charcoal-text border-b-4 bg-pure-white"
       >
         <div className="border-b border-warm-gray px-5 pt-4 pb-3">
           {/* Tab Switcher */}
@@ -415,7 +415,7 @@ export default function BelowFoldSections({
       </section>
 
       {/* ===== 2. How to Play (Single responsive section) ===== */}
-      <section aria-labelledby="howto-heading" className="flex flex-col gap-4">
+      <section aria-labelledby="howto-heading" className="below-fold-section flex flex-col gap-4">
         <div className="flex items-center justify-between">
           <h2 id="howto-heading" className="text-base font-black text-charcoal-text">
             {isEn ? "How to play" : "Cara main"}
@@ -448,7 +448,7 @@ export default function BelowFoldSections({
       {/* ===== 3. Top Supporters / Donators Card ===== */}
       <section
         aria-labelledby="supporters-heading"
-        className="overflow-hidden rounded-2xl border-2 border-charcoal-text border-b-4 bg-pure-white"
+        className="below-fold-section overflow-hidden rounded-2xl border-2 border-charcoal-text border-b-4 bg-pure-white"
       >
         <div className="flex items-center justify-between border-b border-warm-gray px-5 py-4">
           <h2 id="supporters-heading" className="text-base font-black text-charcoal-text">
@@ -510,7 +510,7 @@ export default function BelowFoldSections({
       </section>
 
       {/* ===== 4. Featured Blog & Strategy Articles ===== */}
-      <section aria-labelledby="featured-blog-heading" className="flex flex-col gap-3.5">
+      <section aria-labelledby="featured-blog-heading" className="below-fold-section flex flex-col gap-3.5">
         <div className="flex items-center justify-between">
           <h2 id="featured-blog-heading" className="text-base font-black text-charcoal-text">
             {isEn ? "Guides & Strategy Articles" : "Artikel & Strategi Pilihan"}
@@ -552,7 +552,7 @@ export default function BelowFoldSections({
       </section>
 
       {/* ===== 5. About & FAQ (Compact Accordion for SEO + Cleanliness) ===== */}
-      <section aria-labelledby="about-heading" className="flex flex-col gap-4">
+      <section aria-labelledby="about-heading" className="below-fold-section flex flex-col gap-4">
         <div className="rounded-2xl border border-warm-gray bg-pure-white p-5">
           <h2 id="about-heading" className="text-base font-black text-charcoal-text">
             {isEn ? "About WikiRace Indonesia" : "Tentang WikiRace Indonesia"}
@@ -627,7 +627,7 @@ export default function BelowFoldSections({
       </section>
 
       {/* ===== 5. Clean Footer ===== */}
-      <footer className="flex flex-col items-center gap-3 pt-2 text-center text-xs text-medium-gray">
+      <footer className="below-fold-section flex flex-col items-center gap-3 pt-2 text-center text-xs text-medium-gray">
         <p>
           {isEn ? "Made by " : "Dibuat oleh "}
           <a

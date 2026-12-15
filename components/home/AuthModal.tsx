@@ -1,7 +1,12 @@
 "use client";
 
-import { useEffect } from "react";
-import { X } from "@phosphor-icons/react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowSquareOut, Check, Copy, WarningCircle, X } from "@phosphor-icons/react";
+import {
+  detectInAppBrowser,
+  getAndroidChromeIntentUrl,
+  type InAppBrowserInfo,
+} from "@/lib/in-app-browser";
 
 interface AuthModalProps {
   open: boolean;
@@ -11,6 +16,7 @@ interface AuthModalProps {
   authPassword: string;
   authError: string | null;
   authLoading: boolean;
+  returnTo?: string;
   onUsernameChange: (v: string) => void;
   onPasswordChange: (v: string) => void;
   onSwitchType: (type: "login" | "register") => void;
@@ -26,36 +32,102 @@ export default function AuthModal({
   authPassword,
   authError,
   authLoading,
+  returnTo,
   onUsernameChange,
   onPasswordChange,
   onSwitchType,
   onSubmit,
   onClose,
 }: AuthModalProps) {
-  useEffect(() => {
-    if (!open) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open, onClose]);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const [iabInfo, setIabInfo] = useState<InAppBrowserInfo>({
+    isInApp: false,
+    appName: null,
+    os: "other",
+  });
+  const [currentUrl, setCurrentUrl] = useState("");
+  const [resolvedReturnTo, setResolvedReturnTo] = useState(returnTo || "/");
+  const [showIabHelp, setShowIabHelp] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
 
-  if (!open) return null;
+  useEffect(() => {
+    setIabInfo(detectInAppBrowser());
+    if (typeof window !== "undefined") {
+      setCurrentUrl(window.location.href);
+      setResolvedReturnTo(
+        returnTo || `${window.location.pathname}${window.location.search}` || "/",
+      );
+    }
+  }, [returnTo, open]);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+
+    if (open) {
+      setShowIabHelp(false);
+      setCopiedLink(false);
+      if (!dialog.open) {
+        dialog.showModal();
+      }
+    } else if (dialog.open) {
+      dialog.close();
+    }
+  }, [open]);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+
+    const handleNativeClose = () => {
+      onClose();
+    };
+    dialog.addEventListener("close", handleNativeClose);
+
+    // Fallback for browsers without <dialog closedby="any"> support (e.g. Safari/WebView)
+    const handleBackdropClick = (event: MouseEvent) => {
+      if ("closedBy" in HTMLDialogElement.prototype) return;
+      if (event.target !== dialog) return;
+      const rect = dialog.getBoundingClientRect();
+      const isDialogContent =
+        rect.top <= event.clientY &&
+        event.clientY <= rect.top + rect.height &&
+        rect.left <= event.clientX &&
+        event.clientX <= rect.left + rect.width;
+      if (!isDialogContent) {
+        dialog.close();
+      }
+    };
+    dialog.addEventListener("click", handleBackdropClick);
+
+    return () => {
+      dialog.removeEventListener("close", handleNativeClose);
+      dialog.removeEventListener("click", handleBackdropClick);
+    };
+  }, [onClose]);
 
   const isEn = uiLang === "en";
+  const googleAuthHref = `/api/auth/google?returnTo=${encodeURIComponent(resolvedReturnTo)}`;
+
+  async function handleCopyUrl() {
+    if (!currentUrl) return;
+    try {
+      await navigator.clipboard.writeText(currentUrl);
+      setCopiedLink(true);
+      window.setTimeout(() => setCopiedLink(false), 2000);
+    } catch {
+      // ignore clipboard errors in restricted WebViews
+    }
+  }
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-charcoal-deep/70 p-4 backdrop-blur-xs"
-      role="dialog"
-      aria-modal="true"
+    <dialog
+      ref={dialogRef}
+      {...({ closedby: "any" } as Record<string, string>)}
       aria-labelledby="auth-modal-title"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
+      className="modern-dialog w-[calc(100vw-2rem)] max-w-[400px]"
     >
-      <div className="relative w-full max-w-[400px] rounded-2xl border-2 border-charcoal-text border-b-4 bg-pure-white p-6 text-charcoal-text shadow-xl">
+      <div className="relative w-full rounded-2xl border-2 border-charcoal-text border-b-4 bg-pure-white p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-charcoal-text shadow-xl">
         <div className="mb-5 flex items-center justify-between">
           <h2 id="auth-modal-title" className="text-xl font-black tracking-tight">
             {authType === "login"
@@ -155,7 +227,13 @@ export default function AuthModal({
         </div>
 
         <a
-          href="/api/auth/google"
+          href={googleAuthHref}
+          onClick={(e) => {
+            if (iabInfo.isInApp) {
+              e.preventDefault();
+              setShowIabHelp(true);
+            }
+          }}
           className="flex w-full items-center justify-center gap-2.5 rounded-full border-2 border-charcoal-text border-b-4 bg-pure-white py-2.5 text-sm font-bold text-charcoal-text transition hover:bg-light-beige active:translate-y-0.5"
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -166,6 +244,56 @@ export default function AuthModal({
           </svg>
           <span>{isEn ? "Continue with Google" : "Lanjut dengan Google"}</span>
         </a>
+
+        {showIabHelp && (
+          <div
+            role="status"
+            className="mt-3 flex flex-col gap-2.5 rounded-xl border border-charcoal-text/30 bg-light-beige p-3.5 text-xs text-charcoal-text"
+          >
+            <div className="flex items-start gap-2 font-bold leading-snug">
+              <WarningCircle size={16} weight="bold" className="mt-0.5 shrink-0 text-burnt-orange" />
+              <span>
+                {isEn
+                  ? `Google blocks sign-in inside ${iabInfo.appName || "this app"}'s built-in browser.`
+                  : `Google memblokir login di dalam browser bawaan ${iabInfo.appName || "aplikasi ini"}.`}
+              </span>
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              {iabInfo.os === "android" && currentUrl && (
+                <a
+                  href={getAndroidChromeIntentUrl(currentUrl)}
+                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full border-2 border-charcoal-text bg-lime-accent px-3 py-2 text-xs font-extrabold text-charcoal-text transition hover:bg-lime-deep"
+                >
+                  <ArrowSquareOut size={14} weight="bold" />
+                  <span>{isEn ? "Open in Chrome" : "Buka di Chrome"}</span>
+                </a>
+              )}
+              <button
+                type="button"
+                onClick={handleCopyUrl}
+                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full border-2 border-charcoal-text bg-pure-white px-3 py-2 text-xs font-extrabold text-charcoal-text transition hover:bg-warm-cream cursor-pointer"
+              >
+                {copiedLink ? <Check size={14} weight="bold" /> : <Copy size={14} weight="bold" />}
+                <span>
+                  {copiedLink
+                    ? isEn
+                      ? "Copied!"
+                      : "Tersalin!"
+                    : isEn
+                      ? "Copy Link"
+                      : "Salin Link"}
+                </span>
+              </button>
+            </div>
+
+            <p className="text-[11px] leading-relaxed text-medium-gray">
+              {isEn
+                ? "Or tap ••• at the top right and choose \"Open in browser\". Username & password login still works right here."
+                : "Atau ketuk ••• di kanan atas lalu pilih \"Buka di browser\". Login username & password di atas tetap bisa langsung dipakai."}
+            </p>
+          </div>
+        )}
 
         <p className="mt-5 text-center text-xs text-medium-gray">
           {authType === "login" ? (
@@ -193,6 +321,6 @@ export default function AuthModal({
           )}
         </p>
       </div>
-    </div>
+    </dialog>
   );
 }
