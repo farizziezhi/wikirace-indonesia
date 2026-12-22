@@ -6,118 +6,120 @@
 [![Ably](https://img.shields.io/badge/Ably-Realtime_PubSub-FD9E2B?style=for-the-badge&logo=ably)](https://ably.com/)
 [![Upstash Redis](https://img.shields.io/badge/Upstash_Redis-Serverless-FF4438?style=for-the-badge&logo=redis)](https://upstash.com/)
 
-**WikiRace Indonesia** adalah game balapan multiplayer realtime berbasis artikel Wikipedia Bahasa Indonesia. Tantang temanmu untuk berlari dari satu artikel awal ke artikel tujuan secepat mungkin, hanya dengan mengklik tautan di dalam artikel!
+**WikiRace Indonesia** is a real-time multiplayer racing game built on Indonesian Wikipedia articles. Challenge friends to sprint from a starting article to a destination article as fast as possible — by clicking only the links inside the articles!
 
-Inspirasi desain bertema **"Lando Norris Modern Racing Premium"** — memadukan fondasi *warm cream* klasik, teks *deep forest charcoal*, dan aksen warna *lime green* ala lintasan balap F1 yang dinamis.
+The design is inspired by a **"Lando Norris Modern Racing Premium"** theme — blending a classic *warm cream* base, *deep forest charcoal* text, and a dynamic F1-style *lime green* accent.
 
----
-
-## ✨ Fitur Utama
-
-- 🏎️ **Realtime Multiplayer (Up to 8 Players):** Balapan realtime yang didukung penuh oleh **Ably Pub/Sub** untuk sinkronisasi aksi dan perpindahan halaman instan. Sangat keren.
-- 💬 **Realtime Chat & Reactions:** Saling ejek dan berekspresi di tengah balapan dengan panel obrolan terintegrasi serta emoji melayang (*floating reactions*).
-- 🏆 **Timing Screen Podium:** Klasemen akhir otomatis yang meniru layar waktu balapan profesional, lengkap dengan pembagian lencana pencapaian (*achievement badges*).
-- 🎲 **Surprise Me & Challenge Packs:** Host bisa memilih 14+ paket tantangan buatan kurator atau melempar dadu artikel acak (Wikipedia API) untuk balapan instan.
-- 🔗 **Dynamic OpenGraph Image Sharing:** Setiap kali Anda membagikan link room atau link hasil balapan, pratinjau media sosial (Discord, WA, Telegram, dll) secara otomatis menampilkan informasi artikel dan nama pemenang yang ter-update dari database Redis.
-- 📱 **Mobile-First Responsive Design:** Konten Wikipedia dibersihkan dan dioptimalkan agar terbaca dengan nyaman baik di desktop maupun layar HP.
+**English (this version)** | [Bahasa Indonesia](./README.id.md)
 
 ---
 
-## 🛠️ Stack Teknologi
+## ✨ Features
 
-Game ini dibangun dengan pendekatan *serverless-first* berkinerja tinggi:
+- 🏎️ **Real-time Multiplayer (up to 8 players):** Fully powered by **Ably Pub/Sub** for instant action sync and page navigation.
+- 💬 **Real-time Chat & Reactions:** Banter and emote mid-race with an integrated chat panel and floating emoji reactions.
+- 🏆 **Timing Screen Podium:** An automatic final leaderboard styled like a professional race timing screen, including achievement badges.
+- 🎲 **Surprise Me & Challenge Packs:** Hosts can pick from 14+ curated challenge packs or roll dice for a random article (Wikipedia API) for instant races.
+- 🔗 **Dynamic OpenGraph Image Sharing:** Every time you share a room link or race result, social media previews (Discord, WhatsApp, Telegram, etc.) automatically display up-to-date article info and winner names pulled from the Redis database.
+- 📱 **Mobile-first Responsive Design:** Wikipedia content is cleaned and optimized to read comfortably on both desktop and phone screens.
+
+---
+
+## 🛠️ Tech Stack
+
+Built with a high-performance, serverless-first approach:
 
 - **Frontend & Routing:** [Next.js](https://nextjs.org/) (App Router, React 19)
-- **Realtime Channel:** [Ably Realtime SDK](https://ably.com/) (Token Auth aman tanpa mengekspos API Key ke client)
-- **State Management:** [Upstash Redis](https://upstash.com/) (Penyimpanan instan & terdistribusi untuk room metadata dengan TTL otomatis 24 jam)
-- **Styling System:** [Tailwind CSS v4](https://tailwindcss.com/) (Kombinasi warna khusus Lando Norris, custom typography Geist, bayangan taktil, dan animasi mikro)
-- **API Konten:** Wikipedia MediaWiki API (Pencarian autocomplete secara client-side & generator acak gratis)
+- **Real-time Channel:** [Ably Realtime SDK](https://ably.com/) (secure token auth, API key never exposed to the client)
+- **State Management:** [Upstash Redis](https://upstash.com/) (instant, distributed storage for room metadata with automatic 24h TTL)
+- **Styling System:** [Tailwind CSS v4](https://tailwindcss.com/) (custom Lando Norris color palette, Geist typography, tactile shadows, micro-animations)
+- **Content API:** Wikipedia MediaWiki API (client-side search autocomplete and free random-article generator)
 
 ---
 
-## 📦 Struktur Folderr
+## 📦 Folder Structure
 
 ```plain
 wikirace-id/
 ├── app/
-│   ├── api/                    # Route handler (room state, chat, navigation, Ably auth)
+│   ├── api/                    # Route handlers (room state, chat, navigation, Ably auth)
 │   ├── room/
 │   │   └── [roomId]/
 │   │       ├── page.tsx        # Gameplay client component (Lobby/Game/Results)
-│   │       └── opengraph-image.tsx # OG image generator dinamis untuk satu room
-│   ├── icon.tsx                # Favicon dinamis (Next.js OG)
-│   ├── apple-icon.tsx          # Apple Touch Icon dinamis
-│   ├── opengraph-image.tsx     # OG image dinamis global
+│   │       └── opengraph-image.tsx # Dynamic OG image generator for a single room
+│   ├── icon.tsx                # Dynamic favicon (Next.js OG)
+│   ├── apple-icon.tsx          # Dynamic Apple Touch Icon
+│   ├── opengraph-image.tsx     # Global dynamic OG image
 │   ├── layout.tsx              # Root HTML wrapper
-│   └── page.tsx                # Beranda / Landing page
-├── components/                 # UI Components modular (WikiArticle, Results, Lobby, dll)
-├── lib/                        # Konfigurasi database client, helper wikipedia, dan types
-├── docs/                       # Arsitektur teknis, user flow, dan panduan deployment
+│   └── page.tsx                # Home / Landing page
+├── components/                 # Modular UI components (WikiArticle, Results, Lobby, etc.)
+├── lib/                        # Database client config, Wikipedia helpers, and types
+├── docs/                       # Technical architecture, user flow, and deployment guide
 └── public/                     # Static assets (sounds, icons)
 ```
 
 ---
 
-## 🚀 Memulai Pengembangan Lokal
+## 🚀 Getting Started Locally
 
-### Prasyarat
-Pastikan Anda sudah menginstal [Node.js](https://nodejs.org/) (v18+) dan paket manajer [pnpm](https://pnpm.io/).
+### Prerequisites
+Make sure you have [Node.js](https://nodejs.org/) (v18+) and the [pnpm](https://pnpm.io/) package manager installed.
 
-### Langkah-langkah
-1. **Clone repository:**
+### Steps
+1. **Clone the repository:**
    ```bash
    git clone https://github.com/username/wikirace-indonesia.git
    cd wikirace-indonesia
    ```
 
-2. **Instal dependensi:**
+2. **Install dependencies:**
    ```bash
    pnpm install
    ```
 
-3. **Konfigurasi Environment Variables:**
-   Salin file template `.env.local.example` menjadi `.env.local`:
+3. **Configure environment variables:**
+   Copy the `.env.local.example` template to `.env.local`:
    ```bash
    cp .env.local.example .env.local
    ```
-   Buka file `.env.local` dan isi nilainya:
-   - `ABLY_API_KEY`: Dapatkan dari [Ably Dashboard](https://ably.com/dashboard)
-   - `UPSTASH_REDIS_REST_URL` & `UPSTASH_REDIS_REST_TOKEN`: Dapatkan dari [Upstash Console](https://console.upstash.com/)
+   Open `.env.local` and fill in your values:
+   - `ABLY_API_KEY`: get one from the [Ably Dashboard](https://ably.com/dashboard)
+   - `UPSTASH_REDIS_REST_URL` & `UPSTASH_REDIS_REST_TOKEN`: get these from the [Upstash Console](https://console.upstash.com/)
 
-4. **Jalankan server development:**
+4. **Start the development server:**
    ```bash
    pnpm dev
    ```
-   Buka [http://localhost:3000](http://localhost:3000) di browser Anda.
+   Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ---
 
 ## ⚙️ Environment Variables
 
-| Nama | Sumber | Deskripsi | Akses |
+| Name | Source | Description | Access |
 | :--- | :--- | :--- | :--- |
-| `ABLY_API_KEY` | [Ably](https://ably.com/) | API Key utama untuk otentikasi channel realtime. | Server-only (Aman) |
-| `UPSTASH_REDIS_REST_URL` | [Upstash](https://upstash.com/) | Endpoint REST database serverless Redis. | Server-only (Aman) |
-| `UPSTASH_REDIS_REST_TOKEN` | [Upstash](https://upstash.com/) | Token otentikasi REST database Redis. | Server-only (Aman) |
-| `NEXT_PUBLIC_SITE_URL` | Hosting | URL dasar website (opsional, untuk meta tags / sharing). | Public (Aman di-expose) |
+| `ABLY_API_KEY` | [Ably](https://ably.com/) | Primary API key for real-time channel authentication. | Server-only (safe) |
+| `UPSTASH_REDIS_REST_URL` | [Upstash](https://upstash.com/) | REST endpoint for the serverless Redis database. | Server-only (safe) |
+| `UPSTASH_REDIS_REST_TOKEN` | [Upstash](https://upstash.com/) | REST authentication token for the Redis database. | Server-only (safe) |
+| `NEXT_PUBLIC_SITE_URL` | Hosting | Base URL of the website (optional, for meta tags / sharing). | Public (safe to expose) |
 
 ---
 
-## ⚡ Build & Produksi
+## ⚡ Build & Production
 
-Untuk menghasilkan bundle produksi yang terkompresi dan siap dideploy:
+To produce a compressed, deployment-ready bundle:
 
 ```bash
 pnpm build
 pnpm start
 ```
 
-Panduan lengkap mengenai deployment di platform serverless dapat dilihat pada berkas [docs/deploy.md](docs/deploy.md).
+A full guide to deploying on serverless platforms is available at [docs/deploy.md](docs/deploy.md).
 
 ---
 
-## 📄 Lisensi
+## 📄 License
 
-Proyek ini dilisensikan di bawah lisensi MIT. Silakan gunakan, modifikasi, dan distribusikan kode ini untuk keperluan edukasi atau personal.
+This project is licensed under the MIT License. Feel free to use, modify, and distribute this code for educational or personal purposes.
 
-Dibuat dengan 🏎️ dan ☕ oleh [@farizziezhi](https://github.com/farizziezhi).
+Built with 🏎️ and ☕ by [@farizziezhi](https://github.com/farizziezhi).
